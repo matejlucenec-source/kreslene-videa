@@ -1,0 +1,19 @@
+# secrets never go into git
+*.key
+.env
+config/secrets*
+# big downloadable things (fetched by setup.sh)
+models/
+assets/twemoji/
+assets/cache/
+bin/
+# outputs
+videos/
+demo_*/
+*.mp4
+*.wav
+!assets/brand/*.wav
+!assets/brand/endcards/*.wav
+*.mp3
+review/
+__pycache__/

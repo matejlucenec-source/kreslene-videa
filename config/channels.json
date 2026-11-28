@@ -1,0 +1,5 @@
+{
+ "en": {"name": "Get New Infos", "lang": "en", "voice": "en-US-Chirp3-HD-Charon", "logo": "assets/brand/logos/en.png", "endcard": "en", "uploadpost_profile": "getnewinfos", "formats": ["long", "short"]},
+ "sk": {"name": "Naučíme sa", "lang": "sk", "voice": "sk-SK-Chirp3-HD-Puck", "logo": "assets/brand/logos/sk.png", "endcard": "sk", "uploadpost_profile": "naucimesa", "formats": ["long", "short"]},
+ "animals": {"name": "StoryBox Shorts", "lang": "en", "voice": null, "logo": "assets/brand/logos/animals.png", "endcard": "animals", "uploadpost_profile": "storybox", "formats": ["long", "short"]}
+}
