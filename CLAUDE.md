@@ -17,8 +17,10 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
     "Wait, what?" (one surprising fact), "Try it yourself" (a safe experiment the viewer can do at home).
   - Every factual claim must be well established. Put 2-4 real, checked sources in the description (search the web to verify them).
     Never invent numbers, studies, quotes or sources.
-- Topics come from data, not guesses: prefer topics where existing videos clearly outperform their own channel (yt-viral swipe.py,
-  or the vidIQ connector if it is connected: outliers, trending, keyword research). Make a better, clearer, funnier version.
+- Topics come from data, not guesses: prefer topics where existing videos clearly outperform their own channel. Use the vidIQ
+  connector when it is available (free plan, 150 credits a month, about 5 per search: at most 4 calls per Sunday plan, none on other
+  days): vidiq_outliers (keyword, language en, maxSubscribers 500000) and vidiq_keyword_research. Without vidIQ, use web search and
+  yt-viral swipe.py. Make a better, clearer, funnier version in Nori's style, and say in the plan whether vidIQ data was used.
 - Packaging decides clicks: a custom thumbnail for every long video (thumb.py) plus title (yt-package title.py, keep the best of 10).
   Thumbnail text max 4 words and never the same words as the title.
 - Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
