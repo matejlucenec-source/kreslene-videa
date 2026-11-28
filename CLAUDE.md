@@ -1,32 +1,60 @@
 # kreslene-videa
 
-Daily cartoon explainer videos for three YouTube/Instagram/TikTok channels. The owner uploads by hand: never publish anything.
+Cartoon explainer videos for three YouTube/Instagram/TikTok channels. The owner uploads by hand: never publish anything.
 Never render videos unless the owner explicitly says so (a scheduled run that the owner set up counts as explicit).
+Reply to the owner in Slovak.
 
-## Channels (config/channels.json)
-- `en` Get New Infos: English explainers, Google voice `en-US-Chirp3-HD-Charon`
-- `sk` Naučíme sa: Slovak explainers, Google voice `sk-SK-Chirp3-HD-Puck`
-- `animals` StoryBox Shorts: no narration, kids' animal games (e.g. "Guess the Animal!"), music only
+## Goal and strategy (read before every run)
+The goal is a channel that earns from YouTube ads: many views, distinct from other channels.
+- YouTube does not monetize "inauthentic" content: generic, repetitive, template-based, mass-produced videos. The channel is judged
+  as a whole. So: fewer, better, clearly different videos; never two videos in a row with the same structure, same opening or same visuals.
+- Money comes from LONG-FORM watch hours (YPP: 1,000 subs + 4,000 h/12 months; 8,000 h from 1 Feb 2027). Shorts are for discovery.
+  English (Get New Infos) is the money channel. Slovak (Naučíme sa) is secondary. StoryBox (made for kids) earns little: keep it light.
+- Identity that makes the channel recognisable and original:
+  - The host is **Nori**, a curious, slightly cheeky know-it-all who gets things wrong sometimes and admits it. Nori has opinions,
+    jokes and reactions (not a neutral narrator). Write the script in Nori's voice, first person, talking to "you".
+  - Recurring segments, at most two per video: "Myth or Fact?" (a quick quiz the viewer answers before the reveal),
+    "Wait, what?" (one surprising fact), "Try it yourself" (a safe experiment the viewer can do at home).
+  - Every factual claim must be well established. Put 2-4 real, checked sources in the description (search the web to verify them).
+    Never invent numbers, studies, quotes or sources.
+- Topics come from data, not guesses: prefer topics where existing videos clearly outperform their own channel (yt-viral swipe.py,
+  or the vidIQ connector if it is connected: outliers, trending, keyword research). Make a better, clearer, funnier version.
+- Packaging decides clicks: a custom thumbnail for every long video (thumb.py) plus title (yt-package title.py, keep the best of 10).
+  Thumbnail text max 4 words and never the same words as the title.
+- Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
+  pay off the title explicitly; one ask at the end.
+
+## Weekly rhythm (the daily scheduled run picks today's job by weekday, Bratislava time)
+- Monday, Wednesday, Friday: ONE English long video, 8-10 minutes (about 1,100-1,400 words, 70-95 sentences, so mid-roll ads are
+  possible), its thumbnail, and an English Short cut from its strongest self-contained 35-55 s (the Short needs its own hook line).
+- Tuesday, Thursday: the Slovak version of the previous day's English video (natural translation, same scene generator), its
+  thumbnail and its Short. Do NOT pick a new topic on these days.
+- Saturday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby, odd one out,
+  count the animals, where does it live). No long video.
+- Sunday: no rendering. Plan next week: propose 3 English topics with the data behind each (why it should work), the best hook
+  and title for each, and ask the owner to approve or change them. Read the owner's earlier answers if any (plan.md in the repo).
+Keep a log in topics_done.md (date, channel, topic, segment used) and the approved plan in plan.md.
 
 ## Setup in a fresh workspace
 1. `bash setup.sh` (Python packages, Twemoji icons, fallback voices, brand music)
-2. The Google TTS key goes in `~/.config/kreslene/google_tts_key` (never in git). The owner provides it; the network allowlist must include `texttospeech.googleapis.com`.
-3. End cards are regenerated once per workspace: `for c in sk en animals; do for f in long short; do python3 endcard.py $c $f; done; done`
+2. The Google TTS key goes in `~/.config/kreslene/google_tts_key` (never in git). The network allowlist must include `texttospeech.googleapis.com`.
+3. End cards: `for c in sk en animals; do for f in long short; do python3 endcard.py $c $f; done; done`
 
-## Daily package (what the owner expects)
-1. Topic, hook and title with the YouTube skills: `yt-script` (5 hooks scored with hookscore.py, keep the best) and
-   `youtube-agent` → yt-package `title.py`. Prefer "Why ...?" topics; never invent numbers or sources.
-2. One script per language (EN written first, SK translated naturally), ~25 sentences, in `videos/<slug>_<lang>/script.json`.
-3. `python3 voice.py videos/<slug>_<lang> --lang <lang>` (Google voices by default).
-4. Scenes: one generator for both languages, anchored on sentence numbers (see `examples/tickle_scenes.py` style:
-   punch words, emoji stickers, lists, arrows, bars, counters, bursts; a new visual every 2-3 s; mascot on the right).
-5. `python3 render.py videos/<slug>_<lang> --out long_raw.mp4` (16:9), then
-   `python3 assemble.py long ...` and `python3 assemble.py short ... --from 0 --to <end of the hook part> --title "..."`.
-   The Short is cut from the long video (rendered once).
-6. Animals: generator like `examples/animals_scenes.py`, `silent: true`, native long (16:9, ~4.5 min) and short (9:16).
-7. Hand over: the 6 mp4 files plus, per platform (YouTube, Instagram, TikTok), title, description, hashtags and a suggested posting time.
-   Descriptions credit icons: "Icons: Twemoji (CC-BY 4.0)".
+## How to make a video
+1. Script in `videos/<slug>_<lang>/script.json` (list of sentences, Nori's voice).
+2. `python3 voice.py videos/<slug>_<lang> --lang <lang>` (Google Chirp 3 HD voices: en Charon, sk Puck).
+3. Scenes: one generator for both languages anchored on sentence numbers (style of `examples/tickle_scenes.py`; mascot `who: host`
+   is Nori). Vary backgrounds, transitions and visual ideas from video to video. Check one still sheet before rendering.
+4. `python3 render.py videos/<slug>_<lang> --out long_raw.mp4`, then `python3 assemble.py long ...` and
+   `python3 assemble.py short ... --from S --to E --title "..."`. Animals: `examples/animals_scenes.py` style, `silent: true`, format short.
+5. `python3 thumb.py --text "..." --emoji "..,.." --expr wow --bg "#..." --shirt "#1fd5ff" (EN) / "#ffbe0b" (SK) --out thumb.png`.
+6. Hand over with SendUserFile: the mp4 files and thumbnails, then per platform (YouTube, Instagram, TikTok): title, description
+   (sources + "Icons: Twemoji (CC-BY 4.0)"), hashtags, posting time:
+   - Naučíme sa: YouTube long 15:00, Short 17:00, Instagram 18:00, TikTok 20:00
+   - Get New Infos (US audience): YouTube long 20:00, Short 22:00, Instagram 0:00, TikTok 1:00 (schedule in the apps)
+   - StoryBox: weekdays 17:00, weekends 9:00, tick "Made for kids" on YouTube
+   Say that all three apps can schedule posts.
 
 ## Engine files
-voice.py (TTS + word timings), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts),
-endcard.py, brand.py (channel music and sting), dereverb.py (for Piper fallback), audio/ (synth, MIT).
+voice.py (TTS + word timings), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).
