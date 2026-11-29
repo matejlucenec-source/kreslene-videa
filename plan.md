@@ -24,3 +24,7 @@ Data behind each:
 Note: Friday's Slovak version falls on Saturday (StoryBox day); per CLAUDE.md the Tue/Thu job covers Mon/Wed, so the Friday video's SK version would wait until next Tuesday unless the owner says otherwise.
 
 Owner's answer (2026-11-29): approved all three topics as proposed.
+
+## Decision (owner, 2026-11-29)
+Keep the current rhythm: per week 3 EN long + 3 EN Shorts, 2 SK long + 2 SK Shorts, 2 StoryBox Shorts. Do not raise frequency.
+Review after 4-6 weeks: on the Sunday plan of 2027-01-10, look at real numbers (average view duration, CTR) and propose changes to length or frequency if the data says so.
