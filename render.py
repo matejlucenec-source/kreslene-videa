@@ -907,17 +907,17 @@ def main():
         return
 
     t0, t1 = float(arg('--from', 0)), float(arg('--to', END))
-    out = os.path.join(proj, arg('--out', 'video.mp4')); silent = out + '.silent.mp4'; aud = out + '.audio.wav'
+    out = os.path.join(proj, arg('--out', 'video.mp4')); picture = out + '.picture.mp4'; aud = out + '.audio.wav'
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', silent], stdin=subprocess.PIPE)
+                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', picture], stdin=subprocess.PIPE)
     st = time.time()
     for n in range(int(t0 * FPS), int(t1 * FPS)):
         ff.stdin.write(bytes(frame(n / FPS).get_data()))
         if n % 300 == 0: print(f'  frame {n}/{int(t1 * FPS)}  {time.time() - st:.0f}s', flush=True)
     ff.stdin.close(); ff.wait()
     build_audio(proj, sorted(events), S.get('music', {}), t0, t1, aud, (S['sting'] if isinstance(S.get('sting'), list) else [0.0, END - 2.3] if S.get('sting', True) else []))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-i', aud, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
-    os.remove(silent); os.remove(aud)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', picture, '-i', aud, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
+    os.remove(picture); os.remove(aud)
     print(f'{out}  {t1 - t0:.1f} s  {W}x{H}  rendered in {time.time() - st:.0f}s')
 
 if __name__ == '__main__':
