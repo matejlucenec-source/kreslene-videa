@@ -2,7 +2,7 @@
 
 The Sunday run proposes next week here; the owner approves or edits.
 
-## Week of 2026-11-30 (proposed 2026-11-29, waiting for the owner's approval)
+## Week of 2026-11-30 (proposed 2026-11-29, APPROVED by the owner 2026-11-29)
 
 vidIQ data used: yes (4 calls, 20 credits; 125 left until 2026-12-28).
 Order chosen so two body/perception topics are not back to back (last video: tickling).
@@ -23,4 +23,4 @@ Data behind each:
 
 Note: Friday's Slovak version falls on Saturday (StoryBox day); per CLAUDE.md the Tue/Thu job covers Mon/Wed, so the Friday video's SK version would wait until next Tuesday unless the owner says otherwise.
 
-Owner's answer: (pending)
+Owner's answer (2026-11-29): approved all three topics as proposed.
