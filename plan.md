@@ -1,3 +1,26 @@
 # Plan
 
 The Sunday run proposes next week here; the owner approves or edits.
+
+## Week of 2026-11-30 (proposed 2026-11-29, waiting for the owner's approval)
+
+vidIQ data used: yes (4 calls, 20 credits; 125 left until 2026-12-28).
+Order chosen so two body/perception topics are not back to back (last video: tickling).
+
+| Day | EN topic | Title (title.py) | Thumbnail text | Hook (first 5 s) | Segments |
+|---|---|---|---|---|---|
+| Mon 30.11 (SK Tue) | What cats see and hear that we can't | Your Cat Isn't Staring at Nothing (90) | IT SEES THIS | "Your cat can see light you can't, hear mice you can't, and right now she's watching something in your room that you will never see." (hookscore 45) | Myth or Fact? (cats see in total darkness: myth) + Wait, what? (UV vision) |
+| Wed 2.12 (SK Thu) | Reading the weather from the sky (red sky, halos, clouds) | Is "Red Sky at Night" Actually True? (94) | SAILORS KNEW THIS | "Before your phone buzzes with a storm warning, the sky has already told you. You just never learned to read it." (hookscore 56) | Try it yourself (watch tonight's sunset/clouds, check tomorrow) |
+| Fri 4.12 (SK Sat->Mon? see note) | Why your recorded voice sounds weird | Why Do I Sound So Weird on Recordings? (94) | EVERYONE HEARS THIS | "Everyone you know hears a voice that you have never heard. Yours." (hookscore 47) | Try it yourself (plug ears and hum) + Myth or Fact? |
+
+Data behind each:
+1. Cats: "11 STRANGE Things ONLY Cats Can See And Hear But You Can't" (Cat Club, 47K subs) 1.4M views, 359x its channel; "How Cats ACTUALLY Find Their Way Home" 31x and 12x on two channels.
+   Sources to use: Douglas & Jeffery 2014, Proc. R. Soc. B (UV transmission of mammal eyes); Heffner & Heffner 1985, Hearing Research (cat hearing range, PubMed 4066516).
+2. Weather: "How Sailors Predict Storms" (Daily Dose of Science, 127K subs) 481K views, 1.6x, still 67 views/hour after 3 months.
+   Sources: Met Office "Red sky at night"; RMetS "Behind the folklore"; Australian BoM blog.
+3. Voice: "Why You Hate the Sound of Your Own Voice" (Daily Dose of Science) 494K views, 1.7x. Keyword "why does my voice sound different" ~8.5K searches/month; "bone conduction" ~87K/month, +42%.
+   Sources: Scientific American "Why does my voice sound different?"; Popular Science; Medical Xpress 2021 (bone-conducted speech study).
+
+Note: Friday's Slovak version falls on Saturday (StoryBox day); per CLAUDE.md the Tue/Thu job covers Mon/Wed, so the Friday video's SK version would wait until next Tuesday unless the owner says otherwise.
+
+Owner's answer: (pending)
