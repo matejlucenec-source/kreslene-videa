@@ -57,6 +57,17 @@ Keep a log in topics_done.md (date, channel, topic, segment used) and the approv
    - StoryBox: weekdays 17:00, weekends 9:00, tick "Made for kids" on YouTube
    Say that all three apps can schedule posts.
 
+## Owner's standing wishes (2026-11-29)
+- The owner wants every video to have a real chance to go viral: put extra care into SOUND (clean voice, music ducked under it,
+  sound gags on the jokes: render.py `sound` cues incl. boing, ding, record_scratch, choir, steam, kettle, tick, whoosh) and DESIGN
+  (a visual gag or reaction for every punchline, not just icons; vary shots; no screen crowded with text: at most ONE text element
+  on screen besides the captions).
+- Hand over a COMPLETE posting guide in Slovak in one message: for each file, which platform, exact posting time, title,
+  description, hashtags, cover/thumbnail to pick, and the steps to schedule it in the YouTube, Instagram and TikTok apps.
+- Engine extras available: `who` mascots with spec keys hat (cap/police), vest, collar, tee, tie, badge, fringe, stubble; poses talk,
+  rant, scoop, blow, show, nono; items car, block, newsmic, critter, steamburst, halo, bottle, tumbleweed, policecap; any item can
+  take xs/ys keyframes, spin, wobble; mascot `kf` keyframes for red, steam, puff, result. Use them where they make a joke land.
+
 ## Engine files
 voice.py (TTS + word timings), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).

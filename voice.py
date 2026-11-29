@@ -70,6 +70,11 @@ def main():
                 rt, stg = {'medium': ('0.6', '1.0'), 'strong': ('0.8', '1.6')}[dry]
                 subprocess.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dereverb.py'), part, part + '.dry.wav', '--rt60', rt, '--strength', stg], check=True)
                 os.replace(part + '.dry.wav', part)
+        pitch = float(s.get('pitch', 1.0)) if isinstance(s, dict) else 1.0
+        if pitch != 1.0:   # cartoon voices: shift the pitch, keep the length
+            sr0 = int(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=sample_rate', '-of', 'csv=p=0', part], capture_output=True, text=True).stdout.split()[0])
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', part, '-af', f'asetrate={int(sr0 * pitch)},aresample={sr0},atempo={1 / pitch:.4f}', part + '.p.wav'], check=True)
+            os.replace(part + '.p.wav', part)
         pcm = read_wav(part); dur = len(pcm) / RATE
         # word times inside this sentence: Whisper, aligned to the script's own words
         if fast:   # spread the words over the voiced span by length (+ a pause after commas)

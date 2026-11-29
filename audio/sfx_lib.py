@@ -405,6 +405,51 @@ def thud(r):
     return fades(np.exp(-t / 0.08) * np.sin(phase(75 * (1 + 0.6 * np.exp(-t / 0.01)))) + lp(r.standard_normal(len(t)), 600) * np.exp(-t / 0.02) * 0.6, 0, 0.05)
 
 
+# ================================================================ cartoon gags (kreslene)
+def choir(r, dur=2.2):
+    """angelic 'aaah': a soft major chord of vibrato voices"""
+    n = ns(dur); t = np.arange(n) / SR; y = np.zeros(n)
+    for f in (523.25, 659.25, 783.99, 1046.5):
+        for k in range(3):
+            fv = f * (1 + 0.006 * np.sin(TAU * (5.2 + k * 0.4) * t + k)) * (1 + (k - 1) * 0.003)
+            ph = phase(fv); y += (np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)) / 12
+    y = bp(y, 400, 3200)
+    return fades(y * _env(t, 0.35, dur, 0.7), 0.01, 0.1)
+
+
+def kettle(r, dur=1.6):
+    """boiling kettle whistle, rising"""
+    n = ns(dur); t = np.arange(n) / SR
+    f = np.interp(t, [0, 0.3, dur], [1500, 2300, 2500]) * (1 + 0.01 * np.sin(TAU * 7 * t))
+    y = np.sin(phase(f)) * 0.7 + bp(r.standard_normal(n), 1800, 3200) * 0.35
+    return fades(y * _env(t, 0.15, dur, 0.2), 0.01, 0.05)
+
+
+def tick(r, n_ticks=6, gap=0.33):
+    """clock tick-tock"""
+    out = np.zeros(ns(n_ticks * gap + 0.1))
+    for k in range(n_ticks):
+        tt_ = tt(0.04); f = 2600 if k % 2 == 0 else 2000
+        _put(out, hp(r.standard_normal(len(tt_)), 1500) * np.exp(-tt_ / 0.004) * 0.6 + np.sin(phase(f + 0 * tt_)) * np.exp(-tt_ / 0.008), k * gap)
+    return out
+
+
+def steam(r, dur=0.6):
+    """a short angry hiss of steam"""
+    n = ns(dur); t = np.arange(n) / SR
+    return fades(hp(r.standard_normal(n), 2500) * _env(t, 0.02, dur, 0.35) * 0.7, 0.002, 0.05)
+
+
+def bass_car(r, dur=2.2, bpm=128):
+    """muffled club music from a passing car: kick + bass, doppler-ish level swell"""
+    n = ns(dur); t = np.arange(n) / SR; y = np.zeros(n); beat = 60 / bpm
+    for k in range(int(dur / beat) + 1):
+        tt_ = tt(0.3); _put(y, np.sin(phase(55 * (1 + 2.5 * np.exp(-tt_ / 0.02)))) * np.exp(-tt_ / 0.12), k * beat)
+        tt2 = tt(beat * 0.45); _put(y, np.sign(np.sin(TAU * (82.4 if k % 4 < 2 else 98.0) * tt2)) * 0.25 * np.exp(-tt2 / 0.15), k * beat + beat / 2)
+    y = lp(y, 500) * np.exp(-((t - dur * 0.45) / (dur * 0.3)) ** 2)
+    return fades(y, 0.02, 0.1)
+
+
 SOUNDS = {
     # cars
     "brake_squeal": (brake_squeal, -4, "event"), "tyre_screech": (tyre_screech, -4, "event"), "crunch": (crunch, 0, "event"),
@@ -422,6 +467,8 @@ SOUNDS = {
     "camera_beep": (camera_beep, -8, "event"), "rewind": (rewind, -6, "event"), "wiper": (wiper, -7, "event"),
     # accents and transitions
     "whoosh": (whoosh, -6, "event"), "whoosh_soft": (whoosh_soft, -14, "event"), "record_scratch": (record_scratch, -2, "event"),
+    "choir": (choir, -6, "event"), "kettle": (kettle, -8, "event"), "tick": (tick, -8, "event"), "steam": (steam, -10, "event"),
+    "bass_car": (bass_car, -4, "event"),
     "pop": (pop, -9, "event"), "boing": (boing, -6, "event"), "ding": (ding, -4, "event"), "thud": (thud, -6, "event"),
     # beds (integrated loudness relative to the voice; the mix fades them at shot edges)
     "day": (day_bed, -21, "bed"), "road": (road_bed, -19, "bed"), "night": (night_bed, -23, "bed"), "rain": (rain_bed, -17, "bed"),

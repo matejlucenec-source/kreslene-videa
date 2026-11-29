@@ -148,11 +148,21 @@ def blit_center(cr, surf, x, y, size, rot=0.0, key=None, border_frac=0.045):
 # ---------------------------------------------------------------- the mascot
 EXPR = {'happy': (0.0, 'smile', 1.0), 'talk': (0.0, 'smile', 1.0), 'wow': (-0.25, 'o', 1.35), 'sad': (0.3, 'frown', 0.9),
         'think': (0.15, 'side', 0.9), 'angry': (-0.45, 'flat', 0.9), 'smug': (0.1, 'smirk', 0.75), 'flat': (0.0, 'flat', 0.85),
-        'grin': (0.0, 'grin', 1.0), 'cool': (0.0, 'smirk', 1.0)}
+        'grin': (0.0, 'grin', 1.0), 'cool': (0.0, 'smirk', 1.0), 'blow': (-0.1, 'blow', 1.1), 'mad': (-0.5, 'frown', 0.85)}
 POSES = {'down': [(-0.55, 1.15), (0.55, 1.15)], 'wave': [(-0.55, 1.15), (0.85, -0.45)], 'point': [(-0.55, 1.15), (1.35, 0.2)],
          'pointL': [(-1.35, 0.2), (0.55, 1.15)], 'up': [(-0.95, -0.6), (0.95, -0.6)], 'hips': [(-0.75, 0.75), (0.75, 0.75)],
          'think': [(-0.55, 1.15), (0.25, -0.15)], 'shrug': [(-0.95, 0.25), (0.95, 0.25)], 'present': [(-0.55, 1.15), (1.25, 0.55)],
          'cheer': [(-0.8, -0.75), (0.8, -0.75)]}
+def draw_police_cap(cr, R, lw):
+    cr.save()
+    cr.move_to(-R * 1.0, -R * 0.35); cr.line_to(-R * 1.12, -R * 1.05); cr.curve_to(-R * 0.6, -R * 1.35, R * 0.6, -R * 1.35, R * 1.12, -R * 1.05); cr.line_to(R * 1.0, -R * 0.35); cr.close_path()
+    cr.set_source_rgba(*hexc('#16181d')); cr.fill_preserve(); ink_stroke(cr, lw)
+    cr.rectangle(-R * 1.02, -R * 0.58, R * 2.04, R * 0.17); cr.set_source_rgba(*hexc('#e0b000')); cr.fill_preserve(); ink_stroke(cr, lw * 0.6)
+    cr.save(); cr.translate(R * 0.75, -R * 0.36); cr.scale(R * 0.6, R * 0.14); cr.arc(0, 0, 1, 0, math.pi); cr.close_path(); cr.restore(); cr.set_source_rgba(*hexc('#0c0d10')); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+    cr.arc(0, -R * 0.82, R * 0.14, 0, 2 * math.pi); cr.set_source_rgba(*hexc('#e0b000')); cr.fill_preserve(); ink_stroke(cr, lw * 0.5)
+    cr.restore()
+
+
 def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', look=0.0, seed=0, pop=0.0):
     shirt, hair, skin = spec.get('shirt', '#ff4d6d'), spec.get('hair', '#2b1a12'), spec.get('skin', '#fff6e8')
     lw = R * 0.095
@@ -167,23 +177,76 @@ def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', loo
         cr.move_to(hip[0] + s * R * 0.22, hip[1] - R * 0.1); cr.line_to(hip[0] + s * R * 0.3, hip[1] + R * 1.0); ink_stroke(cr, R * 0.19)
         cr.save(); cr.translate(hip[0] + s * R * 0.42, hip[1] + R * 1.05); cr.scale(R * 0.2, R * 0.12); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*INK, 1); cr.fill()
     sh = (x, y + R * 1.25); wv = math.sin(t * 9) * 0.25
-    for (s, (hx, hy)) in zip((-1, 1), POSES.get(pose, POSES['down'])):
+    hands = POSES.get(pose, POSES['down'])
+    if pose == 'talk':   # lively hand gestures while talking
+        a1, a2 = math.sin(t * 5.3 + seed), math.sin(t * 4.1 + seed * 2)
+        hands = [(-0.75 + 0.2 * a2, 0.75 + 0.3 * a2), (1.05 + 0.25 * a1, 0.15 + 0.4 * a1)]
+    elif pose == 'scoop':   # digging with a shovel: down, lift, toss over the shoulder
+        sw_ = math.sin(((t * 1.25) % 1.0) * 2 * math.pi)
+        hands = [(0.15, 0.55 - 0.45 * sw_), (1.0, 0.75 - 0.75 * sw_)]
+    elif pose == 'blow':   # both hands hold the breath tester at the mouth
+        hands = [(-0.2, -0.55), (0.25, -0.5)]
+    elif pose == 'show':   # holds the tester out to show the screen
+        hands = [(-0.55, 1.15), (1.05, -0.05)]
+    elif pose == 'rant':   # angry fist shaking + other hand chopping
+        a1 = math.sin(t * 11 + seed); a2 = math.sin(t * 6.5 + seed)
+        hands = [(-1.0 + 0.15 * a2, 0.2 + 0.35 * a2), (1.0, -0.65 + 0.18 * a1)]
+    elif pose == 'nono':   # waving a flat hand: "nie a nie"
+        hands = [(-0.55, 1.15), (0.95 + 0.25 * math.sin(t * 12), -0.25)]
+    for (s, (hx, hy)) in zip((-1, 1), hands):
         if pose in ('wave',) and s == 1: hx += wv
         if pose == 'cheer': hy += math.sin(t * 10 + s) * 0.12
         sx, sy = sh[0] + s * R * 0.5, sh[1]; ex, ey = x + hx * R, y + R * 1.25 + hy * R
         mx, my = (sx + ex) / 2 + s * R * 0.12, (sy + ey) / 2 + R * 0.08
         cr.move_to(sx, sy); cr.curve_to(mx, my, mx, my, ex, ey); ink_stroke(cr, R * 0.19)
         cr.arc(ex, ey, R * 0.16, 0, 2 * math.pi); cr.set_source_rgba(*INK, 1); cr.fill()
+        if spec.get('hands_skin'): cr.arc(ex, ey, R * 0.12, 0, 2 * math.pi); cr.set_source_rgba(*hexc(skin)); cr.fill()
     round_rect(cr, x - R * 0.66, y + R * 0.75, R * 1.32, R * 1.72, R * 0.55)
     cr.set_source_rgba(*hexc(shirt)); cr.fill_preserve(); ink_stroke(cr, lw * 1.3)
     round_rect(cr, x - R * 0.5, y + R * 0.95, R * 0.25, R * 1.2, R * 0.12); cr.set_source_rgba(1, 1, 1, 0.22); cr.fill()   # sheen
-    cr.move_to(x - R * 0.22, y + R * 0.85); cr.line_to(x, y + R * 1.12); cr.line_to(x + R * 0.22, y + R * 0.85); ink_stroke(cr, lw * 0.8)
+    if spec.get('vest'):   # open vest over a shirt
+        for sgn in (-1, 1):
+            cr.move_to(x + sgn * R * 0.16, y + R * 0.78); cr.line_to(x + sgn * R * 0.62, y + R * 0.9); cr.line_to(x + sgn * R * 0.62, y + R * 2.3); cr.line_to(x + sgn * R * 0.2, y + R * 2.4); cr.close_path()
+            cr.set_source_rgba(*hexc(spec['vest'])); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+    if spec.get('tie'):
+        cr.move_to(x - R * 0.08, y + R * 0.85); cr.line_to(x + R * 0.08, y + R * 0.85); cr.line_to(x + R * 0.12, y + R * 1.7); cr.line_to(x, y + R * 1.85); cr.line_to(x - R * 0.12, y + R * 1.7); cr.close_path()
+        cr.set_source_rgba(*hexc(spec['tie'])); cr.fill_preserve(); ink_stroke(cr, lw * 0.6)
+    if spec.get('badge'):   # police shirt: badge + stripe
+        cr.arc(x - R * 0.3, y + R * 1.2, R * 0.11, 0, 2 * math.pi); cr.set_source_rgba(*hexc('#ffc300')); cr.fill_preserve(); ink_stroke(cr, lw * 0.6)
+        cr.rectangle(x + R * 0.12, y + R * 1.05, R * 0.4, R * 0.13); cr.set_source_rgba(*hexc('#1d3557')); cr.fill()
+    if spec.get('tee'):   # open jacket over a t-shirt
+        round_rect(cr, x - R * 0.24, y + R * 0.8, R * 0.48, R * 1.62, R * 0.12); cr.set_source_rgba(*hexc(spec['tee'])); cr.fill_preserve(); ink_stroke(cr, lw * 0.7)
+        cr.arc(x, y + R * 1.55, R * 0.13, 0, 2 * math.pi); cr.set_source_rgba(*hexc('#7b8cc4')); cr.fill()
+    if spec.get('collar'):   # fur collar
+        for sgn in (-1, 1):
+            cr.move_to(x + sgn * R * 0.12, y + R * 0.78); cr.curve_to(x + sgn * R * 0.75, y + R * 0.7, x + sgn * R * 0.8, y + R * 1.05, x + sgn * R * 0.3, y + R * 1.35); cr.close_path()
+            cr.set_source_rgba(*hexc(spec['collar'])); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+    else: cr.move_to(x - R * 0.22, y + R * 0.85); cr.line_to(x, y + R * 1.12); cr.line_to(x + R * 0.22, y + R * 0.85); ink_stroke(cr, lw * 0.8)
     cr.save(); cr.translate(x, y); cr.scale(1.0, 0.95)
     cr.arc(0, 0, R, 0, 2 * math.pi); cr.set_source_rgba(*hexc(skin)); cr.fill_preserve(); ink_stroke(cr, lw * 1.3)
     if spec.get('style', 'cap') != 'bald':
         cr.arc(0, 0, R, math.pi * 1.06, math.pi * 1.94); cr.curve_to(R * 0.62, -R * 0.5, -R * 0.15, -R * 0.3, -R * 0.99, -R * 0.2)
         cr.close_path(); cr.set_source_rgba(*hexc(hair)); cr.fill_preserve(); ink_stroke(cr, lw * 1.1)
         cr.arc(-R * 0.35, -R * 0.72, R * 0.12, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.25); cr.fill()
+    if spec.get('hat') == 'cap':   # baseball cap, visor to the front (right)
+        cr.save()
+        cr.arc(0, -R * 0.12, R * 1.0, math.pi * 1.02, math.pi * 1.98); cr.close_path(); cr.set_source_rgba(*hexc(spec.get('cap', '#1d1d22'))); cr.fill_preserve(); ink_stroke(cr, lw * 1.1)
+        cr.save(); cr.translate(R * 0.95, -R * 0.2); cr.scale(R * 0.62, R * 0.14); cr.arc(0, 0, 1, math.pi, 2 * math.pi); cr.close_path(); cr.restore()
+        cr.set_source_rgba(*hexc(spec.get('cap', '#1d1d22'))); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.arc(R * 0.05, -R * 0.55, R * 0.11, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.8); cr.fill()   # logo
+        cr.arc(-R * 0.35, -R * 0.75, R * 0.08, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.2); cr.fill()
+        cr.restore()
+    if spec.get('hat') == 'police': draw_police_cap(cr, R, lw)
+    if spec.get('fringe'):   # grey hair on the sides of a bald head
+        for sgn in (-1, 1):
+            cr.save(); cr.translate(sgn * R * 0.9, -R * 0.15); cr.scale(R * 0.16, R * 0.32); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+            cr.set_source_rgba(*hexc(spec['fringe'])); cr.fill_preserve(); ink_stroke(cr, lw * 0.6)
+        cr.save(); cr.translate(-R * 0.25, -R * 0.65); cr.rotate(-0.5); cr.scale(R * 0.25, R * 0.12); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(1, 1, 1, 0.45); cr.fill()   # head shine
+    if spec.get('stubble'):
+        rs_ = np.random.RandomState(9)
+        for k in range(40):
+            a = math.pi * (0.15 + 0.7 * rs_.rand()); rr = R * (0.55 + 0.35 * rs_.rand())
+            cr.arc(math.cos(a) * rr, math.sin(a) * rr * 0.95, R * 0.022, 0, 2 * math.pi); cr.set_source_rgba(*hexc(spec['stubble'], 0.6)); cr.fill()
     cr.restore()
     b, mouth, es = EXPR.get(expr, EXPR['happy'])
     lx = look * R * 0.18
@@ -200,7 +263,7 @@ def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', loo
             cr.save(); cr.translate(ex, ey); cr.scale(0.1 * es * R, 0.14 * es * R); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*INK, 1); cr.fill()
             cr.arc(ex + R * 0.03, ey - R * 0.05, R * 0.035, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 1); cr.fill()   # eye shine
             if expr in ('smug', 'flat', 'cool'): cr.rectangle(ex - R * 0.14, ey - R * 0.17, R * 0.28, R * 0.13); cr.set_source_rgba(*hexc(skin)); cr.fill(); cr.move_to(ex - R * 0.14, ey - R * 0.04); cr.line_to(ex + R * 0.14, ey - R * 0.04); ink_stroke(cr, lw)
-        by = ey - R * 0.32; cr.move_to(ex - R * 0.15, by + s * b * R * 0.12); cr.line_to(ex + R * 0.15, by - s * b * R * 0.12); ink_stroke(cr, lw * 1.4)
+        by = ey - R * 0.32; cr.move_to(ex - R * 0.15, by - s * b * R * 0.12); cr.line_to(ex + R * 0.15, by + s * b * R * 0.12); ink_stroke(cr, lw * 1.4)
     if expr == 'cool':   # sunglasses
         for s in (-1, 1): round_rect(cr, x + s * R * 0.32 - R * 0.2, y - R * 0.15, R * 0.4, R * 0.25, R * 0.08); cr.set_source_rgba(*INK, 1); cr.fill()
         cr.move_to(x - R * 0.12, y - R * 0.06); cr.line_to(x + R * 0.12, y - R * 0.06); ink_stroke(cr, lw)
@@ -213,6 +276,7 @@ def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', loo
     elif mouth == 'grin':
         cr.arc(x, my - R * 0.06, R * 0.25, 0, math.pi); cr.close_path(); cr.set_source_rgba(1, 1, 1, 1); cr.fill_preserve(); ink_stroke(cr, lw)
     elif mouth == 'frown': cr.arc(x + lx * 0.5, my + R * 0.16, R * 0.2, 1.2 * math.pi, 1.8 * math.pi); ink_stroke(cr, lw * 1.2)
+    elif mouth == 'blow': cr.arc(x + lx * 0.5, my, R * 0.06, 0, 2 * math.pi); cr.set_source_rgba(0.42, 0.08, 0.12, 1); cr.fill_preserve(); ink_stroke(cr, lw)
     elif mouth == 'o': cr.arc(x + lx * 0.5, my, R * 0.11, 0, 2 * math.pi); cr.set_source_rgba(0.42, 0.08, 0.12, 1); cr.fill_preserve(); ink_stroke(cr, lw)
     elif mouth == 'side': cr.move_to(x + R * 0.02, my); cr.line_to(x + R * 0.24, my - R * 0.05); ink_stroke(cr, lw * 1.2)
     elif mouth == 'smirk': cr.move_to(x - R * 0.15, my); cr.curve_to(x, my + R * 0.05, x + R * 0.15, my, x + R * 0.24, my - R * 0.1); ink_stroke(cr, lw * 1.2)
@@ -220,7 +284,132 @@ def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', loo
     if expr in ('wow', 'sad'):
         cr.move_to(x + R * 0.85, y - R * 0.55); cr.curve_to(x + R * 0.95, y - R * 0.35, x + R * 0.98, y - R * 0.25, x + R * 0.85, y - R * 0.22)
         cr.curve_to(x + R * 0.72, y - R * 0.25, x + R * 0.75, y - R * 0.35, x + R * 0.85, y - R * 0.55); cr.set_source_rgba(0.45, 0.75, 1, 1); cr.fill_preserve(); ink_stroke(cr, lw * 0.6)
+    if mouth == 'blow' and mouth_open <= 0.05:   # puffed cheeks
+        pf = 1 + 0.25 * spec.get('puff', 0)
+        for sgn in (-1, 1):
+            cr.save(); cr.translate(x + sgn * R * 0.42, y + R * 0.4); cr.scale(R * 0.28 * pf, R * 0.24 * pf); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+            cr.set_source_rgba(*hexc(skin)); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+            cr.save(); cr.translate(x + sgn * R * 0.45, y + R * 0.38); cr.scale(R * 0.12, R * 0.07); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(1, 0.35, 0.4, 0.55); cr.fill()
+    if spec.get('steam', 0) > 0:   # steam puffs from the ears
+        for sgn in (-1, 1):
+            for k in range(3):
+                u = ((t * 1.8 + k / 3 + (0.5 if sgn > 0 else 0)) % 1.0)
+                px, py = x + sgn * (R * 1.0 + u * R * 0.5), y - R * 0.1 - u * R * 0.9
+                cr.arc(px, py, R * (0.12 + 0.26 * u) * min(1.3, spec['steam']), 0, 2 * math.pi); cr.set_source_rgba(0.96, 0.96, 0.98, 0.95 * (1 - u * 0.7)); cr.fill_preserve(); cr.set_source_rgba(*INK, 0.7 * (1 - u * 0.7)); cr.set_line_width(lw * 0.6); cr.stroke()
+    if pose in ('blow', 'show'):   # the breath tester
+        (h1x, h1y), (h2x, h2y) = [(x + hx * R, y + R * 1.25 + hy * R) for hx, hy in hands]
+        cx_, cy_ = ((h1x + h2x) / 2, (h1y + h2y) / 2 - R * 0.1) if pose == 'blow' else (h2x, h2y - R * 0.35)
+        if pose == 'blow' and mouth_open > 0.05: cy_ += R * 0.45   # pulled down while talking
+        cr.save(); cr.translate(cx_, cy_); cr.rotate(-0.15 if pose == 'blow' else 0.1)
+        round_rect(cr, -R * 0.2, -R * 0.55, R * 0.4, R * 0.95, R * 0.12); cr.set_source_rgba(*hexc('#f4f6f8')); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+        round_rect(cr, -R * 0.14, -R * 0.38, R * 0.28, R * 0.2, R * 0.04); cr.set_source_rgba(*hexc('#9ef01a' if spec.get('result') else '#2b3a42')); cr.fill_preserve(); ink_stroke(cr, lw * 0.4)
+        if spec.get('result'):
+            set_font(cr, R * 0.13); tw_ = cr.text_extents(spec['result']).x_advance; cr.move_to(-tw_ / 2, -R * 0.24); cr.set_source_rgba(*INK, 1); cr.show_text(spec['result'])
+        cr.rectangle(-R * 0.05, -R * 0.75, R * 0.1, R * 0.22); cr.set_source_rgba(*hexc('#d8dde3')); cr.fill_preserve(); ink_stroke(cr, lw * 0.5)   # mouthpiece
+        cr.restore()
+        for hx_, hy_ in ((h1x, h1y), (h2x, h2y)):   # fingers over the device
+            cr.arc(hx_, hy_, R * 0.15, 0, 2 * math.pi); cr.set_source_rgba(*INK, 1); cr.fill(); cr.arc(hx_, hy_, R * 0.11, 0, 2 * math.pi); cr.set_source_rgba(*hexc(skin)); cr.fill()
+    if pose == 'scoop':
+        (h1x, h1y), (h2x, h2y) = [(x + hx * R, y + R * 1.25 + hy * R) for hx, hy in hands]
+        draw_shovel(cr, h1x, h1y, R * 1.3, math.atan2(h2y - h1y, h2x - h1x) + 0.75)
     cr.restore()
+
+
+# ---------------------------------------------------------------- critters (frog, toad, tadpole)
+def draw_shovel(cr, hx, hy, L, ang):
+    """a shovel held at (hx, hy): handle of length L, blade at the far end, rotated by ang"""
+    cr.save(); cr.translate(hx, hy); cr.rotate(ang)
+    cr.move_to(-L * 0.25, 0); cr.line_to(L * 0.75, 0); ink_stroke(cr, L * 0.11)
+    cr.move_to(-L * 0.25, 0); cr.line_to(L * 0.75, 0); cr.set_source_rgba(*hexc('#b07a45')); cr.set_line_width(L * 0.06); cr.stroke()
+    cr.move_to(-L * 0.25, -L * 0.09); cr.line_to(-L * 0.25, L * 0.09); ink_stroke(cr, L * 0.09)   # grip
+    cr.save(); cr.translate(L * 0.95, 0)
+    cr.move_to(-L * 0.22, -L * 0.17); cr.line_to(L * 0.12, -L * 0.2); cr.curve_to(L * 0.32, -L * 0.1, L * 0.32, L * 0.1, L * 0.12, L * 0.2); cr.line_to(-L * 0.22, L * 0.17); cr.close_path()
+    cr.set_source_rgba(*hexc('#c9d3dc')); cr.fill_preserve(); ink_stroke(cr, L * 0.05)
+    cr.move_to(-L * 0.12, -L * 0.08); cr.line_to(L * 0.1, -L * 0.1); cr.set_source_rgba(1, 1, 1, 0.7); cr.set_line_width(L * 0.04); cr.stroke()
+    cr.restore(); cr.restore()
+
+def draw_frog(cr, x, y, R, t, mo, it):
+    col = it.get('color', '#5cc461'); dark = mix(col, 0.72); lw = R * 0.08
+    toad = it.get('kind') == 'toad'; pose = it.get('_pose', 'down'); look = it.get('look', 0.0) * R * 0.1
+    stand = pose in ('stand', 'proud'); seed = it.get('seed', 0)
+    hop = abs(math.sin(t * 6 + seed)) * R * 0.05 * (1 if mo > 0.1 else 0.2)
+    cr.save(); cr.translate(x, y); cr.scale(R * 1.15, R * 0.16); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0, 0, 0, 0.2); cr.fill()
+    y -= hop
+    if stand:   # long legs, body lifted
+        by = y - R * 1.75; bw, bh = R * 0.85, R * 0.95
+        for sgn in (-1, 1):
+            cr.move_to(x + sgn * R * 0.3, by + bh * 0.6); cr.line_to(x + sgn * R * 0.4, y - R * 0.08); ink_stroke(cr, R * 0.26)
+            cr.move_to(x + sgn * R * 0.3, by + bh * 0.6); cr.line_to(x + sgn * R * 0.4, y - R * 0.08); cr.set_source_rgba(*hexc(col)); cr.set_line_width(R * 0.16); cr.stroke()
+            cr.save(); cr.translate(x + sgn * R * 0.55, y - R * 0.05); cr.scale(R * 0.3, R * 0.1); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*dark); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+    else:
+        by = y - R * 0.8; bw, bh = R, R * 0.78
+        for sgn in (-1, 1):
+            cr.save(); cr.translate(x + sgn * R * 0.72, y - R * 0.25); cr.scale(R * 0.42, R * 0.27); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*dark); cr.fill_preserve(); ink_stroke(cr, lw)
+            cr.save(); cr.translate(x + sgn * R * 0.95, y - R * 0.04); cr.scale(R * 0.3, R * 0.09); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
+    # body
+    cr.save(); cr.translate(x, by); cr.scale(bw, bh); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+    cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, lw * 1.2)
+    cr.save(); cr.translate(x, by + bh * 0.3); cr.scale(bw * 0.62, bh * 0.55); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*mix(col, 1.45)); cr.fill()
+    if toad:
+        rs = np.random.RandomState(4)
+        for k in range(9):
+            a = rs.rand() * math.pi * 2; rr = rs.rand() * 0.8
+            cr.arc(x + math.cos(a) * bw * rr, by + math.sin(a) * bh * rr * 0.8 - bh * 0.1, R * 0.05, 0, 2 * math.pi); cr.set_source_rgba(*mix(col, 0.6)); cr.fill()
+    # arms
+    sh_y = by + bh * 0.05; sw = math.sin(t * 7 + seed)
+    hands = {'down': [(-1.05, 0.55), (1.05, 0.55)], 'talk': [(-1.25, 0.1 + 0.25 * sw), (1.3, -0.1 - 0.3 * math.sin(t * 5.5))],
+             'point': [(-1.0, 0.55), (1.6, -0.35)], 'dig': [(-0.9, 0.2), (1.1, 0.25)], 'stand': [(-1.25, -0.6 + 0.1 * sw), (1.25, -0.6 - 0.1 * sw)],
+             'proud': [(-0.9, 0.35), (0.9, 0.35)], 'shrug': [(-1.35, -0.25), (1.35, -0.25)], 'up': [(-1.2, -1.1), (1.2, -1.1)]}[pose]
+    if pose == 'dig':   # the scoop: swing down, lift, toss
+        ph = (t * 1.6 + seed) % 1.0; swing = math.sin(ph * 2 * math.pi)
+        hands = [(-0.75, 0.15 - 0.35 * swing), (1.1, 0.3 - 0.45 * swing)]
+    for sgn, (hx, hy) in zip((-1, 1), hands):
+        sx, sy = x + sgn * bw * 0.8, sh_y; ex, ey = x + hx * R, sh_y + hy * R
+        cr.move_to(sx, sy); cr.curve_to((sx + ex) / 2, sy + R * 0.25, (sx + ex) / 2, ey, ex, ey); ink_stroke(cr, R * 0.2)
+        cr.move_to(sx, sy); cr.curve_to((sx + ex) / 2, sy + R * 0.25, (sx + ex) / 2, ey, ex, ey); cr.set_source_rgba(*hexc(col)); cr.set_line_width(R * 0.11); cr.stroke()
+        for f in (-0.5, 0, 0.5):
+            cr.arc(ex + math.cos(f - (0.4 if sgn < 0 else -0.4) + (math.pi if sgn < 0 else 0)) * R * 0.1, ey + math.sin(f) * R * 0.1, R * 0.075, 0, 2 * math.pi)
+            cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, lw * 0.5)
+    if it.get('shovel'):
+        lx_, ly_ = x + hands[0][0] * R, sh_y + hands[0][1] * R; rx_, ry_ = x + hands[1][0] * R, sh_y + hands[1][1] * R
+        ang = math.atan2(ry_ - ly_, rx_ - lx_) + 0.35
+        if pose == 'dig': ang += 0.5 * math.sin(((t * 1.6 + seed) % 1.0) * 2 * math.pi)
+        draw_shovel(cr, lx_, ly_, R * 1.35, ang)
+    # eyes on top
+    blink = (t * 0.9 + seed * 0.41) % 3.3 < 0.12
+    for sgn in (-1, 1):
+        ex, ey = x + sgn * bw * 0.45, by - bh * 0.78; er = R * 0.3
+        cr.arc(ex, ey, er, 0, 2 * math.pi); cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.arc(ex, ey, er * 0.74, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 1); cr.fill()
+        if blink: cr.move_to(ex - er * 0.6, ey); cr.line_to(ex + er * 0.6, ey); ink_stroke(cr, lw)
+        else:
+            pr = er * (0.46 if it.get('expr') == 'wow' else 0.36)
+            cr.arc(ex + look + sgn * er * 0.08, ey + er * 0.05, pr, 0, 2 * math.pi); cr.set_source_rgba(*INK, 1); cr.fill()
+            cr.arc(ex + look + sgn * er * 0.08 + pr * 0.35, ey - pr * 0.3, pr * 0.3, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 1); cr.fill()
+            if toad or it.get('expr') in ('smug', 'flat'):   # heavy sleepy lids
+                cr.save(); cr.arc(ex, ey, er * 0.78, 0, 2 * math.pi); cr.clip(); cr.rectangle(ex - er, ey - er, er * 2, er * 1.0); cr.set_source_rgba(*mix(col, 0.9)); cr.fill(); cr.restore()
+                cr.move_to(ex - er * 0.74, ey); cr.line_to(ex + er * 0.74, ey); ink_stroke(cr, lw)
+        if it.get('expr') == 'angry' or it.get('expr') == 'serious':
+            cr.move_to(ex - er * 0.8, ey - er * (1.1 if sgn < 0 else 0.75)); cr.line_to(ex + er * 0.8, ey - er * (0.75 if sgn < 0 else 1.1)); ink_stroke(cr, lw * 1.3)
+    for sgn in (-1, 1):
+        cr.save(); cr.translate(x + sgn * bw * 0.62, by - bh * 0.05); cr.scale(R * 0.14, R * 0.07); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(1, 0.42, 0.5, 0.45); cr.fill()
+    my = by - bh * 0.12
+    if mo > 0.05:
+        cr.save(); cr.translate(x + look * 0.5, my + R * 0.05); cr.scale(R * 0.42, R * (0.05 + 0.26 * mo)); cr.arc(0, 0, 1, 0, math.pi); cr.close_path(); cr.restore()
+        cr.set_source_rgba(0.42, 0.08, 0.12, 1); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.save(); cr.translate(x + look * 0.5, my + R * (0.05 + 0.18 * mo)); cr.scale(R * 0.2, R * 0.07 * mo + 0.01); cr.arc(0, 0, 1, math.pi, 2 * math.pi); cr.restore(); cr.set_source_rgba(1, 0.45, 0.5, 1); cr.fill()
+    elif toad: cr.move_to(x - R * 0.45, my + R * 0.06); cr.line_to(x + R * 0.45, my + R * 0.06); ink_stroke(cr, lw * 1.2)
+    else: cr.arc(x, my - R * 0.15, R * 0.42, 0.22 * math.pi, 0.78 * math.pi); ink_stroke(cr, lw * 1.2)
+
+def draw_tadpole(cr, x, y, R, t, seed=0):
+    cr.move_to(x + R * 0.8, y)
+    for k in range(1, 9):
+        u = k / 8; cr.line_to(x + R * (0.8 + u * 1.8), y + math.sin(t * 14 + u * 5 + seed) * R * 0.35 * u)
+    ink_stroke(cr, R * 0.35)
+    cr.save(); cr.translate(x, y); cr.scale(R, R * 0.8); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0.2, 0.2, 0.27, 1); cr.fill_preserve(); ink_stroke(cr, R * 0.15)
+    cr.arc(x - R * 0.35, y - R * 0.25, R * 0.3, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 1); cr.fill()
+    cr.arc(x - R * 0.42, y - R * 0.25, R * 0.14, 0, 2 * math.pi); cr.set_source_rgba(*INK, 1); cr.fill()
+    cr.arc(x - R * 0.2, y + R * 0.3, R * 0.25, 0.1, math.pi - 0.1); ink_stroke(cr, R * 0.1)
 
 # ---------------------------------------------------------------- items
 def float_off(t, x, amt):
@@ -235,12 +424,29 @@ def draw_item(cr, it, t, ctx):
     pop = back_out(u, 2.4) if anim == 'pop' else elastic(u) if anim == 'bounce' else smooth(u)
     leave = smooth((t - t_out) / 0.25) if t > t_out else 0.0
     x, y = it.get('x', 0.5) * W, it.get('y', 0.5) * H
+    if it.get('_xs'):   # walk: x keyframes
+        xs = it['_xs']; x = xs[0][1] * W
+        for (ta, va), (tb, vb) in zip(xs, xs[1:]):
+            if ta <= t < tb: x = (va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))) * W
+            elif t >= tb: x = vb * W
+    if it.get('_ys'):   # vertical keyframes (offset, fraction of H)
+        ys = it['_ys']; dy = ys[0][1]
+        for (ta, va), (tb, vb) in zip(ys, ys[1:]):
+            if ta <= t < tb: dy = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
+            elif t >= tb: dy = vb
+        y += dy * H
+    if it.get('arc_from') and t - t_in < 0.7:   # fly in along a hop from another point
+        g = ease_out((t - t_in) / 0.7); x0, y0 = it['arc_from'][0] * W, it['arc_from'][1] * H
+        x, y = x0 + (x - x0) * g, y0 + (y - y0) * g - math.sin(math.pi * g) * H * it.get('arc_h', 0.2)
     s = it.get('s', 0.2) * W
     k = it['type']
     fl = it.get('float', k in ('emoji', 'img', 'text', 'counter', 'sticker'))
     dy, drot = float_off(t, it.get('x', 0.5) + it.get('y', 0.5), H * 0.006) if fl else (0, 0)
     y += dy
     cr.save()
+    if it.get('spin') or it.get('wobble'):
+        ang = math.radians(it.get('spin', 0) * (t - t_in) + it.get('wobble', 0) * math.sin((t - t_in) * it.get('wobble_hz', 8)))
+        cr.translate(x, y); cr.rotate(ang); cr.translate(-x, -y)
     sc = max(0.001, pop * (1 - leave))
     if anim in ('pop', 'bounce'): cr.translate(x, y); cr.rotate((1 - min(1, pop)) * 0.35 + drot * 0.5); cr.scale(sc, sc); cr.translate(-x, -y)
     elif anim == 'slide': cr.translate((1 - ease_out(u)) * W * 0.7 * (1 if it.get('from', 'right') == 'right' else -1), 0)
@@ -254,6 +460,8 @@ def draw_item(cr, it, t, ctx):
         if it.get('_reveal'):
             b = 1 + 0.35 * math.exp(-(t - it['_reveal']) * 6) * math.cos((t - it['_reveal']) * 18); cr.translate(x, y); cr.scale(b, b); cr.translate(-x, -y)
         surf = emoji_surface(it['e'], s * 1.0)
+        if it.get('talk_sents') is not None and ctx['cur_sent'](t) in it['talk_sents']:   # an emoji character bobs while it speaks
+            m = ctx['mouth'](t); cr.translate(x, y + s * 0.5); cr.scale(1 - 0.05 * m, 1 + 0.1 * m); cr.rotate(math.sin(t * 9) * 0.04 * m); cr.translate(-x, -(y + s * 0.5))
         blit_center(cr, surf, x, y, s, math.radians(it.get('rot', 0)), key=('e', it['e'], int(s)) if it.get('sticker', True) else None, border_frac=0.07)
     elif k == 'img':
         surf = image_surface(it['path'])
@@ -321,8 +529,107 @@ def draw_item(cr, it, t, ctx):
         pose = it.get('pose', 'down')
         if isinstance(pose, list):
             past = [(tt, p) for (tt, p) in it['_poses'] if tt <= t]; pose = past[-1][1] if past else it['_poses'][0][1]
+        for key, kf in it.get('_kf', {}).items():   # keyframed spec values, linear between keys
+            v = kf[0][1]
+            for (ta, va), (tb, vb) in zip(kf, kf[1:]):
+                if ta <= t < tb: v = va + (vb - va) * clamp((t - ta) / max(0.01, tb - ta)) if isinstance(va, (int, float)) else va
+                elif t >= tb: v = vb
+            spec[key] = v
+        if spec.get('red'):
+            r0, g0, b0, _ = hexc(spec.get('skin', '#fff6e8')); k_ = clamp(spec['red']) * 0.72
+            spec['skin'] = '#%02x%02x%02x' % (int(255 * (r0 + (1.0 - r0) * k_ * 0.9)), int(255 * g0 * (1 - 0.55 * k_)), int(255 * b0 * (1 - 0.55 * k_)))
         if it.get('flip'): cr.translate(x, 0); cr.scale(-1, 1); cr.translate(-x, 0)
         draw_mascot(cr, x, y - R * 3.55, R, spec, t, mo, expr, pose, it.get('look', 0.0), seed=sum(map(ord, it.get('who', 'host'))) % 7, pop=ep)
+    elif k == 'car':   # white hatchback, side view, nose to the left; door: 0 closed .. 1 open
+        L = s; lw2 = L * 0.012; col = it.get('color', '#f4f4f2'); door = it.get('_door', it.get('door', 0))
+        if it.get('_kf'):
+            for key, kf in it['_kf'].items():
+                v = kf[0][1]
+                for (ta, va), (tb, vb) in zip(kf, kf[1:]):
+                    if ta <= t < tb: v = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
+                    elif t >= tb: v = vb
+                if key == 'door': door = v
+                if key == 'dx': x += v * W
+        bump = math.sin(t * 20) * L * 0.004 * it.get('shake', 0)
+        cr.translate(x, y + bump)
+        cr.save(); cr.scale(L * 0.55, L * 0.05); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0, 0, 0, 0.22); cr.fill()
+        cr.move_to(-L * 0.5, -L * 0.09); cr.line_to(-L * 0.5, -L * 0.2); cr.curve_to(-L * 0.48, -L * 0.25, -L * 0.4, -L * 0.26, -L * 0.28, -L * 0.27)
+        cr.line_to(-L * 0.16, -L * 0.4); cr.line_to(L * 0.3, -L * 0.41); cr.curve_to(L * 0.42, -L * 0.4, L * 0.47, -L * 0.34, L * 0.48, -L * 0.26); cr.line_to(L * 0.5, -L * 0.09); cr.close_path()
+        cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, lw2 * 1.4)
+        for (a0, a1) in ((-0.15, 0.08), (0.11, 0.38)):   # windows
+            cr.move_to(L * a0 + (L * 0.02 if a0 < 0 else 0), -L * 0.28); cr.line_to(L * a0 + (L * 0.05 if a0 < 0 else 0), -L * 0.38); cr.line_to(L * a1, -L * 0.385); cr.line_to(L * a1 + L * 0.04, -L * 0.28); cr.close_path()
+            cr.set_source_rgba(*hexc('#8ecae6')); cr.fill_preserve(); ink_stroke(cr, lw2)
+        cr.arc(-L * 0.46, -L * 0.19, L * 0.022, 0, 2 * math.pi); cr.set_source_rgba(*hexc('#ffd166')); cr.fill_preserve(); ink_stroke(cr, lw2 * 0.6)
+        for wx in (-0.3, 0.3):
+            cr.arc(L * wx, -L * 0.1, L * 0.1, 0, 2 * math.pi); cr.set_source_rgba(*hexc('#22252b')); cr.fill_preserve(); ink_stroke(cr, lw2)
+            cr.arc(L * wx, -L * 0.1, L * 0.045, 0, 2 * math.pi); cr.set_source_rgba(*hexc('#c9d3dc')); cr.fill()
+        if door > 0.02:   # the driver's door swings open toward the viewer
+            cr.rectangle(-L * 0.12, -L * 0.38, L * 0.23, L * 0.27); cr.set_source_rgba(0.22, 0.24, 0.28, 1); cr.fill_preserve(); ink_stroke(cr, lw2)
+            round_rect(cr, L * 0.0, -L * 0.33, L * 0.08, L * 0.2, L * 0.02); cr.set_source_rgba(*hexc('#6b4f3f')); cr.fill_preserve(); ink_stroke(cr, lw2 * 0.7)   # seat
+            cr.arc(-L * 0.06, -L * 0.3, L * 0.035, 0, 2 * math.pi); ink_stroke(cr, lw2 * 1.2)   # steering wheel
+            w_ = L * 0.23 * (1 - 0.6 * door); x0 = -L * 0.12 - L * 0.02 * door
+            cr.move_to(x0, -L * 0.11); cr.line_to(x0, -L * 0.38); cr.line_to(x0 - w_, -L * 0.38 + L * 0.05 * door); cr.line_to(x0 - w_, -L * 0.11 + L * 0.04 * door); cr.close_path()
+            cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, lw2 * 1.2)
+            cr.move_to(x0 - w_ * 0.15, -L * 0.36); cr.line_to(x0 - w_ * 0.85, -L * 0.355 + L * 0.04 * door); cr.line_to(x0 - w_ * 0.85, -L * 0.28 + L * 0.03 * door); cr.line_to(x0 - w_ * 0.15, -L * 0.28); cr.close_path()
+            cr.set_source_rgba(*hexc('#8ecae6')); cr.fill_preserve(); ink_stroke(cr, lw2 * 0.8)
+        else:
+            cr.move_to(-L * 0.12, -L * 0.11); cr.line_to(-L * 0.12, -L * 0.28); ink_stroke(cr, lw2); cr.move_to(L * 0.11, -L * 0.11); cr.line_to(L * 0.11, -L * 0.28); ink_stroke(cr, lw2)
+            cr.move_to(L * 0.0, -L * 0.24); cr.line_to(L * 0.06, -L * 0.24); ink_stroke(cr, lw2 * 1.5)
+    elif k == 'policecap':
+        R = s * 0.5; cr.translate(x, y); draw_police_cap(cr, R, R * 0.095)
+    elif k == 'tumbleweed':
+        R = s * 0.5; rs_ = np.random.RandomState(3)
+        for kk in range(26):
+            a0 = rs_.rand() * 6.28; r0 = R * (0.3 + 0.7 * rs_.rand())
+            cr.arc(x + math.cos(a0) * R * 0.15, y + math.sin(a0) * R * 0.15, r0, a0, a0 + 2.2 + rs_.rand() * 2); cr.set_source_rgba(*hexc('#a3753c' if kk % 2 else '#7f5a2e')); cr.set_line_width(R * 0.06); cr.stroke()
+    elif k == 'halo':
+        R = s * 0.5; g = 0.5 + 0.5 * math.sin(t * 6)
+        cr.save(); cr.translate(x, y); cr.scale(R, R * 0.28); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+        cr.set_source_rgba(1, 0.86, 0.2, 0.25 + 0.2 * g); cr.set_line_width(R * 0.5); cr.stroke_preserve(); cr.set_source_rgba(1, 0.8, 0.1, 1); cr.set_line_width(R * 0.14); cr.stroke()
+    elif k == 'bottle':   # an empty clear bottle with a label
+        R = s * 0.5; cr.translate(x, y); cr.rotate(math.radians(it.get('rot', 0)))
+        cr.move_to(-R * 0.12, -R * 1.0); cr.line_to(R * 0.12, -R * 1.0); cr.line_to(R * 0.12, -R * 0.55); cr.curve_to(R * 0.38, -R * 0.45, R * 0.38, -R * 0.35, R * 0.38, -R * 0.2)
+        cr.line_to(R * 0.38, R * 0.9); cr.line_to(-R * 0.38, R * 0.9); cr.line_to(-R * 0.38, -R * 0.2); cr.curve_to(-R * 0.38, -R * 0.35, -R * 0.38, -R * 0.45, -R * 0.12, -R * 0.55); cr.close_path()
+        cr.set_source_rgba(0.85, 0.93, 0.95, 0.9); cr.fill_preserve(); ink_stroke(cr, R * 0.07)
+        cr.rectangle(-R * 0.38, R * 0.05, R * 0.76, R * 0.4); cr.set_source_rgba(*hexc('#e63946')); cr.fill_preserve(); ink_stroke(cr, R * 0.04)
+        cr.rectangle(-R * 0.14, -R * 1.12, R * 0.28, R * 0.14); cr.set_source_rgba(*hexc('#ffc300')); cr.fill_preserve(); ink_stroke(cr, R * 0.04)
+        cr.move_to(-R * 0.25, -R * 0.15); cr.line_to(-R * 0.25, R * 0.7); cr.set_source_rgba(1, 1, 1, 0.7); cr.set_line_width(R * 0.07); cr.stroke()
+    elif k == 'steamburst':   # a big angry puff that blows up and fades
+        R = s * 0.5; u = clamp((t - t_in) / 0.7)
+        for kk, (dx_, dy_) in enumerate(((-1, 0), (1, 0), (-0.7, -0.6), (0.7, -0.6))):
+            px, py = x + dx_ * R * (0.4 + 0.9 * u), y + dy_ * R * (0.4 + 0.9 * u) - u * R * 0.4
+            cr.arc(px, py, R * (0.18 + 0.32 * u), 0, 2 * math.pi); cr.set_source_rgba(0.97, 0.97, 0.99, 0.95 * (1 - u)); cr.fill_preserve(); cr.set_source_rgba(*INK, 0.7 * (1 - u)); cr.set_line_width(R * 0.03); cr.stroke()
+    elif k == 'block':   # a prefab apartment block (panelák)
+        bw, bh = it.get('w', 0.3) * W, it.get('h', 0.25) * H; col = it.get('color', '#e9ecef')
+        cr.rectangle(x - bw / 2, y - bh, bw, bh); cr.set_source_rgba(*hexc(col)); cr.fill_preserve(); ink_stroke(cr, W * 0.003)
+        nx, ny = it.get('cols', 6), it.get('rows', 8)
+        for i in range(nx):
+            for j in range(ny):
+                cr.rectangle(x - bw / 2 + bw * (i + 0.25) / nx, y - bh + bh * (j + 0.3) / ny, bw * 0.5 / nx, bh * 0.45 / ny)
+                cr.set_source_rgba(*hexc('#a9c6de' if (i * 7 + j * 3) % 5 else '#ffe8a3')); cr.fill()
+        for j in range(ny): cr.rectangle(x - bw / 2, y - bh + bh * (j + 0.85) / ny, bw, bh * 0.04 / ny); cr.set_source_rgba(0, 0, 0, 0.12); cr.fill()
+    elif k == 'newsmic':   # a TV microphone held by a reporter's arm from off screen
+        ang = math.radians(it.get('angle', 0)) + math.sin(t * 2.1 + x) * 0.03; L = s
+        cr.translate(x + math.sin(t * 1.7 + y) * W * 0.004, y + math.cos(t * 1.3 + x) * W * 0.004); cr.rotate(ang)
+        sl = it.get('sleeve', '#f3f3f3')
+        cr.rectangle(L * 0.95, -L * 0.22, L * 3, L * 0.44); cr.set_source_rgba(*hexc(sl)); cr.fill_preserve(); ink_stroke(cr, L * 0.03)
+        if it.get('stripe'): cr.rectangle(L * 1.25, -L * 0.22, L * 0.18, L * 0.44); cr.set_source_rgba(*hexc(it['stripe'])); cr.fill()
+        cr.arc(L * 0.88, 0, L * 0.2, 0, 2 * math.pi); cr.set_source_rgba(*hexc(it.get('hand', '#e9b48c'))); cr.fill_preserve(); ink_stroke(cr, L * 0.03)
+        round_rect(cr, L * 0.15, -L * 0.07, L * 0.75, L * 0.14, L * 0.05); cr.set_source_rgba(0.2, 0.2, 0.22, 1); cr.fill_preserve(); ink_stroke(cr, L * 0.025)
+        round_rect(cr, L * 0.12, -L * 0.13, L * 0.2, L * 0.26, L * 0.04); cr.set_source_rgba(*hexc(it.get('color', '#e63946'))); cr.fill_preserve(); ink_stroke(cr, L * 0.025)
+        cr.arc(0, 0, L * 0.17, 0, 2 * math.pi); cr.set_source_rgba(*hexc(it.get('color', '#e63946'))); cr.fill_preserve(); ink_stroke(cr, L * 0.03)
+        cr.arc(-L * 0.05, -L * 0.06, L * 0.05, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.35); cr.fill()
+    elif k == 'critter':
+        R = s * 0.5; kind = it.get('kind', 'frog')
+        if kind == 'tadpole': draw_tadpole(cr, x, y, R * 0.3, t, it.get('seed', 0))
+        else:
+            sents = it.get('talk_sents'); mo = ctx['mouth'](t) if (sents is not None and ctx['cur_sent'](t) in sents) else 0.0
+            pose = it.get('pose', 'down')
+            if isinstance(pose, list):
+                past = [(tt, p) for (tt, p) in it['_poses'] if tt <= t]; pose = past[-1][1] if past else it['_poses'][0][1]
+            it['_pose'] = pose
+            if it.get('flip'): cr.translate(x, 0); cr.scale(-1, 1); cr.translate(-x, 0)
+            draw_frog(cr, x, y, R, t, mo, it)
     elif k == 'confetti':
         d = t - t_in; rs = np.random.RandomState(int(t_in * 100) % 9999)
         if d < 3.0:
@@ -445,7 +752,7 @@ def build_audio(proj, events, music_cfg, t0, t1, out, sting_at=()):
     voice = read_mono(vp, SR)[int(t0 * SR):int(t1 * SR)] if os.path.exists(vp) else np.zeros(1, np.float32)
     n = int((t1 - t0) * SR) + SR; mixbuf = np.zeros((2, n), dtype=np.float32)
     mixbuf[:, :len(voice)] += voice
-    lv = {'pop': 0.16, 'whoosh': 0.22, 'whoosh_soft': 0.2, 'thud': 0.35, 'ding': 0.18, 'boing': 0.18, 'cash_register': 0.2, 'coins': 0.2, 'record_scratch': 0.25}
+    lv = {'pop': 0.16, 'whoosh': 0.22, 'whoosh_soft': 0.2, 'thud': 0.35, 'ding': 0.18, 'boing': 0.18, 'cash_register': 0.2, 'coins': 0.2, 'record_scratch': 0.25, 'choir': 0.3, 'kettle': 0.14, 'tick': 0.15, 'steam': 0.1, 'bass_car': 0.5, 'tyre_screech': 0.25, 'brake_squeal': 0.25, 'glass_tinkle': 0.3, 'car_door': 0.4, 'engine_rev': 0.35, 'engine_pass': 0.35}
     for k, (tt, name) in enumerate(events):
         if not (t0 <= tt < t1): continue
         x = sfx_lib.render(name, None, seed=k).astype(np.float32); i = int((tt - t0) * SR); m = min(x.shape[1], n - i)
@@ -494,7 +801,7 @@ def main():
     for i, sc in enumerate(scenes):
         sc['_end'] = scenes[i + 1]['_t'] if i + 1 < len(scenes) else END
         sc['_tr'] = sc.get('transition', TRANS[i % len(TRANS)])
-        if i > 0: events.append((sc['_t'] - 0.12, 'whoosh'))
+        if i > 0 and sc['_tr'] != 'cut': events.append((sc['_t'] - 0.12, 'whoosh'))
         for j, it in enumerate(sc.get('items', [])):
             it['_in'] = max(sc['_t'], tm.resolve(it.get('at'), sc['_t']) if it.get('at') is not None else sc['_t'] + 0.15 + 0.12 * j)
             it['_out'] = tm.resolve(it['out'], sc['_t']) if it.get('out') is not None else 1e9
@@ -502,13 +809,16 @@ def main():
                 ats = it.get('ats') or [None] * len(it['items'])
                 it['_times'] = [tm.resolve(a, sc['_t']) if a is not None else it['_in'] + k * 0.6 for k, a in enumerate(ats)]
                 events += [(tt, 'pop') for tt in it['_times']]
+            if it.get('kf'): it['_kf'] = {k2: [(tm.resolve(a, sc['_t']) if a is not None else sc['_t'], v) for a, v in lst] for k2, lst in it['kf'].items()}
+            if it.get('ys'): it['_ys'] = [(tm.resolve(a, sc['_t']) if a is not None else sc['_t'], v) for a, v in it['ys']]
+            if it.get('xs'): it['_xs'] = [(tm.resolve(a, sc['_t']) if a is not None else sc['_t'], v) for a, v in it['xs']]
             for key in ('expr', 'pose'):
                 if isinstance(it.get(key), list): it['_' + key + 's'] = [(tm.resolve(a, sc['_t']) if a is not None else sc['_t'], v) for a, v in it[key]]
             if it.get('reveal') is not None: it['_reveal'] = tm.resolve(it['reveal'], sc['_t']); events.append((it['_reveal'], 'boing'))
             if it['type'] == 'confetti': events.append((it['_in'], 'cash_burst' if False else 'paper_burst'))
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
-            elif it['type'] not in ('mascot', 'list') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
+            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
             if it.get('sound'): events.append((it['_in'], it['sound']))
     sent_bounds = sorted(tm.sent_start.items()) or [(0, 0.0)]
     def cur_sent(t):
