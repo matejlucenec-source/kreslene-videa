@@ -11,7 +11,7 @@ Order chosen so two body/perception topics are not back to back (last video: tic
 |---|---|---|---|---|---|
 | Mon 30.11 (SK Tue) | What cats see and hear that we can't | Your Cat Isn't Staring at Nothing (90) | IT SEES THIS | "Your cat can see light you can't, hear mice you can't, and right now she's watching something in your room that you will never see." (hookscore 45) | Myth or Fact? (cats see in total darkness: myth) + Wait, what? (UV vision) |
 | Wed 2.12 (SK Thu) | Reading the weather from the sky (red sky, halos, clouds) | Is "Red Sky at Night" Actually True? (94) | SAILORS KNEW THIS | "Before your phone buzzes with a storm warning, the sky has already told you. You just never learned to read it." (hookscore 56) | Try it yourself (watch tonight's sunset/clouds, check tomorrow) |
-| Fri 4.12 (SK Sat->Mon? see note) | Why your recorded voice sounds weird | Why Do I Sound So Weird on Recordings? (94) | EVERYONE HEARS THIS | "Everyone you know hears a voice that you have never heard. Yours." (hookscore 47) | Try it yourself (plug ears and hum) + Myth or Fact? |
+| Fri 4.12 (SK: see note) | Why your recorded voice sounds weird | Why Do I Sound So Weird on Recordings? (94) | EVERYONE HEARS THIS | "Everyone you know hears a voice that you have never heard. Yours." (hookscore 47) | Try it yourself (plug ears and hum) + Myth or Fact? |
 
 Data behind each:
 1. Cats: "11 STRANGE Things ONLY Cats Can See And Hear But You Can't" (Cat Club, 47K subs) 1.4M views, 359x its channel; "How Cats ACTUALLY Find Their Way Home" 31x and 12x on two channels.
