@@ -23,6 +23,8 @@ def build(fmt, animals, dur):
           dict(type='emoji', e='🦊', x=0.18, y=0.82 if short else 0.8, s=0.22 if short else 0.11, rot=-8, at=0.2, sfx=False),
         ]))
     return dict(format=fmt, silent=True, music={'level': 0.42}, sting=[0.0], scenes=sc)
+import os
+for d in ('animals_long', 'animals_short'): os.makedirs(d, exist_ok=True)
 json.dump(build('long', A, 11.0), open('animals_long/scenes.json', 'w'), ensure_ascii=False)
 json.dump(build('short', [A[0], A[2], A[5], A[3], A[23]], 9.0), open('animals_short/scenes.json', 'w'), ensure_ascii=False)
 print('ok')

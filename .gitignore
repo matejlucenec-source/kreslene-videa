@@ -17,3 +17,5 @@ demo_*/
 *.mp3
 review/
 __pycache__/
+assets/brand/endcards/tmp/
+assets/brand/endcards/*_voice.wav
