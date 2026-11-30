@@ -630,6 +630,52 @@ def draw_item(cr, it, t, ctx):
             it['_pose'] = pose
             if it.get('flip'): cr.translate(x, 0); cr.scale(-1, 1); cr.translate(-x, 0)
             draw_frog(cr, x, y, R, t, mo, it)
+    elif k in ('cateye', 'beam', 'waves'):
+        def kfv(key, default):   # keyframed numeric value, smooth between keys
+            kf = it.get('_kf', {}).get(key)
+            if not kf: return it.get(key, default)
+            v = kf[0][1]
+            for (ta, va), (tb, vb) in zip(kf, kf[1:]):
+                if ta <= t < tb: v = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
+                elif t >= tb: v = vb
+            return v
+        if k == 'cateye':   # a big almond cat eye; open: 0 = thin slit .. 1 = wide round pupil; glow: eyeshine
+            R = s * 0.5; op = clamp(kfv('open', 0.3)); gl = clamp(kfv('glow', 0.0)); lw = R * 0.07
+            look = kfv('look', 0.0) * R * 0.15
+            cr.translate(x, y)
+            def almond():
+                cr.move_to(-R, 0); cr.curve_to(-R * 0.5, -R * 0.78, R * 0.5, -R * 0.78, R, 0); cr.curve_to(R * 0.5, R * 0.78, -R * 0.5, R * 0.78, -R, 0); cr.close_path()
+            if gl > 0.01:
+                rg = cairo.RadialGradient(0, 0, R * 0.2, 0, 0, R * 1.6); rg.add_color_stop_rgba(0, 0.75, 1, 0.45, 0.55 * gl); rg.add_color_stop_rgba(1, 0.75, 1, 0.45, 0)
+                cr.arc(0, 0, R * 1.6, 0, 2 * math.pi); cr.set_source(rg); cr.fill()
+            almond(); cr.set_source_rgba(*hexc(it.get('color', '#f2c14e'))); cr.fill_preserve(); cr.save(); cr.clip()
+            ir = cairo.RadialGradient(look, 0, R * 0.05, look, 0, R * 0.75); ir.add_color_stop_rgba(0, *mix(it.get('color', '#f2c14e'), 1.25)); ir.add_color_stop_rgba(1, *mix(it.get('color', '#f2c14e'), 0.7))
+            cr.arc(look, 0, R * 0.74, 0, 2 * math.pi); cr.set_source(ir); cr.fill()
+            for a in range(18):   # iris fibres
+                aa = a * math.pi / 9; cr.move_to(look + math.cos(aa) * R * 0.25, math.sin(aa) * R * 0.25); cr.line_to(look + math.cos(aa) * R * 0.7, math.sin(aa) * R * 0.7)
+            cr.set_source_rgba(*INK, 0.12); cr.set_line_width(R * 0.02); cr.stroke()
+            pw, ph = R * (0.06 + 0.5 * op), R * (0.62 - 0.1 * op)
+            cr.save(); cr.translate(look, 0); cr.scale(pw, ph); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+            if gl > 0.01: cr.set_source_rgba(0.2 + 0.6 * gl, 0.25 + 0.75 * gl, 0.2 + 0.3 * gl, 1)
+            else: cr.set_source_rgba(*INK, 1)
+            cr.fill()
+            cr.arc(look - R * 0.22, -R * 0.25, R * 0.12, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.85); cr.fill()
+            cr.restore(); almond(); ink_stroke(cr, lw)
+        elif k == 'beam':   # a flashlight / light cone from (x, y) toward angle deg
+            L = it.get('len', 0.6) * W; ang = math.radians(kfv('angle', 0)); spread = math.radians(it.get('spread', 14))
+            cr.translate(x, y); cr.rotate(ang)
+            g = cairo.LinearGradient(0, 0, L, 0); c = hexc(it.get('color', '#fff3b0'))
+            g.add_color_stop_rgba(0, c[0], c[1], c[2], 0.8); g.add_color_stop_rgba(1, c[0], c[1], c[2], 0.0)
+            cr.move_to(0, -W * 0.012); cr.line_to(L, -L * math.tan(spread)); cr.line_to(L, L * math.tan(spread)); cr.line_to(0, W * 0.012); cr.close_path(); cr.set_source(g); cr.fill()
+            round_rect(cr, -W * 0.07, -W * 0.016, W * 0.07, W * 0.032, W * 0.008); cr.set_source_rgba(*hexc(it.get('body', '#3a86ff'))); cr.fill_preserve(); ink_stroke(cr, W * 0.004)
+        else:   # waves: sound rings spreading from a point; dir deg, arc width deg
+            R = s; n = it.get('n', 4); hz = it.get('hz', 1.2); d0 = math.radians(it.get('dir', 0)); wd = math.radians(it.get('arc', 70))
+            for kk in range(n):
+                u = ((t - t_in) * hz + kk / n) % 1.0; r = R * (0.15 + 0.85 * u)
+                cr.new_path(); cr.arc(x, y, r, d0 - wd / 2, d0 + wd / 2)
+                cr.set_source_rgba(*INK, 0.9 * (1 - u)); cr.set_line_width(W * 0.011); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+                cr.new_path(); cr.arc(x, y, r, d0 - wd / 2, d0 + wd / 2)
+                cc = hexc(it.get('color', '#ffbe0b')); cr.set_source_rgba(cc[0], cc[1], cc[2], 1 - u); cr.set_line_width(W * 0.006); cr.stroke()
     elif k == 'confetti':
         d = t - t_in; rs = np.random.RandomState(int(t_in * 100) % 9999)
         if d < 3.0:
@@ -818,7 +864,7 @@ def main():
             if it['type'] == 'confetti': events.append((it['_in'], 'cash_burst' if False else 'paper_burst'))
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
-            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
+            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
             if it.get('sound'): events.append((it['_in'], it['sound']))
     sent_bounds = sorted(tm.sent_start.items()) or [(0, 0.0)]
     def cur_sent(t):
