@@ -15,7 +15,22 @@ T = {
 NIGHT, INDIGO, PLUM, UV, TEAL, SUN, MINT, CORAL, CREAM, SKY = '#1d2350', '#2b2d6e', '#5a189a', '#7b2cbf', '#0a9396', '#ffbe0b', '#06d6a0', '#ff6b6b', '#fff1d6', '#8ecae6'
 
 def S(n, plus=0): return {'sent': n, 'plus': plus}
-def Wd(n, word, plus=0): return {'sent': n, 'word': word, 'plus': plus}
+LANG = 'en'; _SK = {}
+def Wd(n, word, plus=0):
+    """an English anchor word; for other languages the same relative spot inside that sentence (no word matching needed)"""
+    if LANG == 'en': return {'sent': n, 'word': word, 'plus': plus}
+    import re, os
+    if not _SK:
+        en = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'catsenses_en_script.json'), encoding='utf8'))
+        ws = json.load(open(f'videos/catsenses_{LANG}/audio/vo.words.json', encoding='utf8'))
+        _SK['en'] = en; _SK['span'] = {}
+        for w in ws: a, b = _SK['span'].get(w['sent'], (w['s'], w['e'])); _SK['span'][w['sent']] = (min(a, w['s']), max(b, w['e']))
+    norm = lambda x: re.sub(r"[^\w']", '', x.lower())
+    toks = [norm(x) for x in _SK['en'][n].split()]; k = norm(word)
+    i = next((j for j, x in enumerate(toks) if x == k), None)
+    if i is None: i = next(j for j, x in enumerate(toks) if x.startswith(k))
+    a, b = _SK['span'][n]
+    return {'sent': n, 'plus': round((b - a) * i / len(toks) + plus, 3)}
 
 def build(lang):
     t = T[lang]; shirt = '#1fd5ff' if lang == 'en' else '#ffbe0b'
@@ -229,5 +244,6 @@ def build(lang):
 
 if __name__ == '__main__':
     lang = sys.argv[1] if len(sys.argv) > 1 else 'en'
+    LANG = lang
     json.dump(build(lang), open(f'videos/catsenses_{lang}/scenes.json', 'w'), ensure_ascii=False, indent=0)
     print('ok', lang)
