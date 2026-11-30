@@ -2,6 +2,8 @@
 
 Cartoon explainer videos for three YouTube/Instagram/TikTok channels. The owner uploads by hand: never publish anything.
 Never render videos unless the owner explicitly says so (a scheduled run that the owner set up counts as explicit).
+Owner, 2026-11-30: "Do not create any videos until I tell you." Choosing an idea, a style or a topic is NOT an order to make a video:
+propose, then wait for an explicit "make it" / "sprav to". No pilots, extra versions or re-renders on your own initiative.
 Reply to the owner in Slovak.
 
 ## Goal and strategy (read before every run)
