@@ -41,3 +41,7 @@ This overrides the weekday rule in CLAUDE.md for this week only.
 ## StoryBox paused (owner, 2026-11-30)
 "StoryBox cannot look like our explainer videos." StoryBox should be real cartoon stories (e.g. little ducklings), NOT emoji-sticker quiz games.
 Make NO StoryBox videos (also not on Saturday) until the owner decides the new StoryBox style. The 'Where is my Mommy?' emoji game is not the direction.
+- Owner's StoryBox style (2026-11-30): flat 2D vector cartoon like "The Lost Duckling" on @Storybox2027: Duck Family (mom duck,
+  ducklings with tiny bows), a girl in a yellow dress, a puppy, house, white fence, round trees with red apples, smiling sun, flowers.
+  Wordless: music + sound effects only. Plan (owner agreed, build AFTER the weekly limit resets on Thursday evening): draw the
+  characters once as a reusable library (also in realistic-cartoon-video-studio, so ChatGPT + GitHub can make StoryBox for free).
