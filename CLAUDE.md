@@ -44,12 +44,13 @@ Keep a log in topics_done.md (date, channel, topic, segment used) and the approv
 
 ## How to make a video
 1. Script in `videos/<slug>_<lang>/script.json` (list of sentences, Nori's voice).
-2. `python3 voice.py videos/<slug>_<lang> --lang <lang>` (Google Chirp 3 HD voices: en Charon, sk Puck).
+2. `python3 voice.py videos/<slug>_<lang> --lang <lang>` (Google Chirp 3 HD voices: en Charon, sk Puck; Whisper word timing, about 10-15 min).
 3. Scenes: one generator for both languages anchored on sentence numbers (style of `examples/tickle_scenes.py`; mascot `who: host`
    is Nori). Vary backgrounds, transitions and visual ideas from video to video. Check one still sheet before rendering.
 4. `python3 render.py videos/<slug>_<lang> --out long_raw.mp4`, then `python3 assemble.py long ...` and
    `python3 assemble.py short ... --from S --to E --title "..."`. Animals: `examples/animals_scenes.py` style, `silent: true`, format short.
-5. `python3 thumb.py --text "..." --emoji "..,.." --expr wow --bg "#..." --shirt "#1fd5ff" (EN) / "#ffbe0b" (SK) --out thumb.png`.
+5. Vertical cover for every Short: `python3 cover.py --l1 .. --l2 .. --tag .. --emoji .. --shirt .. --out cover_vertical.png --short <short>.mp4`.
+   `python3 thumb.py --text "..." --emoji "..,.." --expr wow --bg "#..." --shirt "#1fd5ff" (EN) / "#ffbe0b" (SK) --out thumb.png`.
 6. Hand over with SendUserFile: the mp4 files and thumbnails, then per platform (YouTube, Instagram, TikTok): title, description
    (sources + "Icons: Twemoji (CC-BY 4.0)"), hashtags, posting time:
    - Naučíme sa: YouTube long 15:00, Short 17:00, Instagram 18:00, TikTok 20:00
@@ -68,6 +69,36 @@ Keep a log in topics_done.md (date, channel, topic, segment used) and the approv
   rant, scoop, blow, show, nono; items car, block, newsmic, critter, steamburst, halo, bottle, tumbleweed, policecap; any item can
   take xs/ys keyframes, spin, wobble; mascot `kf` keyframes for red, steam, puff, result. Use them where they make a joke land.
 
+## Quality gate (owner, 2026-11-30): every video 100 % checked, no errors
+The owner found logic and translation errors in the first cats video. Nothing is handed over until all of this passes:
+1. Script logic: never refer to something before it is introduced (no "the third reason" before the first one; no "two tricks"
+   followed by a third); every promise is paid off; no non-sequiturs, no repeated phrases close together; jokes must be clear;
+   the title is answered in so many words. Facts stay exactly as the sources say (no made-up "half", "most", numbers).
+2. "Myth or Fact?" (and any question to the viewer) gives real thinking time: the question line, then a line like
+   "I'll give you three seconds" written as {"text": "...", "pause": 3.6} in script.json, an on-screen 3-2-1 countdown during
+   the pause (emoji 3️⃣ 2️⃣ 1️⃣ with sound tap), then the answer.
+3. Independent review before voicing: a fresh subagent that gets only the script files reviews them for logic, flow, TTS-unfriendly
+   wording and, for Slovak, grammar, case/gender, calques/anglicisms and SK-EN alignment (Nori masculine, cat feminine, metric units,
+   eye chart 6/6). Apply every valid fix, then review the changed lines again. Slovak lists use "Po prvé / Po druhé".
+4. Captions must hit the spoken word: voice.py aligns with Whisper by default; never use --align fast for a video that is handed over.
+   After the render, check stills at 3 known words (one early, one middle, one late) and confirm the highlighted caption word is
+   the word being said.
+5. Still sheet of every scene (plus the quiz countdown) before the full render: nothing cut off, nothing under the captions,
+   at most one text element besides the captions.
+6. Watch-through check of the final files: quiz pause audible, Short starts on a complete sentence and ends cleanly, end card present.
+If the owner reports a mistake in a finished video, fix the cause (script, engine, this file) for the next videos; do not re-render
+finished videos unless he asks.
+
+## Hand-over format (owner, 2026-11-30)
+One message, split by platform, each block with its own file, posting time, title (where the platform has one), description,
+hashtags (and tags for YouTube long) and cover:
+- YouTube long: 16:9 thumbnail (thumb.py), title, description with chapters + sources + "Icons: Twemoji (CC-BY 4.0)", tags.
+- YouTube Shorts: no custom image is possible, so hand over the Short with the cover as the last frame (cover.py --short) and say
+  "pick the last frame".
+- Instagram Reels: vertical cover 1080x1920 (cover.py), its own caption with a question for comments and its own hashtags.
+- TikTok: the Short with the cover as last frame + the cover image, its own short caption and hashtags.
+Instagram/TikTok/Shorts captions are different texts, not copies.
+
 ## Engine files
-voice.py (TTS + word timings), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+voice.py (TTS + word timings, per-line pause), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).

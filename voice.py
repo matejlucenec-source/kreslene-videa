@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Voiceover + word timings for a cartoon project.
 
-    python3 voice.py <project> [--lang en|sk] [--voice NAME] [--speed 0.85] [--kspeed 1.08] [--align fast|whisper] [--no-studio] [--dry off|medium|strong]
+    python3 voice.py <project> [--lang en|sk] [--voice NAME] [--speed 0.85] [--kspeed 1.08] [--align whisper|fast] [--no-studio] [--dry off|medium|strong]
 
 Voices: Google Chirp 3 HD for Slovak (sk-SK-Chirp3-HD-<Name>, key in ~/.config/kreslene/google_tts_key; --grate speaking rate),
 Kokoro for English (am_michael, af_heart, ...), Piper as an offline fallback (sk_SK-lili-medium).
@@ -37,7 +37,7 @@ def main():
     voice = arg('--voice', DEFAULT[lang]); model_name = arg('--whisper', 'small' if lang == 'sk' else 'base')
     script = json.load(open(os.path.join(proj, 'script.json'), encoding='utf8'))
     os.makedirs(os.path.join(proj, 'audio', 'parts'), exist_ok=True)
-    fast = arg('--align', 'fast') == 'fast'
+    fast = arg('--align', 'whisper') == 'fast'   # whisper by default: captions must hit the spoken word (fast is only for drafts)
     if not fast:
         import whisper
         model = whisper.load_model(model_name)
