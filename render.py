@@ -761,6 +761,9 @@ def draw_caption(cr, chunks, t, W, H, y_frac, hl='#ffbe0b'):
     parts = [re.sub(r'[,.;:]$', '', w['w']) for w in cur]
     if short: parts = [p.upper() for p in parts]
     space = size * 0.36; widths = [cr.text_extents(p).x_advance for p in parts]; total = sum(widths) + space * (len(parts) - 1)
+    if total > W * 0.72:   # a long chunk (e.g. Slovak capitals) must never run off the screen: shrink it to fit
+        k = W * 0.72 / total; size *= k; set_font(cr, size); space = size * 0.36
+        widths = [cr.text_extents(p).x_advance for p in parts]; total = sum(widths) + space * (len(parts) - 1)
     x = W / 2 - total / 2; y = y_frac * H
     pop = max(0.001, back_out((t - cur[0]['s']) / 0.16, 2.5))
     cr.save(); cr.translate(W / 2, y); cr.scale(pop, pop); cr.rotate(math.radians(-1.5)); cr.translate(-W / 2, -y)
