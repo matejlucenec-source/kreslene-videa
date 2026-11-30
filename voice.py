@@ -6,7 +6,7 @@
 Voices: Google Chirp 3 HD for Slovak (sk-SK-Chirp3-HD-<Name>, key in ~/.config/kreslene/google_tts_key; --grate speaking rate),
 Kokoro for English (am_michael, af_heart, ...), Piper as an offline fallback (sk_SK-lili-medium).
 
-Reads <project>/script.json (a list of sentences; a sentence may be {"text": "...", "voice": "name"}).
+Reads <project>/script.json (a list of sentences; a sentence may be {"text": "...", "voice": "name", "pause": 3.5}).
 Writes <project>/audio/vo.wav, <project>/audio/vo.words.json ([{w, s, e, sent}]) and prints the pace.
 Each sentence is spoken with Piper (voices in ~/piper-voices), then Whisper times its words.
 """
@@ -106,7 +106,8 @@ def main():
             k = j
         for q, w in enumerate(sw):
             s0, e0 = times[q]; words.append({'w': w, 's': round(t + max(0, s0), 3), 'e': round(t + min(dur, max(e0, s0 + 0.05)), 3), 'sent': i})
-        pieces += [pcm, gap]; t += dur + GAP
+        extra = float(s.get('pause', 0)) if isinstance(s, dict) else 0.0   # {"text": ..., "pause": 3.5}: silence after the line (quiz thinking time)
+        pieces += [pcm, gap, np.zeros(int(extra * RATE), dtype=np.int16)]; t += dur + GAP + extra
     allpcm = np.concatenate(pieces)
     out = os.path.join(proj, 'audio', 'vo.wav'); raw = os.path.join(proj, 'audio', 'vo_raw.wav')
     with wave.open(raw, 'wb') as f:

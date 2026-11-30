@@ -8,7 +8,7 @@ T = {
             close='10 in', fov=['200°', '180°', '240°', '350°'], motion='10–12× BETTER', ww='WAIT, WHAT?', uv='ULTRAVIOLET', y2014='2014', probably='PROBABLY',
             list=['Dim light', 'Ultrasound', 'Ultraviolet'], hz=' Hz', you='YOU', cat='CAT', comment='YOUR CAT?'),
  'sk': dict(mof='MÝTUS ALEBO FAKT?', claim='Mačky vidia v úplnej tme', myth='MÝTUS!', notmyth='NIE JE MÝTUS:', x7='5,5–7× LEPŠIE', how='AKO?', rods='#1 TYČINKY',
-            tap='TAPETUM LUCIDUM', s1='PODOZRIVÝ Č. 1', s2='PODOZRIVÝ Č. 2', s3='PODOZRIVÝ Č. 3', e20='20/20', e100='20/100', e200='20/200', e30='20/30', wrong='MÝLIL SOM SA',
+            tap='TAPETUM LUCIDUM', s1='PODOZRIVÝ Č. 1', s2='PODOZRIVÝ Č. 2', s3='PODOZRIVÝ Č. 3', e20='6/6', e100='6/30', e200='6/60', e30='6/9', wrong='MÝLIL SOM SA',
             close='25 cm', fov=['200°', '180°', '240°', '350°'], motion='10–12× LEPŠIE', ww='POČKAŤ, ČO?', uv='ULTRAFIALOVÉ', y2014='2014', probably='PRAVDEPODOBNE',
             list=['Slabé svetlo', 'Ultrazvuk', 'Ultrafialové'], hz=' Hz', you='TY', cat='MAČKA', comment='TVOJA MAČKA?'),
 }
@@ -26,7 +26,8 @@ def Wd(n, word, plus=0):
         _SK['en'] = en; _SK['span'] = {}
         for w in ws: a, b = _SK['span'].get(w['sent'], (w['s'], w['e'])); _SK['span'][w['sent']] = (min(a, w['s']), max(b, w['e']))
     norm = lambda x: re.sub(r"[^\w']", '', x.lower())
-    toks = [norm(x) for x in _SK['en'][n].split()]; k = norm(word)
+    line = _SK['en'][n]; line = line['text'] if isinstance(line, dict) else line
+    toks = [norm(x) for x in line.split()]; k = norm(word)
     i = next((j for j, x in enumerate(toks) if x == k), None)
     if i is None: i = next(j for j, x in enumerate(toks) if x.startswith(k))
     a, b = _SK['span'][n]
@@ -49,8 +50,8 @@ def build(lang):
           EYE(0.56, 0.4, 0.16, glow=1, kf={'open': [(None, 1.0), (Wd(0, 'nothing'), 0.2)]}, at=0.05),
           E('❓', 0.72, 0.22, 0.08, at=Wd(0, 'nothing'), sound='boing')]),
      dict(at=S(1), bg=CREAM, pattern='grid', floor=True, floor_color='#c9a66b', transition='cut', items=[
-          E('🐈', 0.22, 0.66, 0.17, anim='slide', **{'from': 'left'}), E('❓', 0.44, 0.34, 0.07, at=Wd(1, 'third')), E('❓', 0.54, 0.3, 0.07, at=Wd(1, 'third', 0.25)),
-          E('❓', 0.64, 0.34, 0.07, at=Wd(1, 'third', 0.5)), E('👁️', 0.54, 0.56, 0.1, at=Wd(1, 'never'), sound='ding'), M(expr='wow', pose='down', look=-1)]),
+          E('🐈', 0.22, 0.66, 0.17, anim='slide', **{'from': 'left'}), E('❓', 0.44, 0.34, 0.07, at=Wd(1, 'three')), E('❓', 0.54, 0.3, 0.07, at=Wd(1, 'three', 0.25)),
+          E('❓', 0.64, 0.34, 0.07, at=Wd(1, 'three', 0.5)), E('👁️', 0.54, 0.56, 0.1, at=Wd(1, 'never'), sound='ding'), M(expr='wow', pose='down', look=-1)]),
      # 2-5 Nori's confession
      dict(at=S(2), bg=SUN, pattern='rays', items=[M(x=0.42, s=0.26, expr='happy', pose='wave'), E('🫣', 0.66, 0.3, 0.12, at=Wd(2, 'confession'), sound='ding')]),
      dict(at=S(3), bg=PLUM, pattern='stripes', items=[E('🐈', 0.3, 0.55, 0.16), E('👻', 0.5, 0.36, 0.15, anim='slide', wobble=6, wobble_hz=3, at=Wd(3, 'haunted'), sound='choir'),
@@ -71,7 +72,8 @@ def build(lang):
      # 9-12 MYTH OR FACT?
      dict(at=S(9), bg=SUN, pattern='rays', transition='slice', items=[P(t['mof'], 0.42, 0.42, 0.075, box='#ffffff', out=S(10)),
           X(t['claim'], 0.42, 0.2, 0.045, at=S(10), out=S(12)), E('🐈‍⬛', 0.24, 0.55, 0.16, at=S(10, 0.3)), E('🌑', 0.44, 0.55, 0.13, at=Wd(10, 'darkness')),
-          E('⏸️', 0.63, 0.5, 0.1, at=S(11), out=S(12), sound='tick'), M(expr=[(None, 'think'), (S(12), 'grin')], pose=[(None, 'think'), (S(12), 'cheer')])]),
+          E('3️⃣', 0.63, 0.5, 0.11, at=S(12, -3.5), out=S(12, -2.4), sound='tap'), E('2️⃣', 0.63, 0.5, 0.11, at=S(12, -2.4), out=S(12, -1.3), sound='tap'),
+          E('1️⃣', 0.63, 0.5, 0.11, at=S(12, -1.3), out=S(12, -0.2), sound='tap'), M(expr=[(None, 'think'), (S(12), 'grin')], pose=[(None, 'think'), (S(12), 'cheer')])]),
      dict(at=Wd(12, 'myth'), bg=CORAL, pattern='rays', transition='cut', items=[P(t['myth'], 0.4, 0.3, 0.11, box='#ffffff', at=Wd(12, 'myth'), rot=-6), E('❌', 0.4, 0.6, 0.14, sound='record_scratch'),
           M(expr='cool', pose='hips')]),
      # 13-14 total darkness: almost nothing on screen (the joke)
@@ -185,7 +187,7 @@ def build(lang):
           WAV(0.58, 0.5, 0.18, dir=180, arc=180, n=3, hz=0.6, at=Wd(66, 'compared'), color='#8ecae6'), X(t['fov'][1], 0.58, 0.2, 0.035, at=Wd(66, 'eighty'))]),
      dict(at=S(67), bg='#3a0ca3', pattern='dots', transition='whip', items=[E('🐶', 0.24, 0.5, 0.11, at=Wd(67, 'Dogs')), WAV(0.24, 0.5, 0.18, dir=180, arc=240, n=3, hz=0.6, at=Wd(67, 'Dogs'), color='#06d6a0'),
           E('🐴', 0.58, 0.5, 0.12, at=Wd(67, 'horses')), WAV(0.58, 0.5, 0.2, dir=180, arc=350, n=3, hz=0.6, at=Wd(67, 'horses'), color='#ff4d6d'),
-          X(t['fov'][3], 0.58, 0.2, 0.035, at=Wd(67, 'three')), E('🫣', 0.76, 0.36, 0.07, at=Wd(67, 'sneaking'), sound='boing'),
+          X(t['fov'][3], 0.58, 0.2, 0.035, at=Wd(67, 'three')), E('🫣', 0.76, 0.36, 0.07, at=Wd(67, 'sneaking'), out=Wd(67, 'kicked')), E('💥', 0.72, 0.4, 0.09, at=Wd(67, 'kicked'), sound='thud'),
           M(x=0.9, s=0.13, expr=[(None, 'happy'), (Wd(67, "Don't"), 'angry')], pose=[(None, 'present'), (Wd(67, "Don't"), 'nono')])]),
      # 68-70 motion: you win
      dict(at=S(68), bg='#ffd166', pattern='rays', items=[E('🤯', 0.4, 0.45, 0.2, anim='bounce', sound='boing'), M(expr='wow', pose='up')]),
