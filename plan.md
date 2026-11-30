@@ -28,3 +28,12 @@ Owner's answer (2026-11-29): approved all three topics as proposed.
 ## Decision (owner, 2026-11-29)
 Keep the current rhythm: per week 3 EN long + 3 EN Shorts, 2 SK long + 2 SK Shorts, 2 StoryBox Shorts. Do not raise frequency.
 Review after 4-6 weeks: on the Sunday plan of 2027-01-10, look at real numbers (average view duration, CTR) and propose changes to length or frequency if the data says so.
+
+## Schedule change (owner, 2026-11-30)
+Monday's run already made BOTH the EN and the SK cat videos, so the week moves up one day (same number of videos, just earlier):
+- Tue 1.12: EN "Is 'Red Sky at Night' Actually True?" (long + thumbnail + Short), as planned for Wednesday.
+- Wed 2.12: its SK version.
+- Thu 3.12: EN "Why Do I Sound So Weird on Recordings?" (long + thumbnail + Short).
+- Fri 4.12: its SK version.
+- Sat 5.12: StoryBox as usual. Sun 6.12: plan the next week as usual.
+This overrides the weekday rule in CLAUDE.md for this week only.
