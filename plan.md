@@ -45,3 +45,13 @@ Make NO StoryBox videos (also not on Saturday) until the owner decides the new S
   ducklings with tiny bows), a girl in a yellow dress, a puppy, house, white fence, round trees with red apples, smiling sun, flowers.
   Wordless: music + sound effects only. Plan (owner agreed, build AFTER the weekly limit resets on Thursday evening): draw the
   characters once as a reusable library (also in realistic-cartoon-video-studio, so ChatGPT + GitHub can make StoryBox for free).
+
+## Príbehobox funny TV-report parodies: FIXED STYLE RULE (owner, 2026-12-01)
+NEVER use the Nori/explainer look (big round heads, emoji stickers, flat colour backgrounds) for Príbehobox parodies.
+Required look = the owner's hit "Mydlenie barana" (17.9k views): flat 2D vector cartoon with NORMAL human proportions,
+detailed individual faces (stubble, wrinkles, different noses/hair, bald heads), natural colours, detailed real-place backgrounds
+(chain-link fence, barn, village with church, trees, flowers, clouds), cinematic framing (one character big in the foreground,
+half out of frame), yellow bold captions with dark outline, 2-3 words at a time. Original audio of the report.
+Make it MUCH funnier and more exaggerated. Batman redo (after Thursday's limit reset, only after the owner approves one still):
+big, long, spectacular fall at the end; the watch talks in Hungarian ("Jó napot, Zoltán!"); everything more over the top.
+First step: draw the new character kit and send ONE still for approval before any render.
