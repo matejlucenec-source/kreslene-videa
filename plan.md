@@ -37,7 +37,3 @@ Monday's run already made BOTH the EN and the SK cat videos, so the week moves u
 - Fri 4.12: its SK version.
 - Sat 5.12: StoryBox as usual. Sun 6.12: plan the next week as usual.
 This overrides the weekday rule in CLAUDE.md for this week only.
-
-## StoryBox paused (owner, 2026-11-30)
-"StoryBox cannot look like our explainer videos." StoryBox should be real cartoon stories (e.g. little ducklings), NOT emoji-sticker quiz games.
-Make NO StoryBox videos (also not on Saturday) until the owner decides the new StoryBox style. The 'Where is my Mommy?' emoji game is not the direction.
