@@ -676,6 +676,113 @@ def draw_item(cr, it, t, ctx):
                 cr.set_source_rgba(*INK, 0.9 * (1 - u)); cr.set_line_width(W * 0.011); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
                 cr.new_path(); cr.arc(x, y, r, d0 - wd / 2, d0 + wd / 2)
                 cc = hexc(it.get('color', '#ffbe0b')); cr.set_source_rgba(cc[0], cc[1], cc[2], 1 - u); cr.set_line_width(W * 0.006); cr.stroke()
+    elif k in ('sky', 'cloud', 'skyring'):
+        def kfv2(key, default):   # keyframed numeric value, smooth between keys
+            kf = it.get('_kf', {}).get(key)
+            if not kf: return it.get(key, default)
+            v = kf[0][1]
+            for (ta, va), (tb, vb) in zip(kf, kf[1:]):
+                if ta <= t < tb: v = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
+                elif t >= tb: v = vb
+            return v
+        def lerpc(a, b, u): ca, cb = hexc(a), hexc(b); return tuple(ca[i] + (cb[i] - ca[i]) * u for i in range(4))
+        if k == 'sky':   # a full-frame sky: gradient (warm 0 = day colours, 1 = sunset colours), sun, horizon with land or sea
+            warm = clamp(kfv2('warm', 0.0)); hy = it.get('horizon', 0.72) * H
+            g = cairo.LinearGradient(0, 0, 0, hy)
+            g.add_color_stop_rgba(0, *lerpc(it.get('top', '#4cc9f0'), it.get('top2', '#3a0ca3'), warm))
+            g.add_color_stop_rgba(0.6, *lerpc(it.get('mid', '#90e0ef'), it.get('mid2', '#f72585'), warm))
+            g.add_color_stop_rgba(1, *lerpc(it.get('bottom', '#caf0f8'), it.get('bottom2', '#ffb703'), warm))
+            cr.rectangle(-W * 0.3, -H * 0.3, W * 1.6, hy + H * 0.3); cr.set_source(g); cr.fill()
+            if it.get('stars'):
+                rs_ = np.random.RandomState(5)
+                for kk in range(60):
+                    sx, sy = rs_.rand() * W, rs_.rand() * hy * 0.8; tw_ = 0.5 + 0.5 * math.sin(t * 2 + kk)
+                    cr.arc(sx, sy, W * 0.0018 * (1 + tw_), 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.4 + 0.5 * tw_); cr.fill()
+            if it.get('sun', True):
+                sx, sy = kfv2('sun_x', 0.5) * W, kfv2('sun_y', 0.3) * H; sr = it.get('sun_r', 0.06) * W
+                scol = lerpc(it.get('sun_color', '#fff3b0'), it.get('sun_color2', '#ff6d00'), warm)
+                rg = cairo.RadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 3.2); rg.add_color_stop_rgba(0, scol[0], scol[1], scol[2], 0.55); rg.add_color_stop_rgba(1, scol[0], scol[1], scol[2], 0)
+                cr.arc(sx, sy, sr * 3.2, 0, 2 * math.pi); cr.set_source(rg); cr.fill()
+                cr.save(); cr.rectangle(-W, -H, W * 3, hy + H); cr.clip()
+                cr.arc(sx, sy, sr, 0, 2 * math.pi); cr.set_source_rgba(*scol); cr.fill_preserve(); ink_stroke(cr, W * 0.004); cr.restore()
+            gcol = it.get('ground', '#2a9d8f')
+            cr.rectangle(-W * 0.3, hy, W * 1.6, H * 1.3 - hy); cr.set_source_rgba(*lerpc(gcol, it.get('ground2', '#264653'), warm * 0.7)); cr.fill()
+            if it.get('sea'):
+                for kk in range(5):
+                    yy = hy + (kk + 1) * (H - hy) / 6; off = (t * W * 0.02 * (1 + kk * 0.3)) % (W * 0.12)
+                    for xx in np.arange(-W * 0.12, W * 1.1, W * 0.12):
+                        cr.move_to(xx + off, yy); cr.curve_to(xx + off + W * 0.02, yy - H * 0.01, xx + off + W * 0.04, yy - H * 0.01, xx + off + W * 0.06, yy)
+                    cr.set_source_rgba(1, 1, 1, 0.35); cr.set_line_width(W * 0.003); cr.stroke()
+                if it.get('sun', True) and warm > 0.2:   # sun glitter on the water
+                    sx = kfv2('sun_x', 0.5) * W
+                    for kk in range(6):
+                        yy = hy + (kk + 0.5) * (H - hy) / 6; ww = W * (0.12 - kk * 0.012) * (0.8 + 0.2 * math.sin(t * 3 + kk))
+                        cr.rectangle(sx - ww / 2, yy, ww, H * 0.006); cr.set_source_rgba(1, 0.75, 0.3, 0.6 * warm); cr.fill()
+            cr.move_to(-W * 0.3, hy); cr.line_to(W * 1.3, hy); ink_stroke(cr, W * 0.004)
+        elif k == 'cloud':   # kind puff (fair-weather cumulus), anvil (cumulonimbus; grow 0..1), veil (thin high sheet)
+            kind = it.get('kind', 'puff'); L = s; col = hexc(it.get('color', '#ffffff')); shade = mix(it.get('color', '#ffffff'), 0.82)
+            drift = it.get('drift', 0.0) * (t - t_in) * W; cr.translate(x + drift, y)
+            if kind == 'veil':
+                a_ = it.get('alpha', 0.55)
+                for kk in range(5):
+                    cr.save(); cr.translate(0, (kk - 2) * L * 0.03); cr.scale(L * 0.5, L * 0.04); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+                    cr.set_source_rgba(col[0], col[1], col[2], a_ * (0.5 if kk % 2 else 0.8)); cr.fill()
+                for kk in range(7):   # fibres
+                    yy = (kk - 3) * L * 0.022; cr.move_to(-L * 0.45, yy); cr.curve_to(-L * 0.15, yy - L * 0.02, L * 0.15, yy + L * 0.02, L * 0.45, yy)
+                cr.set_source_rgba(1, 1, 1, a_ * 0.6); cr.set_line_width(L * 0.004); cr.stroke()
+            elif kind == 'anvil':   # cauliflower tower that grows (grow 0..1) and spreads into a flat anvil top
+                gr = clamp(kfv2('grow', 1.0)); hgt = L * (0.18 + 0.8 * gr); top = -hgt; tw = L * (0.2 + 0.06 * gr)
+                spread = L * 0.62 * smooth((gr - 0.6) / 0.4)
+                def shapes():
+                    cr.new_path(); cr.rectangle(-tw, top + L * 0.08, tw * 2, hgt - L * 0.08)
+                    n_ = max(2, int(hgt / (L * 0.13)))
+                    for kk in range(n_ + 1):
+                        yy = -kk * hgt / n_
+                        for sx_ in (-1, 1): cr.new_sub_path(); cr.arc(sx_ * tw * (0.92 + 0.08 * (kk % 2)), yy - L * 0.02, L * (0.1 + 0.02 * ((kk + (sx_ > 0)) % 2)), 0, 2 * math.pi)
+                    for kk in range(3): cr.new_sub_path(); cr.arc((kk - 1) * tw * 0.75, top + L * 0.06, L * 0.11, 0, 2 * math.pi)
+                    for kk in range(5): cr.new_sub_path(); cr.arc((kk - 2) * L * 0.13, -L * 0.03, L * 0.1, 0, 2 * math.pi)
+                    if spread > 0.01:
+                        th = L * 0.1; cr.new_sub_path(); cr.move_to(-tw * 0.8, top + th * 1.6); cr.curve_to(-spread * 0.5, top + th * 0.9, -spread * 0.9, top + th * 0.4, -spread - L * 0.04, top)
+                        cr.line_to(-spread * 0.95, top - th * 0.5); cr.line_to(spread * 1.1, top - th * 0.6); cr.line_to(spread * 1.2 + L * 0.04, top - th * 0.1)
+                        cr.curve_to(spread * 0.9, top + th * 0.4, spread * 0.5, top + th * 0.9, tw * 0.8, top + th * 1.6); cr.close_path()
+                cr.save(); cr.rectangle(-W * 2, -H * 2, W * 4, H * 2 + L * 0.02); cr.clip()
+                shapes(); cr.set_source_rgba(*INK, 1); cr.set_line_width(L * 0.024); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke()
+                shapes(); cr.set_source_rgba(*col); cr.fill()
+                cr.rectangle(-L * 0.4, -L * 0.07, L * 0.8, L * 0.09); cr.clip(); shapes(); cr.set_source_rgba(*shade); cr.fill(); cr.restore()
+                cr.move_to(-L * 0.36, L * 0.01); cr.line_to(L * 0.36, L * 0.01); ink_stroke(cr, L * 0.012)
+                if it.get('rain'):
+                    for kk in range(12):
+                        xx = -L * 0.26 + kk * L * 0.047; ph = ((t * 2.2 + kk * 0.37) % 1.0)
+                        cr.move_to(xx - L * 0.01 * ph, L * 0.02 + ph * L * 0.3); cr.line_to(xx - L * 0.02 - L * 0.01 * ph, L * 0.07 + ph * L * 0.3)
+                    cr.set_source_rgba(*hexc('#4361ee')); cr.set_line_width(L * 0.008); cr.stroke()
+                if it.get('bolt') and (int(t * 3) % 3 == 0):
+                    cr.move_to(L * 0.02, -L * 0.02); cr.line_to(-L * 0.06, L * 0.14); cr.line_to(L * 0.01, L * 0.14); cr.line_to(-L * 0.05, L * 0.3)
+                    cr.line_to(L * 0.09, L * 0.11); cr.line_to(L * 0.02, L * 0.11); cr.line_to(L * 0.08, -L * 0.02); cr.close_path(); cr.set_source_rgba(*hexc('#ffd60a')); cr.fill_preserve(); ink_stroke(cr, L * 0.006)
+            else:   # puff
+                bub = [(-0.3, -0.02, 0.15), (-0.13, -0.13, 0.2), (0.08, -0.16, 0.22), (0.27, -0.05, 0.15)]
+                breath = 1 + 0.02 * math.sin(t * 1.5 + x)
+                cr.save(); cr.scale(breath, breath)
+                for bx_, by_, br_ in bub: cr.new_sub_path(); cr.arc(bx_ * L, by_ * L, br_ * L, 0, 2 * math.pi)
+                cr.new_sub_path(); round_rect(cr, -L * 0.42, -L * 0.1, L * 0.84, L * 0.14, L * 0.07)
+                cr.set_source_rgba(*col); cr.fill()
+                for bx_, by_, br_ in bub: cr.new_sub_path(); cr.arc(bx_ * L, by_ * L, br_ * L, math.pi * 1.0, math.pi * 2.0)
+                cr.set_source_rgba(*INK, 1); cr.set_line_width(L * 0.012); cr.stroke()
+                cr.move_to(-L * 0.42, L * 0.03); cr.line_to(L * 0.42, L * 0.03); ink_stroke(cr, L * 0.012)
+                cr.rectangle(-L * 0.4, -L * 0.03, L * 0.8, L * 0.05); cr.set_source_rgba(*shade); cr.fill()
+                if it.get('face'):
+                    for ex in (-0.08, 0.08): cr.arc(ex * L, -L * 0.07, L * 0.018, 0, 2 * math.pi); cr.set_source_rgba(*INK, 1); cr.fill()
+                    cr.arc(0, -L * 0.04, L * 0.04, 0.2, math.pi - 0.2); ink_stroke(cr, L * 0.008)
+                cr.restore()
+        else:   # skyring: a 22-degree halo around a light; inside a bit darker, a reddish inner edge
+            R = s * 0.5; a_ = clamp(kfv2('alpha', 1.0)) * clamp((t - t_in) / 0.6)
+            cr.arc(x, y, R * 0.96, 0, 2 * math.pi); cr.set_source_rgba(0, 0, 0.1, 0.12 * a_); cr.fill()
+            for kk, (rr, c_, w_) in enumerate(((0.97, '#ff8fab', 0.035), (1.0, '#fff1b8', 0.03), (1.04, '#ffffff', 0.05), (1.1, '#ffffff', 0.05))):
+                cr.new_path(); cr.arc(x, y, R * rr, 0, 2 * math.pi); cc = hexc(c_); cr.set_source_rgba(cc[0], cc[1], cc[2], a_ * (0.9 if kk < 3 else 0.35)); cr.set_line_width(R * w_); cr.stroke()
+            if it.get('light', True):
+                lc = hexc(it.get('light_color', '#fff8d6')); rg = cairo.RadialGradient(x, y, R * 0.02, x, y, R * 0.3)
+                rg.add_color_stop_rgba(0, lc[0], lc[1], lc[2], 1); rg.add_color_stop_rgba(1, lc[0], lc[1], lc[2], 0)
+                cr.arc(x, y, R * 0.3, 0, 2 * math.pi); cr.set_source(rg); cr.fill()
+                cr.arc(x, y, R * 0.1, 0, 2 * math.pi); cr.set_source_rgba(*lc); cr.fill_preserve(); ink_stroke(cr, R * 0.015)
     elif k == 'confetti':
         d = t - t_in; rs = np.random.RandomState(int(t_in * 100) % 9999)
         if d < 3.0:
@@ -867,7 +974,7 @@ def main():
             if it['type'] == 'confetti': events.append((it['_in'], 'cash_burst' if False else 'paper_burst'))
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
-            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
+            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
             if it.get('sound'): events.append((it['_in'], it['sound']))
     sent_bounds = sorted(tm.sent_start.items()) or [(0, 0.0)]
     def cur_sent(t):
@@ -957,6 +1064,10 @@ def main():
 
     t0, t1 = float(arg('--from', 0)), float(arg('--to', END))
     out = os.path.join(proj, arg('--out', 'video.mp4')); picture = out + '.picture.mp4'; aud = out + '.audio.wav'
+    if '--audio-only' in sys.argv:   # just the mixed soundtrack (for renders split into parallel picture chunks)
+        build_audio(proj, sorted(events), S.get('music', {}), t0, t1, out, (S['sting'] if isinstance(S.get('sting'), list) else [0.0, END - 2.3] if S.get('sting', True) else []))
+        print(out); return
+    if '--no-audio' in sys.argv: picture = out
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', picture], stdin=subprocess.PIPE)
     st = time.time()
@@ -964,6 +1075,7 @@ def main():
         ff.stdin.write(bytes(frame(n / FPS).get_data()))
         if n % 300 == 0: print(f'  frame {n}/{int(t1 * FPS)}  {time.time() - st:.0f}s', flush=True)
     ff.stdin.close(); ff.wait()
+    if '--no-audio' in sys.argv: print(out); return
     build_audio(proj, sorted(events), S.get('music', {}), t0, t1, aud, (S['sting'] if isinstance(S.get('sting'), list) else [0.0, END - 2.3] if S.get('sting', True) else []))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', picture, '-i', aud, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
     os.remove(picture); os.remove(aud)
