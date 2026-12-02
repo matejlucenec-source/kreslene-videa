@@ -960,6 +960,7 @@ def main():
         if i > 0 and sc['_tr'] != 'cut': events.append((sc['_t'] - 0.12, 'whoosh'))
         for j, it in enumerate(sc.get('items', [])):
             it['_in'] = max(sc['_t'], tm.resolve(it.get('at'), sc['_t']) if it.get('at') is not None else sc['_t'] + 0.15 + 0.12 * j)
+            if it.get('instant'): it['_in'] = sc['_t'] - 1.0   # already fully on screen at the scene's first frame (hook frame 0)
             it['_out'] = tm.resolve(it['out'], sc['_t']) if it.get('out') is not None else 1e9
             if it['type'] == 'list':
                 ats = it.get('ats') or [None] * len(it['items'])
@@ -975,7 +976,7 @@ def main():
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
             elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
-            if it.get('sound'): events.append((it['_in'], it['sound']))
+            if it.get('sound'): events.append((max(sc['_t'], it['_in']), it['sound']))
     sent_bounds = sorted(tm.sent_start.items()) or [(0, 0.0)]
     def cur_sent(t):
         c = sent_bounds[0][0]

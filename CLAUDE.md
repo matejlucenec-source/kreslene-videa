@@ -28,9 +28,25 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
 - Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
   pay off the title explicitly; one ask at the end.
 
+## Shorts, first second and thumbnails (owner, 2026-12-02; overrides older lines below where they differ)
+The owner: the first Shorts were 16:9 shrunk into 9:16, the covers/thumbnails were not attractive, and the videos did not grab
+the viewer in the first second. From now on:
+- Long video: classic 16:9. Short: an ORIGINAL native 9:16 Reel with its OWN script (35-55 s, own hook, own scene generator with
+  format 'short', style of `examples/metricshort_scenes.py`), voiced separately (`videos/<slug>short_<lang>/`). Never crop or
+  letterbox the long video into a Short (assemble.py short is retired). No end card and no cover frame inside a Short: the last
+  line must lead straight back into the first line so the Short loops. Trim the tail to ~0.3 s after the last word.
+- First second (long and Short): frame 0 already shows the strongest picture of the video and is moving (items with
+  `instant: True` are fully on screen at frame 0), a sound hit at 0.0 s, the hook claim as the first spoken words (no
+  "Hi, I'm Nori" before the hook; in Shorts no intro at all), one big text with the question/claim on frame 0.
+- Thumbnails (thumb.py v2) and vertical covers (cover.py v2): dark saturated background with vignette (no sunburst), ONE huge
+  focal object with a coloured glow (--glow), Nori as a big face close-up, red arrow to the object, 2-4 huge words.
+  Make 2-3 variants per long video, compare them small side by side, hand over the best (mention the others).
+- Hand-over for Shorts: YouTube Shorts -> pick a strong frame from the video as cover (say which second); Instagram -> upload
+  cover_vertical.png; TikTok -> upload cover_vertical.png or pick a frame.
+
 ## Weekly rhythm (the daily scheduled run picks today's job by weekday, Bratislava time)
 - Monday, Wednesday, Friday: ONE English long video, 8-10 minutes (about 1,100-1,400 words, 70-95 sentences, so mid-roll ads are
-  possible), its thumbnail, and an English Short cut from its strongest self-contained 35-55 s (the Short needs its own hook line).
+  possible), its thumbnail, and an original native 9:16 English Short with its own script (see 'Shorts, first second and thumbnails').
 - Tuesday, Thursday: the Slovak version of the previous day's English video (natural translation, same scene generator), its
   thumbnail and its Short. Do NOT pick a new topic on these days.
 - Saturday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby, odd one out,
