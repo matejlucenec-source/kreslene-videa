@@ -65,9 +65,10 @@ Keep a log in topics_done.md (date, channel, topic, segment used) and the approv
 2. `python3 voice.py videos/<slug>_<lang> --lang <lang>` (Google Chirp 3 HD voices: en Charon, sk Puck; Whisper word timing, about 10-15 min).
 3. Scenes: one generator for both languages anchored on sentence numbers (style of `examples/tickle_scenes.py`; mascot `who: host`
    is Nori). Vary backgrounds, transitions and visual ideas from video to video. Check one still sheet before rendering.
-4. `python3 render.py videos/<slug>_<lang> --out long_raw.mp4`, then `python3 assemble.py long ...` and
-   `python3 assemble.py short ... --from S --to E --title "..."`. Animals: `examples/animals_scenes.py` style, `silent: true`, format short.
-5. Vertical cover for every Short: `python3 cover.py --l1 .. --l2 .. --tag .. --emoji .. --shirt .. --out cover_vertical.png --short <short>.mp4`.
+4. `python3 render.py videos/<slug>_<lang> --out long_raw.mp4`, then `python3 assemble.py long ...`. The Short is its own project
+   (`videos/<slug>short_<lang>/`, own script + voice + native vertical scenes), rendered with render.py and trimmed, no end card.
+   Animals: `examples/animals_scenes.py` style, `silent: true`, format short.
+5. Vertical cover for every Short (for Instagram/TikTok upload, NOT appended to the video): `python3 cover.py --l1 .. --l2 .. --emoji .. --bg .. --glow .. --shirt .. --out cover_vertical.png`.
    `python3 thumb.py --text "..." --emoji "..,.." --expr wow --bg "#..." --shirt "#1fd5ff" (EN) / "#ffbe0b" (SK) --out thumb.png`.
 6. Hand over with SendUserFile: the mp4 files and thumbnails, then per platform (YouTube, Instagram, TikTok): title, description
    (sources + "Icons: Twemoji (CC-BY 4.0)"), hashtags, posting time:
@@ -111,10 +112,9 @@ finished videos unless he asks.
 One message, split by platform, each block with its own file, posting time, title (where the platform has one), description,
 hashtags (and tags for YouTube long) and cover:
 - YouTube long: 16:9 thumbnail (thumb.py), title, description with chapters + sources + "Icons: Twemoji (CC-BY 4.0)", tags.
-- YouTube Shorts: no custom image is possible, so hand over the Short with the cover as the last frame (cover.py --short) and say
-  "pick the last frame".
+- YouTube Shorts: the looping Short; say which second to pick as the cover frame (a strong frame, usually the hook at 0-1 s).
 - Instagram Reels: vertical cover 1080x1920 (cover.py), its own caption with a question for comments and its own hashtags.
-- TikTok: the Short with the cover as last frame + the cover image, its own short caption and hashtags.
+- TikTok: the Short + the cover image (upload it, or pick the hook frame), its own short caption and hashtags.
 Instagram/TikTok/Shorts captions are different texts, not copies.
 
 ## Engine files
