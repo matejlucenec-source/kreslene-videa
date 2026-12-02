@@ -8,8 +8,8 @@ T = {
             lat='30°–60°', hp='HIGH', lp='LOW', tiy='TRY IT YOURSELF', deg='22°', deg20='≈ 20°', exam='FINAL EXAM', nopic='NO PICNIC!',
             mostly='MOSTLY YES', anvil='ANVIL', cb='CUMULONIMBUS', cs='CIRROSTRATUS', miles='3–5 miles', winner='APP WINS', signs=['Red sky', 'Halo', 'Anvil'],
             hw='HOMEWORK', comment='WAS THE SKY RIGHT?', soon='RAIN SOON?', hint='HINT ≠ PROMISE'),
- 'sk': dict(vs='NORI vs APKA', s1='ZNAMENIE Č. 1', s2='ZNAMENIE Č. 2', s3='ZNAMENIE Č. 3', ww='POČKAŤ, ČO?', mt='MATÚŠ 16', yrs='~2 000 ROKOV', west='ZÁPAD → VÝCHOD',
-            lat='30°–60°', hp='VYSOKÝ', lp='NÍZKY', tiy='SKÚS TO SÁM', deg='22°', deg20='≈ 20°', exam='ZÁVEREČNÁ SKÚŠKA', nopic='ŽIADNY PIKNIK!',
+ 'sk': dict(vs='NORI vs APKA', s1='ZNAMENIE Č. 1', s2='ZNAMENIE Č. 2', s3='ZNAMENIE Č. 3', ww='POČKAŤ, ČO?', mt='MATÚŠ 16', yrs='~2 000 ROKOV', west='ZO ZÁPADU NA VÝCHOD',
+            lat='30°–60°', hp='VYSOKÝ', lp='NÍZKY', tiy='VYSKÚŠAJ SI TO', deg='22°', deg20='≈ 20°', exam='ZÁVEREČNÁ SKÚŠKA', nopic='ŽIADNY PIKNIK!',
             mostly='VÄČŠINOU ÁNO', anvil='NÁKOVA', cb='KUMULONIMBUS', cs='CIROSTRATUS', miles='5–8 km', winner='VYHRALA APKA', signs=['Červená obloha', 'Halo', 'Nákova'],
             hw='DOMÁCA ÚLOHA', comment='MALA OBLOHA PRAVDU?', soon='DÁŽĎ?', hint='NÁZNAK ≠ SĽUB'),
 }
@@ -124,7 +124,7 @@ def build(lang):
           E('😎', 0.3, 0.22, 0.07, at=Wd(28, 'dry'), sound='ding'), M(expr='cool', pose='hips')]),
      # 28-33 west to east
      dict(at=S(29), bg=SUN, pattern='dots', transition='slice', items=[E('🧩', 0.4, 0.45, 0.2, anim='bounce', sound='pop'), M(expr='happy', pose='present')]),
-     dict(at=S(30), bg='#caf0f8', pattern='grid', items=[E('🌍', 0.3, 0.45, 0.22, spin=6), P(t['west'], 0.6, 0.22, 0.05, box='#ffffff', at=Wd(30, 'west')),
+     dict(at=S(30), bg='#caf0f8', pattern='grid', items=[E('🌍', 0.3, 0.45, 0.22, spin=6), P(t['west'], 0.6, 0.22, 0.05 if lang == 'en' else 0.04, box='#ffffff', at=Wd(30, 'west')),
           CL(0.5, 0.5, 0.1, xs=[(Wd(30, 'travels'), 0.48), (Wd(30, 'east'), 0.72)]), E('🇬🇧', 0.52, 0.72, 0.06, at=Wd(30, 'Britain')), E('🇺🇸', 0.66, 0.72, 0.06, at=Wd(30, 'United'))]),
      dict(at=S(31), bg='#ff9e00', pattern='none', sparkles=False, transition='cut', items=[SKY(horizon=0.74, sun_x=0.12, sun_y=0.62, warm=0.9, ground='#2d6a4f'),
           E('⬅️', 0.35, 0.3, 0.09, at=Wd(31, 'west'), sound='ding'), M(expr='happy', pose='point', look=-1)]),
@@ -199,7 +199,7 @@ def build(lang):
           E('💬', 0.48, 0.4, 0.08, at=Wd(60, 'five'), sound='pop'), E('🐢', 0.58, 0.62, 0.08, at=Wd(60, 'away'), xs=[(Wd(60, 'away'), 0.58), (Wd(60, 'away', 3.0), 0.66)], sound='boing'),
           M(expr='smug', pose='shrug')]),
      # 59-65 TRY IT YOURSELF: the hand ruler
-     dict(at=S(61), bg=MINT, pattern='rays', transition='zoom', items=[P(t['tiy'], 0.42, 0.4, 0.075, box='#ffffff', at=Wd(61, 'Try'), rot=-4), E('🧪', 0.7, 0.3, 0.09, sound='ding'),
+     dict(at=S(61), bg=MINT, pattern='rays', transition='zoom', items=[P(t['tiy'], 0.42, 0.4, 0.075 if lang == 'en' else 0.06, box='#ffffff', at=Wd(61, 'Try'), rot=-4), E('🧪', 0.7, 0.3 if lang == 'en' else 0.2, 0.09, sound='ding'),
           M(expr='grin', pose='cheer')]),
      dict(at=S(62), bg='#bde0fe', pattern='none', sparkles=False, items=[SKY(horizon=0.85, sun=False, top='#8ecae6', mid='#bde0fe', bottom='#e9f5fb', ground='#52b788'),
           RING(0.36, 0.42, 0.5), E('🔎', 0.66, 0.38, 0.1, at=Wd(62, 'check'), wobble=8, wobble_hz=2), M(expr='happy', pose='point', look=-1)]),
@@ -245,7 +245,7 @@ def build(lang):
      dict(at=S(81), bg='#ff4d6d', pattern='stripes', transition='cut', items=[E('⛈️', 0.2, 0.35, 0.12), E('🏠', 0.42, 0.5, 0.16, at=Wd(81, 'inside'), sound='car_door'),
           E('⏱️', 0.6, 0.3, 0.08, at=Wd(81, 'five')), E('❌', 0.6, 0.3, 0.1, at=Wd(81, 'Now'), sound='record_scratch'), M(expr='angry', pose='rant')]),
      # 77-82 FINAL EXAM with a real 3 s pause
-     dict(at=S(82), bg=SUN, pattern='rays', transition='slice', items=[P(t['exam'], 0.42, 0.4, 0.075, box='#ffffff', at=Wd(82, 'Final'), rot=-4), E('📝', 0.68, 0.3, 0.09, sound='pop'),
+     dict(at=S(82), bg=SUN, pattern='rays', transition='slice', items=[P(t['exam'], 0.42, 0.4, 0.075 if lang == 'en' else 0.055, box='#ffffff', at=Wd(82, 'Final'), rot=-4), E('📝', 0.68, 0.3 if lang == 'en' else 0.2, 0.09, sound='pop'),
           M(expr='grin', pose='hips')]),
      dict(at=S(83), bg='#ffb703', pattern='none', sparkles=False, items=[SKY(horizon=0.74, sun_x=0.75, kf={'sun_y': [(None, 0.62), (Wd(83, 'lunch'), 0.28)], 'warm': [(None, 1.0), (Wd(83, 'lunch'), 0.15)]}, ground='#52b788'),
           RING(0.75, 0.28, 0.32, at=Wd(83, 'ring'), sound='choir'), E('🧺', 0.3, 0.68, 0.1, at=Wd(83, 'Picnic'), sound='pop'), E('❓', 0.42, 0.55, 0.07, at=Wd(83, 'no'))]),
@@ -268,7 +268,7 @@ def build(lang):
      dict(at=S(91), bg=MINT, pattern='rays', transition='slice', items=[E('🌅', 0.3, 0.48, 0.18), P(t['mostly'], 0.5, 0.25, 0.07, box='#ffffff', at=Wd(91, 'Mostly'), rot=-4),
           E('⬅️', 0.5, 0.55, 0.08, at=Wd(91, 'west'), sound='ding'), M(expr='grin', pose='cheer')]),
      dict(at=S(92), bg=CREAM, pattern='grid', transition='cut', items=[dict(type='list', x=0.14, y=0.25, size=0.045, gap=2.2, items=t['signs'], bullet=None,
-          ats=[Wd(92, 'red'), Wd(92, 'halos'), Wd(92, 'anvils')]), E('🌅', 0.58, 0.25, 0.08, at=Wd(92, 'red')), E('⭕', 0.58, 0.45, 0.08, at=Wd(92, 'halos')), E('⛈️', 0.58, 0.65, 0.08, at=Wd(92, 'anvils')),
+          ats=[Wd(92, 'red'), Wd(92, 'halos'), Wd(92, 'anvils')]), E('🌅', 0.58 if lang == 'en' else 0.66, 0.25, 0.08, at=Wd(92, 'red')), E('⭕', 0.58 if lang == 'en' else 0.66, 0.45, 0.08, at=Wd(92, 'halos')), E('⛈️', 0.58 if lang == 'en' else 0.66, 0.65, 0.08, at=Wd(92, 'anvils')),
           M(expr='happy', pose='present')]),
      # 88-90 homework + one ask
      dict(at=S(93), bg='#8338ec', pattern='stripes', transition='zoom', items=[P(t['hw'], 0.42, 0.35, 0.07, box='#ffffff', rot=-3), E('😍', 0.66, 0.55, 0.09, at=Wd(93, 'best'), sound='ding'), M(expr='grin', pose='hips')]),
