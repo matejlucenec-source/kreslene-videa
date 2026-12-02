@@ -7,6 +7,7 @@ Needs <project>/audio/vo.wav and vo.words.json (voice.py). Scene format: SCENES.
 """
 import json, math, os, re, subprocess, sys, wave, hashlib, time
 import numpy as np
+import props as PROPS
 import cairo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -284,6 +285,7 @@ def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', loo
     if expr in ('wow', 'sad'):
         cr.move_to(x + R * 0.85, y - R * 0.55); cr.curve_to(x + R * 0.95, y - R * 0.35, x + R * 0.98, y - R * 0.25, x + R * 0.85, y - R * 0.22)
         cr.curve_to(x + R * 0.72, y - R * 0.25, x + R * 0.75, y - R * 0.35, x + R * 0.85, y - R * 0.55); cr.set_source_rgba(0.45, 0.75, 1, 1); cr.fill_preserve(); ink_stroke(cr, lw * 0.6)
+    draw_accessories(cr, x, y, R, spec, t, lw)
     if mouth == 'blow' and mouth_open <= 0.05:   # puffed cheeks
         pf = 1 + 0.25 * spec.get('puff', 0)
         for sgn in (-1, 1):
@@ -313,6 +315,43 @@ def draw_mascot(cr, x, y, R, spec, t, mouth_open, expr='happy', pose='down', loo
         (h1x, h1y), (h2x, h2y) = [(x + hx * R, y + R * 1.25 + hy * R) for hx, hy in hands]
         draw_shovel(cr, h1x, h1y, R * 1.3, math.atan2(h2y - h1y, h2x - h1x) + 0.75)
     cr.restore()
+
+
+def draw_accessories(cr, x, y, R, spec, t, lw):
+    """extra costume pieces so Nori-style figures can play other people: beard, eyepatch, glasses, hats"""
+    if spec.get('beard'):
+        cr.move_to(x - R * 0.75, y + R * 0.15); cr.curve_to(x - R * 0.7, y + R * 1.05, x + R * 0.7, y + R * 1.05, x + R * 0.75, y + R * 0.15)
+        cr.curve_to(x + R * 0.45, y + R * 0.55, x - R * 0.45, y + R * 0.55, x - R * 0.75, y + R * 0.15); cr.close_path()
+        cr.set_source_rgba(*hexc(spec['beard'])); cr.fill_preserve(); ink_stroke(cr, lw * 0.9)
+    if spec.get('glasses'):
+        for s in (-1, 1): cr.arc(x + s * R * 0.32, y - R * 0.02, R * 0.2, 0, 2 * math.pi); ink_stroke(cr, lw * 0.9)
+        cr.move_to(x - R * 0.12, y - R * 0.02); cr.line_to(x + R * 0.12, y - R * 0.02); ink_stroke(cr, lw * 0.9)
+    if spec.get('eyepatch'):
+        cr.move_to(x - R * 0.95, y - R * 0.45); cr.line_to(x + R * 0.9, y + R * 0.1); ink_stroke(cr, lw * 0.8)
+        cr.save(); cr.translate(x + R * 0.32, y - R * 0.02); cr.scale(R * 0.22, R * 0.18); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*INK, 1); cr.fill()
+    hat = spec.get('hat')
+    if hat == 'pirate':   # black tricorn with a skull
+        cr.move_to(x - R * 1.25, y - R * 0.55); cr.curve_to(x - R * 0.9, y - R * 1.75, x + R * 0.9, y - R * 1.75, x + R * 1.25, y - R * 0.55)
+        cr.curve_to(x + R * 0.6, y - R * 0.85, x - R * 0.6, y - R * 0.85, x - R * 1.25, y - R * 0.55); cr.close_path()
+        cr.set_source_rgba(*hexc(spec.get('hat_color', '#1b1712'))); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.arc(x, y - R * 1.12, R * 0.17, 0, 2 * math.pi); cr.set_source_rgba(0.96, 0.96, 0.96, 1); cr.fill()
+        for s in (-1, 1): cr.arc(x + s * R * 0.06, y - R * 1.14, R * 0.045, 0, 2 * math.pi); cr.set_source_rgba(*INK, 1); cr.fill()
+    elif hat == 'tricorn':   # 18th-century gentleman
+        cr.move_to(x - R * 1.15, y - R * 0.6); cr.curve_to(x - R * 0.8, y - R * 1.45, x + R * 0.8, y - R * 1.45, x + R * 1.15, y - R * 0.6)
+        cr.curve_to(x + R * 0.5, y - R * 0.82, x - R * 0.5, y - R * 0.82, x - R * 1.15, y - R * 0.6); cr.close_path()
+        cr.set_source_rgba(*hexc(spec.get('hat_color', '#3d2b1f'))); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.move_to(x - R * 1.05, y - R * 0.66); cr.curve_to(x - R * 0.5, y - R * 0.86, x + R * 0.5, y - R * 0.86, x + R * 1.05, y - R * 0.66); cr.set_source_rgba(*hexc('#ffbe0b')); cr.set_line_width(lw * 0.8); cr.stroke()
+    elif hat == 'tophat':
+        round_rect(cr, x - R * 0.55, y - R * 1.75, R * 1.1, R * 1.0, R * 0.08); cr.set_source_rgba(*hexc(spec.get('hat_color', '#1b1712'))); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.rectangle(x - R * 0.55, y - R * 0.98, R * 1.1, R * 0.16); cr.set_source_rgba(*hexc('#e63946')); cr.fill()
+        cr.save(); cr.translate(x, y - R * 0.78); cr.scale(R * 1.0, R * 0.14); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*hexc(spec.get('hat_color', '#1b1712'))); cr.fill_preserve(); ink_stroke(cr, lw)
+    elif hat == 'hardhat':
+        cr.arc(x, y - R * 0.55, R * 0.85, math.pi, 2 * math.pi); cr.close_path(); cr.set_source_rgba(*hexc('#ffbe0b')); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.rectangle(x - R * 1.0, y - R * 0.6, R * 2.0, R * 0.14); cr.set_source_rgba(*hexc('#ffbe0b')); cr.fill_preserve(); ink_stroke(cr, lw)
+    elif hat == 'bandana':
+        cr.arc(x, y - R * 0.2, R * 1.0, math.pi * 1.05, math.pi * 1.95); cr.close_path(); cr.set_source_rgba(*hexc(spec.get('hat_color', '#e63946'))); cr.fill_preserve(); ink_stroke(cr, lw)
+        for i in range(5): cr.arc(x - R * 0.6 + i * R * 0.3, y - R * 0.6 - (i % 2) * R * 0.15, R * 0.05, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.9); cr.fill()
+        cr.move_to(x - R * 0.95, y - R * 0.35); cr.line_to(x - R * 1.35, y - R * 0.1 + math.sin(t * 5) * R * 0.08); cr.line_to(x - R * 1.2, y - R * 0.45); cr.close_path(); cr.set_source_rgba(*hexc(spec.get('hat_color', '#e63946'))); cr.fill_preserve(); ink_stroke(cr, lw * 0.8)
 
 
 # ---------------------------------------------------------------- critters (frog, toad, tadpole)
@@ -420,7 +459,7 @@ def draw_item(cr, it, t, ctx):
     t_in, t_out = it['_in'], it['_out']
     u = (t - t_in) / 0.38
     if u < 0 or t >= t_out + 0.25: return
-    anim = it.get('anim', 'pop')
+    anim = it.get('anim', 'fade' if it['type'] in PROPS.FULLFRAME else 'pop')
     pop = back_out(u, 2.4) if anim == 'pop' else elastic(u) if anim == 'bounce' else smooth(u)
     leave = smooth((t - t_out) / 0.25) if t > t_out else 0.0
     x, y = it.get('x', 0.5) * W, it.get('y', 0.5) * H
@@ -783,6 +822,16 @@ def draw_item(cr, it, t, ctx):
                 rg.add_color_stop_rgba(0, lc[0], lc[1], lc[2], 1); rg.add_color_stop_rgba(1, lc[0], lc[1], lc[2], 0)
                 cr.arc(x, y, R * 0.3, 0, 2 * math.pi); cr.set_source(rg); cr.fill()
                 cr.arc(x, y, R * 0.1, 0, 2 * math.pi); cr.set_source_rgba(*lc); cr.fill_preserve(); ink_stroke(cr, R * 0.015)
+    elif k in PROPS.ITEMS:   # drawn, animated props and sets (props.py)
+        def kfv_p(key, default):
+            kf = it.get('_kf', {}).get(key)
+            if not kf: return it.get(key, default)
+            v = kf[0][1]
+            for (ta, va), (tb, vb) in zip(kf, kf[1:]):
+                if ta <= t < tb: v = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
+                elif t >= tb: v = vb
+            return v
+        PROPS.draw(cr, it, t, x, y, s, W, H, kfv_p, t_in)
     elif k == 'confetti':
         d = t - t_in; rs = np.random.RandomState(int(t_in * 100) % 9999)
         if d < 3.0:
@@ -975,8 +1024,9 @@ def main():
             if it['type'] == 'confetti': events.append((it['_in'], 'cash_burst' if False else 'paper_burst'))
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
-            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
+            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it['type'] not in PROPS.ITEMS and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
             if it.get('sound'): events.append((max(sc['_t'], it['_in']), it['sound']))
+        if sc.get('cam'): sc['_cam'] = {k2: [(tm.resolve(a, sc['_t']) if a is not None else sc['_t'], v) for a, v in lst] for k2, lst in sc['cam'].items()}
     sent_bounds = sorted(tm.sent_start.items()) or [(0, 0.0)]
     def cur_sent(t):
         c = sent_bounds[0][0]
@@ -1007,6 +1057,14 @@ def main():
             d = t - p
             if 0 <= d < 0.45:
                 k = math.exp(-d * 9); z += 0.07 * k; dx += math.sin(d * 70) * W * 0.012 * k; dy += math.cos(d * 63) * H * 0.008 * k; rot += math.sin(d * 50) * 0.02 * k
+        for key, kf in sc.get('_cam', {}).items():   # scene camera moves: x / y pan (fractions of the frame), z zoom factor
+            v = kf[0][1]
+            for (ta, va), (tb, vb) in zip(kf, kf[1:]):
+                if ta <= t < tb: v = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
+                elif t >= tb: v = vb
+            if key == 'x': dx -= v * W * z
+            elif key == 'y': dy -= v * H * z
+            elif key == 'z': z *= v
         cr.translate(W / 2 + dx, H * 0.45 + dy); cr.rotate(rot); cr.scale(z, z); cr.translate(-W / 2, -H * 0.45)
 
     def draw_scene(cr, sc, t):

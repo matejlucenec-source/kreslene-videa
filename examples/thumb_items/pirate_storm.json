@@ -1,0 +1,1 @@
+[{"type":"sea","y":0.62,"storm":0.9},{"type":"ship","x":0.72,"y":0.62,"s":0.42,"pirate":true,"facing":-1},{"type":"rain","density":80},{"type":"flash","x":0.9,"y":0.5}]

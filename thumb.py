@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """YouTube thumbnail (1280x720), style v2 (owner, 2026-12-02: the old sunburst + small sticker look was not attractive).
 
-    python3 thumb.py --text "PIRATES DID THIS?" --emoji "🏴‍☠️,📏" --expr wow --bg "#0b1d3a" --glow "#ffbe0b" --shirt "#1fd5ff" --out thumb.png
+    python3 thumb.py --text "PIRATES DID THIS?" --items items.json --expr wow --bg "#0b1d3a" --glow "#ffbe0b" --shirt "#1fd5ff" --out thumb.png
+      --items: drawn props (props.py) as the picture, preferred over --emoji (owner, 2026-12-03: drawn, not emoji)
       [--accent "#ffbe0b"] [--arrow 1] [--pose up] [--look 1]
 Look: dark, saturated background with a vignette (no sunburst), ONE huge focal object with a coloured glow behind it,
 Nori as a big face close-up (head ~70 % of the frame height, body cropped), a red arrow from Nori's side to the object,
@@ -24,6 +25,16 @@ def arrow(cr, x0, y0, x1, y1, w, col='#ff1f3d'):
     cr.set_source_rgba(*R.INK, 1); cr.set_line_width(w * 0.45); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
     cr.set_source_rgba(*R.hexc(col)); cr.fill()
 
+def draw_items(cr, W, H, src, t=1.5):
+    """draw render.py items (drawn props, mascots, ...) onto a still: src is a JSON file path or a JSON string"""
+    import json
+    items = json.loads(src) if src.strip().startswith('[') else json.load(open(src, encoding='utf8'))
+    ctx = {'W': W, 'H': H, 'mascots': {'host': {'shirt': '#1fd5ff', 'hair': '#2b1a12'}}, 'mouth': lambda t: 0.0, 'cur_sent': lambda t: 0, 'accent': lambda it: '#ffbe0b'}
+    for it in items:
+        it = {'float': False, **it, '_in': -10.0, '_out': 1e9}
+        if it.get('kf'): it['_kf'] = {k: [(-10.0, v) for _, v in lst][-1:] for k, lst in it['kf'].items()}
+        R.draw_item(cr, it, t, ctx)
+
 def main():
     W, H = 1280, 720
     text, emo = arg('--text', 'WHY?'), [e for e in arg('--emoji', '🧠').split(',') if e]
@@ -37,8 +48,11 @@ def main():
     gx, gy = W * 0.7, H * 0.56
     gl = cairo.RadialGradient(gx, gy, 10, gx, gy, 380); gl.add_color_stop_rgba(0, *R.hexc(glow, 0.95)); gl.add_color_stop_rgba(0.45, *R.hexc(glow, 0.35)); gl.add_color_stop_rgba(1, *R.hexc(glow, 0.0))
     cr.set_source(gl); cr.paint()
-    # focal object huge, a second one smaller in front of it
-    for k, e in enumerate(emo[:2]):
+    # drawn props (props.py / render items) as the focal picture: --items items.json (list of item dicts, x/y/s in frame fractions)
+    if arg('--items'):
+        draw_items(cr, W, H, arg('--items'), float(arg('--t', '1.5')))
+    # focal emoji (only when no drawn items are given), a second one smaller in front of it
+    for k, e in (enumerate(emo[:2]) if not arg('--items') else []):
         sz = 470 if k == 0 else 230; x, y = (gx, gy) if k == 0 else (W * 0.9, H * 0.78)
         R.blit_center(cr, R.emoji_surface(e, sz), x, y, sz, math.radians(-6 if k == 0 else 12), key=('t2', e, sz), border_frac=0.05)
     # Nori: big face close-up bottom-left, body cropped by the frame

@@ -28,6 +28,25 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
 - Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
   pay off the title explicitly; one ask at the end.
 
+## Animation first (owner, 2026-12-03; overrides older lines where they differ)
+The owner: text, voice and music are great, but the picture is "mostly emoji" and boring. He wants real drawn cartoon scenes
+like the ship sailing on the sea. From now on:
+- Every scene is a small drawn cartoon: a drawn SET (props.py: space, sky + sea, city, room/classroom/lab, hills, road...),
+  drawn PROPS that move (ship rocking, smoke rising, planet turning, car driving, probe burning, rain, lightning...), and
+  Nori or a costumed character ACTING inside the scene (standing on the deck, walking with xs keyframes, reacting), not just
+  standing in the corner. Use the scene camera (`cam` x/y/z keyframes) to pan and push in during long explanations.
+- Emoji only as small accents (a "?" over a head, a tiny icon): at most 2 per scene, never the main subject. At most ~1 in 5
+  scenes may be led by an icon/text gag. A still sheet that looks like "stickers on a coloured background" fails the check.
+- Costumes for other people (mascot `spec`): hat pirate / tricorn / tophat / hardhat / bandana / cap / police, eyepatch, beard
+  (colour), glasses, fringe, stubble, tie, vest. Give them their own `who` name and shirt colour.
+- Each new video adds the 2-4 drawn props its story needs to props.py (reusable, animated, ink outlines, flat colours) and
+  lists them in the props.py docstring. Test new props on a still sheet before the voice-over is rendered into a video.
+- Thumbnails and covers are drawn too: thumb.py / cover.py `--items items.json` (props + mascots) as the picture, not emoji.
+- The long video's thumbnail and the Short's cover are ALWAYS different: different picture/moment, different words, different
+  colours (e.g. long: the pirate ship in the storm; Short: the probe burning above Mars).
+- Hashtags always go INSIDE the description/caption text block for every platform (so the owner can paste one block), not as a
+  separate line.
+
 ## Shorts, first second and thumbnails (owner, 2026-12-02; overrides older lines below where they differ)
 The owner: the first Shorts were 16:9 shrunk into 9:16, the covers/thumbnails were not attractive, and the videos did not grab
 the viewer in the first second. From now on:
@@ -111,12 +130,12 @@ finished videos unless he asks.
 ## Hand-over format (owner, 2026-11-30)
 One message, split by platform, each block with its own file, posting time, title (where the platform has one), description,
 hashtags (and tags for YouTube long) and cover:
-- YouTube long: 16:9 thumbnail (thumb.py), title, description with chapters + sources + "Icons: Twemoji (CC-BY 4.0)", tags.
+- YouTube long: 16:9 thumbnail (thumb.py), title, description with chapters + sources + "Icons: Twemoji (CC-BY 4.0)" + hashtags at the end of the same block, tags.
 - YouTube Shorts: the looping Short; say which second to pick as the cover frame (a strong frame, usually the hook at 0-1 s).
 - Instagram Reels: vertical cover 1080x1920 (cover.py), its own caption with a question for comments and its own hashtags.
 - TikTok: the Short + the cover image (upload it, or pick the hook frame), its own short caption and hashtags.
-Instagram/TikTok/Shorts captions are different texts, not copies.
+Instagram/TikTok/Shorts captions are different texts, not copies. Hashtags are part of each description block.
 
 ## Engine files
-voice.py (TTS + word timings, per-line pause), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+voice.py (TTS + word timings, per-line pause), props.py (drawn animated props and sets), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).

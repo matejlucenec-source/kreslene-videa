@@ -22,7 +22,9 @@ def main():
     gx, gy = W * 0.55, H * 0.5
     gl = cairo.RadialGradient(gx, gy, 10, gx, gy, 520); gl.add_color_stop_rgba(0, *R.hexc(glow, 0.95)); gl.add_color_stop_rgba(0.45, *R.hexc(glow, 0.35)); gl.add_color_stop_rgba(1, *R.hexc(glow, 0.0))
     cr.set_source(gl); cr.paint()
-    for k, e in enumerate(emo[:2]):
+    import thumb as TB0
+    if arg('--items'): TB0.draw_items(cr, W, H, arg('--items'), float(arg('--t', '1.5')))
+    for k, e in (enumerate(emo[:2]) if not arg('--items') else []):
         sz = 640 if k == 0 else 300; x, y = (gx, gy) if k == 0 else (W * 0.8, H * 0.63)
         R.blit_center(cr, R.emoji_surface(e, sz), x, y, sz, __import__("math").radians(-6 if k == 0 else 12), key=('c2', e, sz), border_frac=0.05)
     R.draw_mascot(cr, W * 0.24, H * 0.79, 200, {'shirt': arg('--shirt', '#1fd5ff'), 'hair': '#2b1a12'}, 0.3, 0.0, arg('--expr', 'wow'), 'up', 1.0)
