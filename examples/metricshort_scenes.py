@@ -5,15 +5,18 @@ sound hit; a new picture every 2-3 s; no end card or cover frame, and the last l
 Captions sit in the middle (y 0.53): pictures in the top band (0.08-0.45), Nori in the bottom band."""
 import json
 
-def build():
-    W_ = json.load(open('videos/metricshort_en/audio/vo.words.json', encoding='utf8'))
+TR = {'PIRATES?!': 'PIRÁTI?!', '≈ 100 YEARS': '≈ 100 ROKOV', 'PLOT TWIST': 'PREKVAPENIE'}
+
+def build(lang='en'):
+    tr = (lambda s: s) if lang == 'en' else (lambda s: TR.get(s, s)); shirt = '#1fd5ff' if lang == 'en' else '#ffbe0b'
+    W_ = json.load(open(f'videos/metricshort_{lang}/audio/vo.words.json', encoding='utf8'))
     span = {}
     for w in W_: a, b = span.get(w['sent'], (w['s'], w['e'])); span[w['sent']] = (min(a, w['s']), max(b, w['e']))
     def F(n, frac=0.0, plus=0.0): a, b = span[n]; return {'sent': n, 'plus': round((b - a) * frac + plus, 3)}
     S = lambda n, plus=0: {'sent': n, 'plus': plus}
     M = lambda **k: dict(type='mascot', **{'x': 0.5, 'y': 0.99, 's': 0.34, **k})
     E = lambda e, x, y, s, **k: dict(type='emoji', e=e, x=x, y=y, s=s, **k)
-    P = lambda text, x, y, size=0.08, **k: dict(type='punch', text=text, x=x, y=y, size=size, **{'box': '#ffffff', **k})
+    P = lambda text, x, y, size=0.08, **k: dict(type='punch', text=tr(text), x=x, y=y, size=size, **{'box': '#ffffff', **k})
     SEA = lambda **k: dict(type='sky', anim='fade', float=False, sfx=False, **{'horizon': 0.36, 'sea': True, 'sun': False, 'top': '#0b0d1f', 'mid': '#1d3557', 'bottom': '#457b9d', 'ground': '#14213d', **k})
     sc = [
      # 0 hook, moving on frame 0
@@ -51,8 +54,10 @@ def build():
      dict(at=S(10), bg='#1d3557', pattern='none', sparkles=True, transition='cut', items=[SEA(), E('🇺🇸', 0.3, 0.2, 0.3, at=F(10, 0.0)), E('🦶', 0.7, 0.12, 0.2, at=F(10, 0.4), sound='pop'),
           E('⚖️', 0.72, 0.33, 0.2, at=F(10, 0.55), sound='pop'), M(expr='smug', pose='point', look=-1)]),
     ]
-    return dict(format='short', mascots={'host': {'shirt': '#1fd5ff', 'hair': '#2b1a12'}}, music={'level': 0.1}, sting=False, scenes=sc)
+    return dict(format='short', mascots={'host': {'shirt': shirt, 'hair': '#2b1a12'}}, music={'level': 0.1}, sting=False, scenes=sc)
 
 if __name__ == '__main__':
-    json.dump(build(), open('videos/metricshort_en/scenes.json', 'w'), ensure_ascii=False, indent=0)
-    print('ok')
+    import sys
+    lang = sys.argv[1] if len(sys.argv) > 1 else 'en'
+    json.dump(build(lang), open(f'videos/metricshort_{lang}/scenes.json', 'w'), ensure_ascii=False, indent=0)
+    print('ok', lang)

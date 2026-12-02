@@ -16,22 +16,44 @@ ADDED = ["He was also supposed to talk about grain", "And here's the thing: only
 _OLD = [i for i, x in enumerate(_SCRIPT) if not any(x.startswith(a) for a in ADDED)]
 assert len(_OLD) == 92, len(_OLD)
 def _new(prefix): return next(i for i, x in enumerate(_SCRIPT) if x.startswith(prefix))
+LANG = 'en'; _SPAN = {}
+def _word(i, word, plus):
+    """an English anchor word; for another language the same relative spot inside that sentence (lines are aligned 1:1)"""
+    if LANG == 'en': return {'sent': i, 'word': word, 'plus': plus}
+    import re
+    if not _SPAN:
+        for w in json.load(open(f'videos/metric_{LANG}/audio/vo.words.json', encoding='utf8')):
+            a, b = _SPAN.get(w['sent'], (w['s'], w['e'])); _SPAN[w['sent']] = (min(a, w['s']), max(b, w['e']))
+    norm = lambda x: re.sub(r"[^\w']", '', x.lower())
+    toks = [norm(x) for x in _SCRIPT[i].split()]; k = norm(word)
+    j = next((q for q, x in enumerate(toks) if x == k), None)
+    if j is None: j = next(q for q, x in enumerate(toks) if x.startswith(k))
+    a, b = _SPAN[i]
+    return {'sent': i, 'plus': round((b - a) * j / len(toks) + plus, 3)}
 def S(n, plus=0): return {'sent': _OLD[n], 'plus': plus}
-def Wd(n, word, plus=0): return {'sent': _OLD[n], 'word': word, 'plus': plus}
+def Wd(n, word, plus=0): return _word(_OLD[n], word, plus)
 def SN(prefix, plus=0): return {'sent': _new(prefix), 'plus': plus}
-def WN(prefix, word, plus=0): return {'sent': _new(prefix), 'word': word, 'plus': plus}
+def WN(prefix, word, plus=0): return _word(_new(prefix), word, plus)
+# on-screen texts for the Slovak version
+TR = {'NASA LOST IT': 'NASA JU STRATILA', 'FEET vs METERS': 'STOPY vs METRE', '4 SUSPECTS': '4 PODOZRIVÍ', 'SUSPECT #1': 'PODOZRIVÝ Č. 1',
+      'SUSPECT #2': 'PODOZRIVÝ Č. 2', 'SUSPECT #3': 'PODOZRIVÝ Č. 3', 'SUSPECT #4': 'PODOZRIVÝ Č. 4', 'WAIT, WHAT?': 'POČKAŤ, ČO?',
+      'NOT SO FAST': 'NIE TAK RÝCHLO', '≈ 100 YEARS': '≈ 100 ROKOV', 'TOO EXPENSIVE': 'PRÍLIŠ DRAHÉ', 'GUILTY': 'VINNÝ', 'VOLUNTARY': 'DOBROVOĽNE',
+      'MYTH OR FACT?': 'MÝTUS ALEBO FAKT?', 'MYTH!': 'MÝTUS!', '1 in = 2.54 cm': '1 palec = 2,54 cm', '2 LITERS': '2 LITRE', 'HYBRID': 'HYBRID',
+      'CASE REVIEW': 'ZHRNUTIE PRÍPADU', 'RISKY HYBRID': 'RISKANTNÝ HYBRID', 'IT DOES!': 'POUŽÍVA!', 'RENAME ONE UNIT': 'PREMENUJ JEDNOTKU',
+      '1 / 10,000,000': '1 / 10 000 000', 'Pirates': 'Piráti', 'Money': 'Peniaze', 'No deadline': 'Bez termínu', '+ months': '+ mesiacov', ' m': ' m'}
 
-def build():
+def build(lang='en'):
+    tr = (lambda s: s) if lang == 'en' else (lambda s: TR.get(s, s)); shirt = '#1fd5ff' if lang == 'en' else '#ffbe0b'
     M = lambda **k: dict(type='mascot', **{'x': 0.86, 'y': 0.98, 's': 0.17, **k})
     E = lambda e, x, y, s, **k: dict(type='emoji', e=e, x=x, y=y, s=s, **k)
-    P = lambda text, x, y, size=0.06, **k: dict(type='punch', text=text, x=x, y=y, size=size, **{'box': '#ffffff', **k})
+    P = lambda text, x, y, size=0.06, **k: dict(type='punch', text=tr(text), x=x, y=y, size=size, **{'box': '#ffffff', **k})
     C = lambda x, y, w, col, **k: dict(type='shape', shape='circle', x=x, y=y, w=w, color=col, **k)
     Rr = lambda x, y, w, h, col, **k: dict(type='shape', shape='rect', x=x, y=y, w=w, h=h, r=0.01, color=col, **k)
-    det = {'hat': 'cap', 'shirt': '#1fd5ff', 'tie': '#e63946'}
+    det = {'hat': 'cap', 'shirt': shirt, 'tie': '#e63946'}
     sc = [
      # 0-2 cold open: already moving on frame 0
      dict(bg=NIGHT, pattern='none', sparkles=True, zoom=0.08, items=[C(0.7, 0.5, 0.36, '#c1440e', instant=True, anim='fade'), C(0.64, 0.42, 0.08, '#9c2f0a', instant=True, anim='fade'),
-          E('🛰️', 0.14, 0.3, 0.2, instant=True, spin=40, xs=[(-0.5, 0.12), (Wd(0, 'burned'), 0.6)], sound='whoosh'), P('NASA LOST IT', 0.72, 0.1, 0.06, instant=True, rot=-4, box=SUN),
+          E('🛰️', 0.14, 0.3, 0.2, instant=True, spin=40, xs=[(-0.5, 0.12), (Wd(0, 'burned'), 0.6)], sound='whoosh'), P('NASA LOST IT', 0.72 if lang == 'en' else 0.66, 0.1, 0.06 if lang == 'en' else 0.05, instant=True, rot=-4, box=SUN),
           E('🔥', 0.6, 0.42, 0.16, at=Wd(0, 'burned'), wobble=10, wobble_hz=8, sound='steam'), E('🚀', 0.16, 0.7, 0.07, at=Wd(0, 'NASA'))]),
      dict(at=S(1), bg=NAVY, pattern='grid', transition='cut', items=[E('🦶', 0.22, 0.42, 0.14, at=Wd(1, 'feet'), sound='pop'), E('⚖️', 0.34, 0.6, 0.1, at=Wd(1, 'pounds'), sound='pop'),
           P('FEET vs METERS', 0.5, 0.15, 0.06, at=Wd(1, 'other'), rot=-3), E('📏', 0.66, 0.45, 0.16, at=Wd(1, 'metric'), sound='pop'), M(expr='wow', pose='up')]),
@@ -58,7 +80,7 @@ def build():
           M(expr='happy', pose='present')]),
      dict(at=S(11), bg='#ffafcc', pattern='dots', transition='cut', items=[*[E(e, x, y, 0.07, at=Wd(11, 'two', 0.12 * i), sound='tap' if i % 2 else None)
           for i, (e, x, y) in enumerate([('📏', 0.12, 0.25), ('⚖️', 0.3, 0.18), ('🥄', 0.5, 0.26), ('🧺', 0.2, 0.5), ('🪣', 0.42, 0.45), ('🫙', 0.62, 0.2), ('🧱', 0.6, 0.5), ('🥖', 0.34, 0.68)])],
-          dict(type='counter', x=0.4, y=0.72, size=0.07, to=250000, dur=1.6, sep=',', at=Wd(11, 'two'), box='#ffffff', color='#1b1712'), M(expr='wow', pose='up')]),
+          dict(type='counter', x=0.4, y=0.72, size=0.07, to=250000, dur=1.6, sep=',' if lang == 'en' else ' ', at=Wd(11, 'two'), box='#ffffff', color='#1b1712'), M(expr='wow', pose='up')]),
      dict(at=S(12), bg='#023e8a', pattern='none', sparkles=True, transition='zoom', items=[E('🌍', 0.42, 0.48, 0.32, spin=12, at=Wd(12, 'Earth'), sound='choir'), M(expr='grin', pose='present')]),
      dict(at=S(13), bg='#023e8a', pattern='none', sparkles=True, transition='cut', items=[E('🌍', 0.42, 0.48, 0.32), Rr(0.42, 0.33, 0.012, 0.15, SUN, at=Wd(13, 'distance'), sound='ding'),
           E('📍', 0.42, 0.22, 0.05, at=Wd(13, 'North')), P('1 / 10,000,000', 0.68, 0.2, 0.045, at=Wd(13, 'ten'), box=SUN), M(expr='happy', pose='point', look=-1)]),
@@ -181,8 +203,8 @@ def build():
           E('⚖️', 0.5, 0.38, 0.14, at=WN("Shopkeepers kept selling", 'pound'), ys=[(WN("Shopkeepers kept selling", 'pound'), 0.0), (WN("Shopkeepers kept selling", 'shoulders'), 0.03)]), M(expr='grin', pose='present')]),
      dict(at=S(61), bg='#1d3557', pattern='none', sparkles=True, transition='slice', items=[P('1959', 0.42, 0.13, 0.06, box=SUN),
           *[E(f, 0.14 + 0.12 * i, 0.45, 0.09, at=Wd(61, 'United' if i == 0 else 'five', 0.15 * i), sound='tick') for i, f in enumerate(['🇺🇸', '🇬🇧', '🇨🇦', '🇦🇺', '🇳🇿', '🇿🇦'])],
-          dict(type='counter', x=0.42, y=0.72, size=0.06, to=0.9144, decimals=4, dur=1.2, at=Wd(61, 'zero'), suffix=' m', box='#ffffff', color='#1b1712')]),
-     dict(at=S(62), bg=SUN, pattern='rays', transition='zoom', items=[P('1 in = 2.54 cm', 0.42, 0.42, 0.08, at=Wd(62, 'inch'), rot=-3, sound='ding'), M(expr='wow', pose='up')]),
+          (dict(type='counter', x=0.42, y=0.68, size=0.06, to=0.9144, decimals=4, dur=1.2, at=Wd(61, 'zero'), suffix=' m', box='#ffffff', color='#1b1712') if lang == 'en' else P('0,9144 m', 0.42, 0.68, 0.06, at=Wd(61, 'zero'), rot=0, sound='ding'))]),
+     dict(at=S(62), bg=SUN, pattern='rays', transition='zoom', items=[P('1 in = 2.54 cm', 0.42, 0.42, 0.08 if lang == 'en' else 0.065, at=Wd(62, 'inch'), rot=-3, sound='ding'), M(expr='wow', pose='up')]),
      dict(at=S(63), bg='#2b2d42', pattern='none', sparkles=True, transition='cut', items=[E('📏', 0.35, 0.48, 0.2), E('🤫', 0.58, 0.35, 0.12, at=Wd(63, 'secretly'), sound='steam'), M(expr='smug', pose='nono')]),
      dict(at=S(64), bg='#f4a261', pattern='stripes', transition='cut', items=[E('📏', 0.42, 0.55, 0.22, anim='bounce'), E('🤠', 0.42, 0.28, 0.14, at=Wd(64, 'cowboy'), ys=[(Wd(64, 'cowboy'), -0.3), (Wd(64, 'hat'), 0.0)], sound='boing'),
           M(expr='grin', pose='cheer')]),
@@ -207,7 +229,7 @@ def build():
      dict(at=S(75), bg='#ffd166', pattern='stripes', transition='whip', items=[P('CASE REVIEW', 0.4, 0.2, 0.07, rot=-3, sound='stamp'), E('📁', 0.4, 0.55, 0.2, anim='bounce'), M(expr='smug', pose='show', spec=det)]),
      dict(at=S(76), bg=CREAM, pattern='grid', transition='cut', items=[*[E(e, 0.16 + 0.17 * i, 0.48, 0.13, at=Wd(76, 'suspects', 0.15 * i), sound='tick') for i, e in enumerate(['🏴‍☠️', '💰', '📜', '🇺🇸'])],
           M(expr='happy', pose='present', spec=det)]),
-     dict(at=S(77), bg=CREAM, pattern='grid', transition='cut', items=[dict(type='list', x=0.1, y=0.2, size=0.045, gap=2.2, items=['Pirates', 'Money', 'No deadline'], bullet=None,
+     dict(at=S(77), bg=CREAM, pattern='grid', transition='cut', items=[dict(type='list', x=0.1, y=0.2, size=0.045, gap=2.2, items=[tr(x) for x in ['Pirates', 'Money', 'No deadline']], bullet=None,
           ats=[Wd(77, 'Pirates'), Wd(77, 'Money'), Wd(77, 'relaxed')]), E('🏴‍☠️', 0.5, 0.2, 0.08, at=Wd(77, 'Pirates')), E('💰', 0.5, 0.4, 0.08, at=Wd(77, 'Money')),
           E('📜', 0.5, 0.6, 0.08, at=Wd(77, 'relaxed')), M(expr='happy', pose='present', spec=det)]),
      dict(at=S(78), bg='#1d3557', pattern='none', sparkles=True, transition='cut', items=[E('📏', 0.4, 0.6, 0.2), E('🦶', 0.4, 0.3, 0.12, at=Wd(78, 'holding'), sound='ding'), M(expr='grin', pose='present')]),
@@ -218,7 +240,7 @@ def build():
      dict(at=SN("It launched from Cape"), bg=NIGHT, pattern='none', sparkles=True, transition='cut', items=[E('🌴', 0.15, 0.62, 0.12), E('🚀', 0.32, 0.62, 0.14, at=WN("It launched from Cape", 'launched'), ys=[(WN("It launched from Cape", 'launched'), 0.0), (S(81), -0.5)], sound='whoosh'),
           P('1998', 0.55, 0.2, 0.06, at=WN("It launched from Cape", 'December'), box=SUN), M(expr='wow', pose='up')]),
      dict(at=S(81), bg=NIGHT, pattern='none', sparkles=True, transition='cut', items=[C(0.78, 0.5, 0.24, '#c1440e', anim='fade'), C(0.12, 0.5, 0.14, '#3a86ff', anim='fade'),
-          E('🛰️', 0.15, 0.4, 0.09, xs=[(S(81), 0.18), (S(82), 0.68)], spin=10), dict(type='counter', x=0.45, y=0.72, size=0.06, to=9, dur=1.4, at=Wd(81, 'nine'), suffix='+ months', box='#ffffff', color='#1b1712')]),
+          E('🛰️', 0.15, 0.4, 0.09, xs=[(S(81), 0.18), (S(82), 0.68)], spin=10), dict(type='counter', x=0.45, y=0.72, size=0.06, to=9, dur=1.4, at=Wd(81, 'nine'), suffix=tr('+ months'), box='#ffffff', color='#1b1712')]),
      dict(at=SN("The software on the ground"), bg='#1d3557', pattern='grid', transition='cut', items=[E('🖥️', 0.2, 0.55, 0.14, at=WN("The software on the ground", 'ground')), E('🦶', 0.2, 0.3, 0.08, at=WN("The software on the ground", 'English'), sound='pop'),
           E('🛰️', 0.6, 0.4, 0.14, at=WN("The software on the ground", 'spacecraft')), E('📏', 0.6, 0.62, 0.08, at=WN("The software on the ground", 'metric'), sound='pop'), M(expr='think', pose='think')]),
      dict(at=SN("That mismatch threw off"), bg=NIGHT, pattern='none', sparkles=True, transition='cut', items=[C(0.75, 0.5, 0.3, '#c1440e', anim='fade'),
@@ -241,8 +263,10 @@ def build():
      dict(at=S(91), bg=SUN, pattern='rays', transition='cut', items=[E('💬', 0.38, 0.42, 0.22, anim='bounce', sound='pop'), P('RENAME ONE UNIT', 0.38, 0.42, 0.045, at=Wd(91, 'rename'), rot=-3),
           E('✏️', 0.6, 0.6, 0.08, at=Wd(91, 'comments'), wobble=20, wobble_hz=6), M(expr='grin', pose='point', look=-1)]),
     ]
-    return dict(format='long', mascots={'host': {'shirt': '#1fd5ff', 'hair': '#2b1a12'}}, music={'level': 0.1}, sting=False, scenes=sc)
+    return dict(format='long', mascots={'host': {'shirt': shirt, 'hair': '#2b1a12'}}, music={'level': 0.1}, sting=False, scenes=sc)
 
 if __name__ == '__main__':
-    json.dump(build(), open('videos/metric_en/scenes.json', 'w'), ensure_ascii=False, indent=0)
-    print('ok')
+    import sys
+    LANG = sys.argv[1] if len(sys.argv) > 1 else 'en'
+    json.dump(build(LANG), open(f'videos/metric_{LANG}/scenes.json', 'w'), ensure_ascii=False, indent=0)
+    print('ok', LANG)

@@ -5,7 +5,7 @@
       [--accent "#ffbe0b"] [--arrow 1] [--pose up] [--look 1]
 Look: dark, saturated background with a vignette (no sunburst), ONE huge focal object with a coloured glow behind it,
 Nori as a big face close-up (head ~70 % of the frame height, body cropped), a red arrow from Nori's side to the object,
-2-4 huge words top-left. Text <= 4 words and different from the title. Readable at phone size.
+2-4 huge words top-left ('|' forces the line break). Text <= 4 words and different from the title. Readable at phone size.
 """
 import os, sys, math
 import cairo
@@ -47,6 +47,7 @@ def main():
         arrow(cr, W * 0.36, H * 0.86, W * 0.53, H * 0.7, 30)
     # the words, top-left, huge, two colours
     words = text.upper().split(); lines = [' '.join(words[:2]), ' '.join(words[2:])] if len(words) > 2 else words
+    if '|' in text: lines = [x.strip() for x in text.upper().split('|')]   # manual line break: --text "PIRÁTI|ZA TO MÔŽU?"
     lines = [l for l in lines if l]
     R.set_font(cr, 10); size = 170
     for line in lines:
