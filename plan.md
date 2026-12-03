@@ -37,3 +37,13 @@ Monday's run already made BOTH the EN and the SK cat videos, so the week moves u
 - Fri 4.12: its SK version.
 - Sat 5.12: StoryBox as usual. Sun 6.12: plan the next week as usual.
 This overrides the weekday rule in CLAUDE.md for this week only.
+
+## New topic process (owner, 2026-12-03)
+"Our videos are not popular": no more weekly topic plans. On each production day the run first looks at what is breaking out right
+now (one vidIQ call + free sources) and makes the first fitting topic on the list, without asking. Details in CLAUDE.md
+("Topics come from data..."). Research done live on 2026-12-03 (10 credits, 115 left until 2026-12-28): breakouts this month were
+winter mornings / why it's hard to wake up (2.4x), why some animals look prehistoric (LivingZoo 138K in 3 days), space sounds fake or
+real (43x), debunking myths with basic science (Zach Star 186K in a week), everyday things you can't explain / use wrong (6-14x),
+and 'Why do we hate our own voice' (9.7x, confirms the 3.12 topic).
+Myth or Fact? episode 2 (4.12): the owner chose the trending 'Space sounds: real or fake?' instead of the goldfish teased in
+episode 1; goldfish can come later.

@@ -19,10 +19,16 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
     "Wait, what?" (one surprising fact), "Try it yourself" (a safe experiment the viewer can do at home).
   - Every factual claim must be well established. Put 2-4 real, checked sources in the description (search the web to verify them).
     Never invent numbers, studies, quotes or sources.
-- Topics come from data, not guesses: prefer topics where existing videos clearly outperform their own channel. Use the vidIQ
-  connector when it is available (free plan, 150 credits a month, about 5 per search: at most 4 calls per Sunday plan, none on other
-  days): vidiq_outliers (keyword, language en, maxSubscribers 500000) and vidiq_keyword_research. Without vidIQ, use web search and
-  yt-viral swipe.py. Make a better, clearer, funnier version in Nori's style, and say in the plan whether vidIQ data was used.
+- Topics come from data, not guesses, and are chosen ON THE DAY (owner, 2026-12-03: no weekly topic plan any more). Every run that
+  makes a NEW English video (Mon/Wed/Fri, and Myth-or-Fact episodes) starts with a short research step: what is breaking out right
+  now in our niche (curious science / body / animals / space / everyday mysteries), then take the FIRST topic on that list that
+  (a) fits a family-friendly cartoon channel (no adult, religious, pseudo-science, medical-advice or political topics),
+  (b) can be backed by 2-4 reliable sources, and (c) was not made in the last ~4 weeks (topics_done.md). No approval needed: make it.
+  Data: ONE vidIQ call per production day (free plan, 150 credits a month, 5 per call): vidiq_outliers (keyword for the niche,
+  language en, maxSubscribers 500000, publishedWithin thisMonth, minEngagementRate 0.02) or vidiq_trending_videos (sortBy
+  recentVphEngaged, last 30 days). Add free sources: web search (seasonal angles, news), yt-viral swipe.py. Check the balance first
+  (vidiq_balance, free); below 20 credits use only free sources. In the hand-over, say which video/data the topic came from.
+  Make a better, clearer, funnier version in Nori's style. Slovak days (Tue/Thu) translate the previous English video, no new topic.
 - Packaging decides clicks: a custom thumbnail for every long video (thumb.py) plus title (yt-package title.py, keep the best of 10).
   Thumbnail text max 4 words and never the same words as the title.
 - Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
@@ -89,9 +95,9 @@ the viewer in the first second. From now on:
   thumbnail and its Short. Do NOT pick a new topic on these days.
 - Saturday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby, odd one out,
   count the animals, where does it live). No long video.
-- Sunday: no rendering. Plan next week: propose 3 English topics with the data behind each (why it should work), the best hook
-  and title for each, and ask the owner to approve or change them. Read the owner's earlier answers if any (plan.md in the repo).
-Keep a log in topics_done.md (date, channel, topic, segment used) and the approved plan in plan.md.
+- Sunday: no rendering and no topic approval (topics are picked on the production day). Send a short Slovak review instead: what
+  was made this week and, if the owner shares numbers, what worked; no vidIQ call needed.
+Keep a log in topics_done.md (date, channel, topic, segment used, where the topic came from); plan.md keeps the owner's decisions.
 
 ## Setup in a fresh workspace
 1. `bash setup.sh` (Python packages, Twemoji icons, fallback voices, brand music)
