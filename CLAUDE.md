@@ -86,17 +86,19 @@ the viewer in the first second. From now on:
 - Hand-over for Shorts: YouTube Shorts -> pick a strong frame from the video as cover (say which second); Instagram -> upload
   cover_vertical.png; TikTok -> upload cover_vertical.png or pick a frame.
 
-## Weekly rhythm (the daily scheduled run picks today's job by weekday, Bratislava time)
-- Monday, Wednesday, Friday: ONE English long video, 8-10 minutes (about 1,100-1,400 words, 70-95 sentences, so mid-roll ads are
-  possible), its thumbnail, and an original native 9:16 English Short with its own script (see 'Shorts, first second and thumbnails').
+## Weekly rhythm (owner, 2026-12-03; the daily scheduled run at 5:12 picks today's job by weekday, Bratislava time)
+- Monday, Wednesday, Friday: ONE new topic (picked that morning, see "Topics come from data"), made in BOTH languages the same day:
+  English (Get New Infos) long 8-10 min (about 1,100-1,400 words, 70-95 sentences, so mid-roll ads are possible) + thumbnail +
+  original native 9:16 Short, AND the Slovak version (Naučíme sa: natural translation, same scene generators, own thumbnail and
+  Short). Both are posted the same day (SK 15:00/17:00/18:00/20:00, EN 20:00/22:00/0:00/1:00).
   Timing note (2026-12-03): Chirp Charon at the default --grate 1.05 reads ~2.9 words/s (1,240 words = only 7:03); use --grate 0.95
   (~2.65 words/s, 1,340 words = 8:24) or write ~1,400 words. Check the length right after voicing, before writing scenes.
-- Tuesday, Thursday: the Slovak version of the previous day's English video (natural translation, same scene generator), its
-  thumbnail and its Short. Do NOT pick a new topic on these days.
-- Saturday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby, odd one out,
-  count the animals, where does it live). No long video.
-- Sunday: no rendering and no topic approval (topics are picked on the production day). Send a short Slovak review instead: what
-  was made this week and, if the owner shares numbers, what worked; no vidIQ call needed.
+  Order of work: EN script -> SK script -> both reviews -> voice EN and SK in parallel -> scenes -> renders one after the other
+  (2 CPUs: never two long renders at once) -> hand over everything in one message.
+- Tuesday, Thursday, Sunday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby,
+  odd one out, count the animals, where does it live). No long video.
+- Saturday: nothing in this repository (no render). Legends and Stickman run every day in realistic-cartoon-video-studio via ChatGPT
+  (its DAILY_CHATGPT.md), not here.
 Keep a log in topics_done.md (date, channel, topic, segment used, where the topic came from); plan.md keeps the owner's decisions.
 
 ## Setup in a fresh workspace
