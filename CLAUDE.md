@@ -26,7 +26,24 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
 - Packaging decides clicks: a custom thumbnail for every long video (thumb.py) plus title (yt-package title.py, keep the best of 10).
   Thumbnail text max 4 words and never the same words as the title.
 - Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
-  pay off the title explicitly; one ask at the end.
+  pay off the title explicitly; one comment question at the end (the subscribe ask goes in the middle, see below).
+
+## Subscribe ask, end card language, Short hooks (owner, 2026-12-03 evening)
+- Every LONG video has a tempting subscribe ask in the MIDDLE (about 40-60 % in, between two sections, never inside an explanation),
+  in the video's own language: EN in English, SK in Slovak. One or two lines in Nori's voice that sell what the viewer would miss,
+  e.g. EN "Quick thing: if you like weird facts about your own body, hit subscribe. New ones come every week, and it'd be a shame
+  to miss them." / SK "Rýchlo jedna vec: ak ťa bavia takéto čudné fakty o vlastnom tele, daj odber. Každý týždeň pribúdajú nové
+  a bola by škoda, keby ti ušli." Show it as a drawn gag: props.py `subbutton` (text SUBSCRIBE / ODBERAŤ, kf press + bell).
+  The ending keeps its one comment question; the end card says the channel line.
+- End cards speak the channel's language (SK card: "Sleduj nás pre viac videí!"). After (re)building end cards, transcribe the
+  voice wav with Whisper and confirm the language before rendering anything. Never build end cards in parallel (a race once put the
+  English line into the Slovak card; endcard.py now uses its own temp folder per voice).
+- Shorts start HARD: the first spoken words are a punchy, slightly provocative claim about the viewer (a surprise or a bit of bad
+  news), not an instruction or a calm setup. Owner's pick for the recorded-voice Short (style to follow): EN "That cringey voice on
+  your recording? Bad news: that's closer to what everyone else hears." / SK "Ten trápny hlas z tvojej nahrávky? Zlá správa:
+  presne takto ťa počujú ostatní... skoro." with a big frame-0 text (THAT'S THE REAL YOU / TO SI NAOZAJ TY) and a reaction gag on
+  frame 0 (Nori recoils from the phone, a chipmunk pops out of the speaker). Before writing a Short, draft 3 such hooks and pick
+  the strongest; keep the claim exactly as true as the sources allow.
 
 ## Animation first (owner, 2026-12-03; overrides older lines where they differ)
 The owner: text, voice and music are great, but the picture is "mostly emoji" and boring. He wants real drawn cartoon scenes

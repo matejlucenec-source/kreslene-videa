@@ -41,6 +41,7 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   speaker   loudspeaker box, pumping woofer, sound rings     kf loud 0..1, facing, color
   chipmunk  cartoon chipmunk that chatters                   kf talk 0..1, facing
   barrel    wooden barrel with hoops                        kf shake 0..1
+  subbutton the mid-video subscribe gag: big red button + bell   text (SUBSCRIBE / ODBERAŤ), kf press 0..1 (pressed, turns grey), bell 0..1 (rings)
   room      also kind studio (foam panels + ON AIR light; sign, sign_text) and bedroom (bed, poster, window)
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
@@ -51,7 +52,7 @@ import numpy as np
 
 ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', 'flash', 'city', 'factory', 'building', 'road', 'signpost',
          'island', 'tree', 'hills', 'fire', 'smoke', 'boom', 'room', 'desk', 'chest', 'crate', 'jail', 'scroll', 'scale', 'ruler',
-         'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel'}
+         'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel', 'subbutton'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -726,6 +727,23 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
         cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(L * 0.008); cr.stroke()
         for yy, ww in ((-L * 0.3, 0.36), (L * 0.3, 0.36), (0, 0.4)):
             cr.move_to(-L * ww, yy); cr.curve_to(-L * ww * 0.5, yy + L * 0.03, L * ww * 0.5, yy + L * 0.03, L * ww, yy); cr.set_source_rgba(*R.hexc('#495057')); cr.set_line_width(L * 0.05); cr.stroke()
+
+    elif k == 'subbutton':   # the mid-video subscribe gag: a big red button (text: SUBSCRIBE / ODBERAŤ) that gets pressed, turns grey, and a bell rings
+        L = s; pr = R.clamp(kfv('press', 0.0)); cr.translate(x, y)
+        sq = 1 - 0.12 * math.sin(math.pi * min(1, pr * 2)) if pr < 0.5 else 1.0
+        cr.save(); cr.scale(1, sq)
+        R.round_rect(cr, -L * 0.5 + L * 0.02, -L * 0.13 + L * 0.03, L, L * 0.26, L * 0.06); cr.set_source_rgba(0, 0, 0, 0.25); cr.fill()
+        R.round_rect(cr, -L * 0.5, -L * 0.13, L, L * 0.26, L * 0.06); col('#e63946' if pr < 0.5 else '#adb5bd'); cr.fill_preserve(); ink(L * 0.015)
+        fs = L * 0.11; R.set_font(cr, fs); txt = it.get('text', 'SUBSCRIBE')
+        while cr.text_extents(txt).x_advance > L * 0.82 and fs > L * 0.05: fs *= 0.93; R.set_font(cr, fs)
+        R.draw_text(cr, txt, 0, 0, fs, '#ffffff', shadow=False); cr.restore()
+        ring = R.clamp(kfv('bell', 0.0)); bx, by = -L * 0.64, -L * 0.12   # the bell, left of the button (Nori usually stands on the right)
+        cr.save(); cr.translate(bx, by); cr.rotate(math.sin(t * 18) * 0.45 * ring)
+        cr.move_to(-L * 0.08, L * 0.07); cr.curve_to(-L * 0.08, -L * 0.1, L * 0.08, -L * 0.1, L * 0.08, L * 0.07); cr.close_path(); col('#ffbe0b'); cr.fill_preserve(); ink(L * 0.012)
+        cr.arc(0, L * 0.09, L * 0.025, 0, 2 * math.pi); col('#ffbe0b'); cr.fill_preserve(); ink(L * 0.008); cr.restore()
+        if ring > 0.05:
+            for sg in (-1, 1):
+                for q in range(2): cr.new_path(); cr.arc(bx, by, L * (0.13 + 0.05 * q), (-0.5 if sg > 0 else math.pi - 0.5) , (0.5 if sg > 0 else math.pi + 0.5)); cr.set_source_rgba(*R.INK, ring * (0.8 - 0.3 * q)); cr.set_line_width(L * 0.01); cr.stroke()
 
     elif k == 'ruler':
         L = it.get('length', 0.5) * W; hh = L * 0.12; unit = it.get('unit', 'cm'); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)))

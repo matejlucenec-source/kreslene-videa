@@ -16,7 +16,7 @@ CH = {
 }
 
 def speak(c, path):
-    proj = os.path.join(HERE, 'assets', 'brand', 'endcards', 'tmp'); os.makedirs(proj, exist_ok=True)
+    proj = os.path.join(HERE, 'assets', 'brand', 'endcards', 'tmp', c['lang'] + '_' + c['voice'].split('-')[-1]); os.makedirs(proj, exist_ok=True)   # own folder per voice: parallel runs once mixed up the SK/EN text
     json.dump([c['text']], open(os.path.join(proj, 'script.json'), 'w'), ensure_ascii=False)
     subprocess.run(['python3', os.path.join(HERE, 'voice.py'), proj, '--lang', c['lang'], '--voice', c['voice']], check=True, capture_output=True)
     os.replace(os.path.join(proj, 'audio', 'vo.wav'), path)
