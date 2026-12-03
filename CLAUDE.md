@@ -66,6 +66,8 @@ the viewer in the first second. From now on:
 ## Weekly rhythm (the daily scheduled run picks today's job by weekday, Bratislava time)
 - Monday, Wednesday, Friday: ONE English long video, 8-10 minutes (about 1,100-1,400 words, 70-95 sentences, so mid-roll ads are
   possible), its thumbnail, and an original native 9:16 English Short with its own script (see 'Shorts, first second and thumbnails').
+  Timing note (2026-12-03): Chirp Charon at the default --grate 1.05 reads ~2.9 words/s (1,240 words = only 7:03); use --grate 0.95
+  (~2.65 words/s, 1,340 words = 8:24) or write ~1,400 words. Check the length right after voicing, before writing scenes.
 - Tuesday, Thursday: the Slovak version of the previous day's English video (natural translation, same scene generator), its
   thumbnail and its Short. Do NOT pick a new topic on these days.
 - Saturday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby, odd one out,

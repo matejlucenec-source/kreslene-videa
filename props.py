@@ -31,6 +31,17 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   scroll    a paper scroll that unrolls                     open kf 0..1
   scale     balance scale that tips                         tip kf -1..1
   ruler     a ruler with ticks                              length (fraction of W), unit ('in' or 'cm')
+  (added for 'Why do I sound so weird on recordings?', 2026-12-03)
+  head      front x-ray head: skull, brain, cut-open right ear (canal, eardrum, 3 bones, cochlea), mouth, vocal cords
+                                                            kf air / bone / plug / talk 0..1 (air waves round into the ear, bone rings through
+                                                            the skull, a finger plugs the ear, mouth + cords vibrate); palate (tiny speaker); expr happy/wow/cringe
+  ear       big ear cross-section: outer ear, canal, eardrum, hammer/anvil/stirrup, cochlea, nerve   kf wave 0..1; stage 0-4 highlights a part
+  mic       studio condenser mic on a desk stand + pop filter  kf live 0..1 (red light, waves go in); pop (bool), pop_side 1/-1
+  phone     smartphone voice recorder                       mode rec (pulsing button, running timer, live waveform) / play (progress)
+  speaker   loudspeaker box, pumping woofer, sound rings     kf loud 0..1, facing, color
+  chipmunk  cartoon chipmunk that chatters                   kf talk 0..1, facing
+  barrel    wooden barrel with hoops                        kf shake 0..1
+  room      also kind studio (foam panels + ON AIR light; sign, sign_text) and bedroom (bed, poster, window)
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
 """
@@ -39,7 +50,8 @@ import cairo
 import numpy as np
 
 ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', 'flash', 'city', 'factory', 'building', 'road', 'signpost',
-         'island', 'tree', 'hills', 'fire', 'smoke', 'boom', 'room', 'desk', 'chest', 'crate', 'jail', 'scroll', 'scale', 'ruler'}
+         'island', 'tree', 'hills', 'fire', 'smoke', 'boom', 'room', 'desk', 'chest', 'crate', 'jail', 'scroll', 'scale', 'ruler',
+         'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -332,7 +344,9 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
         cr.rectangle(x - L * 0.03, y - L * 0.2, L * 0.06, L * 0.8); col('#adb5bd'); cr.fill_preserve(); ink(L * 0.012)
         R.round_rect(cr, x - L * 0.45, y - L * 0.55, L * 0.9, L * 0.45, L * 0.05); col(it.get('color', '#2d6a4f')); cr.fill_preserve(); ink(L * 0.02)
         R.round_rect(cr, x - L * 0.4, y - L * 0.5, L * 0.8, L * 0.35, L * 0.035); cr.set_source_rgba(1, 1, 1, 0.9); cr.set_line_width(L * 0.015); cr.stroke()
-        R.draw_text(cr, txt, x, y - L * 0.325, L * 0.22, it.get('text_color', '#ffffff'), maxw=L * 0.75, shadow=False)
+        fs = L * 0.22; R.set_font(cr, fs)
+        while txt and cr.text_extents(txt).x_advance > L * 0.72 and fs > L * 0.08: fs *= 0.92; R.set_font(cr, fs)   # long words shrink to fit the board
+        R.draw_text(cr, txt, x, y - L * 0.325, fs, it.get('text_color', '#ffffff'), maxw=L * 0.75, shadow=False)
 
     elif k == 'island':
         L = s; cr.translate(x, y)
@@ -384,7 +398,7 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                 cr.close_path(); col(c, max(0, 1 - max(0, d - 0.6) / 0.6)); cr.fill()
 
     elif k == 'room':
-        kind = it.get('kind', 'room'); wall = it.get('wall', {'room': '#ffe8d6', 'classroom': '#e9edc9', 'lab': '#e0fbfc', 'office': '#dee2e6'}[kind])
+        kind = it.get('kind', 'room'); wall = it.get('wall', {'room': '#ffe8d6', 'classroom': '#e9edc9', 'lab': '#e0fbfc', 'office': '#dee2e6', 'studio': '#3d405b', 'bedroom': '#cdb4db'}[kind])
         fy = y if it.get('y') is not None else H * 0.72
         col(wall); cr.rectangle(-W * 0.3, -H * 0.3, W * 1.6, fy + H * 0.3); cr.fill()
         col(it.get('floor', '#bc8a5f')); cr.rectangle(-W * 0.3, fy, W * 1.6, H); cr.fill()
@@ -402,6 +416,28 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                     cr.move_to(bx - W * 0.012, sy); cr.line_to(bx - W * 0.006, sy - H * 0.07); cr.line_to(bx + W * 0.006, sy - H * 0.07); cr.line_to(bx + W * 0.012, sy); cr.close_path()
                     col('#ffffff', 0.7); cr.fill_preserve(); R.ink_stroke(cr, W * 0.002)
                     lvl = 0.5 + 0.1 * math.sin(t * 2 + i); cr.rectangle(bx - W * 0.011, sy - H * 0.035 * lvl, W * 0.022, H * 0.035 * lvl); col(c_, 0.85); cr.fill()
+        elif kind == 'studio':   # recording studio: acoustic foam panels and an ON AIR light
+            for px0 in (W * 0.04, W * 0.62):
+                R.round_rect(cr, px0, fy - H * 0.6, W * 0.3, H * 0.42, W * 0.006); col('#22223b'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
+                for i in range(6):
+                    for j in range(4):
+                        cx_, cy_ = px0 + W * 0.025 + i * W * 0.05, fy - H * 0.58 + j * H * 0.1
+                        for q in range(3):
+                            cr.move_to(cx_ + q * W * 0.015, cy_); cr.line_to(cx_ + q * W * 0.015 + W * 0.0075, cy_ + H * 0.09); cr.line_to(cx_ + q * W * 0.015 + W * 0.015, cy_)
+                            cr.close_path(); col('#4a4e69' if (i + j + q) % 2 else '#5c5f7e'); cr.fill()
+            if it.get('sign', True):
+                on = 0.75 + 0.25 * math.sin(t * 3)
+                gl = cairo.RadialGradient(W * 0.48, fy - H * 0.62, 0, W * 0.48, fy - H * 0.62, W * 0.12); gl.add_color_stop_rgba(0, 1, 0.2, 0.25, 0.45 * on); gl.add_color_stop_rgba(1, 1, 0.2, 0.25, 0)
+                cr.arc(W * 0.48, fy - H * 0.62, W * 0.12, 0, 2 * math.pi); cr.set_source(gl); cr.fill()
+                R.round_rect(cr, W * 0.405, fy - H * 0.66, W * 0.15, H * 0.08, W * 0.01); cr.set_source_rgba(0.9 * on + 0.1, 0.12, 0.2, 1); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
+                R.draw_text(cr, it.get('sign_text', 'ON AIR'), W * 0.48, fy - H * 0.62, H * 0.04, '#ffffff', shadow=False)
+        elif kind == 'bedroom':   # a bed, a poster and a window
+            R.round_rect(cr, W * 0.62, fy - H * 0.55, W * 0.22, H * 0.28, W * 0.008); col('#bde0fe'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.004)
+            cr.move_to(W * 0.73, fy - H * 0.55); cr.line_to(W * 0.73, fy - H * 0.27); R.ink_stroke(cr, W * 0.004)
+            R.round_rect(cr, W * 0.08, fy - H * 0.58, W * 0.13, H * 0.2, W * 0.004); col('#ffbe0b'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
+            for q in range(3): cr.move_to(W * 0.1, fy - H * (0.53 - q * 0.05)); cr.line_to(W * 0.19, fy - H * (0.53 - q * 0.05)); cr.set_source_rgba(*R.INK, 0.4); cr.set_line_width(W * 0.004); cr.stroke()
+            R.round_rect(cr, W * 0.02, fy - H * 0.16, W * 0.32, H * 0.13, W * 0.01); col('#ff8fab'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.004)
+            R.round_rect(cr, W * 0.03, fy - H * 0.2, W * 0.08, H * 0.06, W * 0.015); col('#ffffff'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
         else:   # room / office: a window with sky and a picture frame
             R.round_rect(cr, W * 0.1, fy - H * 0.55, W * 0.24, H * 0.3, W * 0.008); col('#8ecae6'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.004)
             cr.move_to(W * 0.22, fy - H * 0.55); cr.line_to(W * 0.22, fy - H * 0.25); cr.move_to(W * 0.1, fy - H * 0.4); cr.line_to(W * 0.34, fy - H * 0.4); R.ink_stroke(cr, W * 0.004)
@@ -461,6 +497,235 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
             cr.restore()
         cr.restore()
         cr.arc(0, -L * 0.3, L * 0.035, 0, 2 * math.pi); col('#ffbe0b'); cr.fill_preserve(); ink(L * 0.008)
+
+    elif k == 'head':   # a front x-ray head: skull, brain, one ear cut open (canal, eardrum, 3 bones, cochlea), mouth, vocal cords
+        # kf: air 0..1 (blue waves from the mouth around into the ear), bone 0..1 (orange rings through the skull), plug 0..1 (a finger in the ear),
+        #     talk 0..1 (mouth + vocal cords vibrate), palate (bool: tiny loudspeaker in the mouth), expr happy/wow/cringe
+        L = s; air = R.clamp(kfv('air', 0.0)); bone = R.clamp(kfv('bone', 0.0)); plug = R.clamp(kfv('plug', 0.0)); talk = R.clamp(kfv('talk', 0.0))
+        skin = it.get('skin', '#fff6e8'); expr = it.get('expr', 'happy')
+        cr.translate(x, y)
+        def head_path():
+            cr.new_path(); ellipse(0, 0, L * 0.36, L * 0.42); cr.new_sub_path(); cr.rectangle(-L * 0.16, L * 0.25, L * 0.32, L * 0.4)
+        cr.rectangle(-L * 0.16, L * 0.25, L * 0.32, L * 0.4); col(skin); cr.fill_preserve(); ink(L * 0.012)   # neck
+        for sg in (-1, 1): ellipse(sg * L * 0.37, L * 0.06, L * 0.06, L * 0.1); col(skin); cr.fill_preserve(); ink(L * 0.012)   # ears
+        ellipse(0, 0, L * 0.36, L * 0.42); col(skin); cr.fill_preserve(); ink(L * 0.014)
+        ellipse(0, -L * 0.03, L * 0.315, L * 0.36); col('#ffe1d6'); cr.fill_preserve(); col('#f3e3c3'); cr.set_line_width(L * 0.035); cr.stroke()   # skull (bone ring)
+        ellipse(0, -L * 0.03, L * 0.315, L * 0.36); cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(L * 0.004); cr.stroke()
+        ellipse(0, -L * 0.18, L * 0.22, L * 0.15); col('#ffafcc'); cr.fill_preserve(); ink(L * 0.008)   # brain
+        for q in range(5):
+            bx = -L * 0.16 + q * L * 0.08; cr.move_to(bx, -L * 0.26); cr.curve_to(bx + L * 0.04, -L * 0.22, bx - L * 0.03, -L * 0.16, bx + L * 0.02, -L * 0.1)
+        cr.move_to(0, -L * 0.32); cr.line_to(0, -L * 0.05); cr.set_source_rgba(0.75, 0.3, 0.45, 0.6); cr.set_line_width(L * 0.006); cr.stroke()
+        # eyes + brows
+        for sg in (-1, 1):
+            ex = sg * L * 0.11
+            if expr == 'wow': ellipse(ex, L * 0.03, L * 0.035, L * 0.045); col('#ffffff'); cr.fill_preserve(); ink(L * 0.006); cr.arc(ex, L * 0.035, L * 0.018, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+            elif expr == 'cringe': cr.move_to(ex - L * 0.03, L * 0.02); cr.line_to(ex + L * 0.03 * sg, L * 0.035); cr.line_to(ex - L * 0.03, L * 0.05); ink(L * 0.01)
+            else: cr.arc(ex, L * 0.035, L * 0.022, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+            cr.move_to(ex - L * 0.04, -L * 0.03 - (L * 0.02 if expr == 'wow' else 0)); cr.line_to(ex + L * 0.04, -L * 0.035 - (L * 0.02 if expr == 'wow' else 0) + (sg * L * 0.015 if expr == 'cringe' else 0)); ink(L * 0.009)
+        # mouth: opens with talk (fast flutter = humming / speaking)
+        mo = talk * (0.55 + 0.45 * abs(math.sin(t * 11)))
+        if mo > 0.05 or expr == 'wow': ellipse(0, L * 0.2, L * 0.07, L * (0.02 + 0.045 * max(mo, 0.6 if expr == 'wow' else 0))); col('#7a1f2b'); cr.fill_preserve(); ink(L * 0.009)
+        elif expr == 'cringe':
+            cr.move_to(-L * 0.07, L * 0.2)
+            for q in range(1, 7): cr.line_to(-L * 0.07 + q * L * 0.0233, L * 0.2 + (L * 0.012 if q % 2 else -L * 0.012))
+            ink(L * 0.009)
+        else: cr.arc(0, L * 0.17, L * 0.07, 0.25 * math.pi, 0.75 * math.pi); ink(L * 0.01)
+        if it.get('palate'):   # a tiny loudspeaker on the roof of the mouth (the JAIST study)
+            R.round_rect(cr, -L * 0.035, L * 0.135, L * 0.07, L * 0.035, L * 0.006); col('#343a40'); cr.fill_preserve(); ink(L * 0.005)
+            cr.arc(0, L * 0.152, L * 0.012 * (1 + 0.15 * math.sin(t * 25)), 0, 2 * math.pi); col('#adb5bd'); cr.fill()
+        # vocal cords in the throat: a little V that buzzes
+        vb = talk * math.sin(t * 60) * L * 0.006
+        for sg in (-1, 1): cr.move_to(sg * L * 0.05, L * 0.42); cr.line_to(sg * (L * 0.012 + vb), L * 0.5); col('#e63946'); cr.set_line_width(L * 0.012); cr.stroke()
+        # the cut-open right ear: canal -> eardrum -> 3 tiny bones -> cochlea
+        R.round_rect(cr, L * 0.27, L * 0.035, L * 0.15, L * 0.05, L * 0.02); col('#ff9b85'); cr.fill_preserve(); ink(L * 0.006)
+        sig = max(air, bone)
+        dr = math.sin(t * 30) * L * 0.006 * sig
+        cr.move_to(L * 0.275 + dr, L * 0.03); cr.curve_to(L * 0.265 + dr, L * 0.05, L * 0.265 + dr, L * 0.07, L * 0.275 + dr, L * 0.09); col('#c9184a'); cr.set_line_width(L * 0.01); cr.stroke()
+        for q, (bx, by_) in enumerate(((0.258, 0.06), (0.243, 0.055), (0.228, 0.062))):
+            cr.arc(L * bx, L * by_ + math.sin(t * 30 + q) * L * 0.002 * sig, L * 0.008, 0, 2 * math.pi); col('#f3e3c3'); cr.fill_preserve(); ink(L * 0.003)
+        cx_, cy_ = L * 0.19, L * 0.06
+        if sig > 0.02:
+            gl = cairo.RadialGradient(cx_, cy_, 0, cx_, cy_, L * 0.08); gl.add_color_stop_rgba(0, 1, 0.85, 0.2, 0.8 * sig * (0.7 + 0.3 * math.sin(t * 8))); gl.add_color_stop_rgba(1, 1, 0.85, 0.2, 0)
+            cr.arc(cx_, cy_, L * 0.08, 0, 2 * math.pi); cr.set_source(gl); cr.fill()
+        cr.arc(cx_, cy_, L * 0.032, 0, 2 * math.pi); col('#ff8fab'); cr.fill_preserve(); ink(L * 0.005)
+        cr.move_to(cx_, cy_)
+        for q in range(40):
+            a = q * 0.38; rr = L * 0.003 + q * L * 0.0007; cr.line_to(cx_ + math.cos(a) * rr, cy_ + math.sin(a) * rr)
+        ink(L * 0.004)
+        # bone road: orange rings spreading from the vocal cords, inside the head only
+        if bone > 0.01:
+            cr.save(); head_path(); cr.clip()
+            for q in range(5):
+                u = ((t - t_in) * 0.7 + q / 5) % 1.0; rr = L * (0.04 + 0.62 * u)
+                cr.new_path(); cr.arc(0, L * 0.46, rr, 0, 2 * math.pi); cr.set_source_rgba(1, 0.45, 0.05, bone * 0.85 * (1 - u)); cr.set_line_width(L * 0.018); cr.stroke()
+            cr.restore()
+        # air road: blue wave packets from the mouth, out around the cheek, into the ear canal
+        if air > 0.01:
+            path = [(L * 0.05, L * 0.2), (L * 0.3, L * 0.26), (L * 0.52, L * 0.2), (L * 0.55, L * 0.06), (L * 0.42, L * 0.06), (L * 0.29, L * 0.06)]
+            segs = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(path, path[1:])]; tot = sum(segs)
+            for q in range(4):
+                u = ((t - t_in) * 0.45 + q / 4) % 1.0; d = u * tot; j = 0
+                while j < len(segs) - 1 and d > segs[j]: d -= segs[j]; j += 1
+                (ax, ay), (bx, by_) = path[j], path[j + 1]; f = d / segs[j]; px, py = ax + (bx - ax) * f, ay + (by_ - ay) * f
+                ang = math.atan2(by_ - ay, bx - ax)
+                for w_ in range(3):
+                    cr.new_path(); cr.arc(px - math.cos(ang) * w_ * L * 0.018, py - math.sin(ang) * w_ * L * 0.018, L * 0.03, ang - 0.8, ang + 0.8)
+                    cr.set_source_rgba(0.23, 0.53, 1, air * (1 - 0.25 * w_)); cr.set_line_width(L * 0.009); cr.stroke()
+        # a finger plugging the ear; trapped low sound bouncing in the closed canal
+        if plug > 0.01:
+            fx = L * (0.75 - 0.33 * plug)
+            R.round_rect(cr, fx, L * 0.025, L * 0.4, L * 0.07, L * 0.035); col(skin); cr.fill_preserve(); ink(L * 0.01)
+            R.round_rect(cr, fx + L * 0.01, L * 0.035, L * 0.05, L * 0.05, L * 0.015); col('#ffd6cc'); cr.fill_preserve(); ink(L * 0.005)
+            if plug > 0.8 and bone > 0.1:
+                for q in range(3):
+                    bx = L * 0.28 + abs(math.sin(t * 6 + q)) * L * 0.1; cr.new_path(); cr.arc(bx, L * 0.06, L * 0.018, -1.0, 1.0)
+                    cr.set_source_rgba(1, 0.45, 0.05, bone); cr.set_line_width(L * 0.007); cr.stroke()
+
+    elif k == 'ear':   # big cross-section of the ear: outer ear, canal, eardrum, hammer/anvil/stirrup, cochlea, nerve to the brain
+        # kf wave 0..1 (sound arriving through the canal), stage 0..4 highlights the part being explained (0 none, 1 canal, 2 eardrum, 3 bones, 4 cochlea)
+        L = s; wv = R.clamp(kfv('wave', 0.0)); stage = int(round(kfv('stage', 0)))
+        cr.translate(x, y)
+        R.round_rect(cr, -L * 0.2, -L * 0.3, L * 0.7, L * 0.6, L * 0.06); col('#f3e3c3'); cr.fill_preserve(); ink(L * 0.008)   # bone around the middle/inner ear
+        for q in range(14):
+            rs_ = (q * 37) % 11; cr.arc(-L * 0.15 + (q * 0.047 % 0.62) * L, -L * 0.25 + (rs_ / 11) * L * 0.5, L * 0.006, 0, 2 * math.pi); cr.set_source_rgba(*R.INK, 0.15); cr.fill()
+        cr.move_to(-L * 0.5, -L * 0.32); cr.curve_to(-L * 0.62, -L * 0.1, -L * 0.6, L * 0.2, -L * 0.45, L * 0.32)   # outer ear
+        cr.curve_to(-L * 0.4, L * 0.15, -L * 0.42, L * 0.08, -L * 0.38, L * 0.05); cr.line_to(-L * 0.38, -L * 0.05); cr.curve_to(-L * 0.42, -L * 0.15, -L * 0.4, -L * 0.25, -L * 0.5, -L * 0.32)
+        cr.close_path(); col('#ffd6c2'); cr.fill_preserve(); ink(L * 0.01)
+        cr.rectangle(-L * 0.38, -L * 0.065, L * 0.33, L * 0.13); col('#ff9b85' if stage != 1 else '#ffd60a'); cr.fill()   # canal
+        cr.move_to(-L * 0.38, -L * 0.065); cr.line_to(-L * 0.05, -L * 0.065); cr.move_to(-L * 0.38, L * 0.065); cr.line_to(-L * 0.05, L * 0.065); ink(L * 0.008)
+        bul = math.sin(t * 14) * L * 0.012 * wv   # eardrum wiggles
+        cr.move_to(-L * 0.05, -L * 0.09); cr.curve_to(-L * 0.05 + bul, -L * 0.03, -L * 0.05 + bul, L * 0.03, -L * 0.05, L * 0.09)
+        col('#c9184a' if stage != 2 else '#ffd60a'); cr.set_line_width(L * 0.02); cr.stroke()
+        rk = math.sin(t * 14) * 0.15 * wv   # the three tiny bones rock
+        bc = '#fff8e7' if stage != 3 else '#ffd60a'
+        cr.save(); cr.translate(-L * 0.03, -L * 0.02); cr.rotate(rk)   # hammer
+        R.round_rect(cr, -L * 0.01, -L * 0.07, L * 0.03, L * 0.1, L * 0.012); col(bc); cr.fill_preserve(); ink(L * 0.005)
+        cr.arc(L * 0.015, -L * 0.075, L * 0.025, 0, 2 * math.pi); col(bc); cr.fill_preserve(); ink(L * 0.005); cr.restore()
+        cr.save(); cr.translate(L * 0.04, -L * 0.06); cr.rotate(-rk)   # anvil
+        cr.arc(0, 0, L * 0.03, 0, 2 * math.pi); col(bc); cr.fill_preserve(); ink(L * 0.005)
+        R.round_rect(cr, -L * 0.005, 0, L * 0.02, L * 0.08, L * 0.008); col(bc); cr.fill_preserve(); ink(L * 0.005); cr.restore()
+        cr.save(); cr.translate(L * 0.09, L * 0.03 + math.sin(t * 14) * L * 0.004 * wv)   # stirrup
+        cr.move_to(-L * 0.04, -L * 0.01); cr.line_to(0, -L * 0.04); cr.line_to(L * 0.0, L * 0.04); cr.close_path(); col(bc); cr.fill_preserve(); ink(L * 0.005)
+        R.round_rect(cr, -L * 0.005, -L * 0.045, L * 0.02, L * 0.09, L * 0.006); col(bc); cr.fill_preserve(); ink(L * 0.005); cr.restore()
+        cx_, cy_, cr_ = L * 0.27, L * 0.02, L * 0.13   # cochlea: the snail
+        if wv > 0.02 or stage == 4:
+            gl = cairo.RadialGradient(cx_, cy_, 0, cx_, cy_, cr_ * 1.6); g_ = max(wv, 0.6 if stage == 4 else 0); gl.add_color_stop_rgba(0, 1, 0.85, 0.2, 0.7 * g_); gl.add_color_stop_rgba(1, 1, 0.85, 0.2, 0)
+            cr.arc(cx_, cy_, cr_ * 1.6, 0, 2 * math.pi); cr.set_source(gl); cr.fill()
+        cr.arc(cx_, cy_, cr_, 0, 2 * math.pi); col('#ff8fab'); cr.fill_preserve(); ink(L * 0.01)
+        cr.move_to(cx_, cy_)
+        for q in range(60):
+            a = q * 0.3 + t * 0.6 * wv; rr = cr_ * (0.05 + q * 0.0155); cr.line_to(cx_ + math.cos(a) * rr, cy_ + math.sin(a) * rr)
+        ink(L * 0.009)
+        cr.move_to(cx_ + cr_, cy_ - L * 0.02); cr.curve_to(L * 0.48, -L * 0.05, L * 0.5, -L * 0.2, L * 0.6, -L * 0.28); col('#ffd166'); cr.set_line_width(L * 0.025); cr.stroke_preserve(); cr.set_source_rgba(*R.INK, 0.5); cr.set_line_width(L * 0.004); cr.stroke()
+        if wv > 0.3:   # signals racing to the brain
+            for q in range(3):
+                u = ((t - t_in) * 1.4 + q / 3) % 1.0; px = cx_ + cr_ + (L * 0.6 - cx_ - cr_) * u; py = cy_ - L * 0.02 - (L * 0.26) * u ** 1.3
+                cr.arc(px, py, L * 0.014, 0, 2 * math.pi); col('#ffffff', wv); cr.fill_preserve(); ink(L * 0.003)
+        if wv > 0.01:   # sound waves travelling down the canal
+            for q in range(4):
+                u = ((t - t_in) * 0.8 + q / 4) % 1.0; px = -L * 0.65 + u * L * 0.58
+                cr.new_path(); cr.arc(px - L * 0.04, 0, L * 0.07, -0.7, 0.7); cr.set_source_rgba(0.23, 0.53, 1, wv * (0.4 + 0.6 * (1 - abs(u - 0.5) * 2))); cr.set_line_width(L * 0.012); cr.stroke()
+
+    elif k == 'mic':   # studio condenser microphone on a desk stand, pop filter; live kf 0..1: red light on, waves going in
+        L = s; live = R.clamp(kfv('live', 0.0)); cr.translate(x, y)
+        ellipse(0, L * 0.5, L * 0.18, L * 0.04); col('#343a40'); cr.fill_preserve(); ink(L * 0.01)
+        cr.rectangle(-L * 0.015, L * 0.1, L * 0.03, L * 0.4); col('#6c757d'); cr.fill_preserve(); ink(L * 0.008)
+        cr.arc(0, -L * 0.05, L * 0.13, 0.15 * math.pi, 0.85 * math.pi); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.02); cr.stroke()   # shock mount
+        R.round_rect(cr, -L * 0.09, -L * 0.42, L * 0.18, L * 0.5, L * 0.09); col('#2b2d42'); cr.fill_preserve(); ink(L * 0.012)
+        cr.save(); R.round_rect(cr, -L * 0.09, -L * 0.42, L * 0.18, L * 0.26, L * 0.09); cr.clip()
+        col('#adb5bd'); cr.paint()
+        for q in range(12): cr.move_to(-L * 0.1 + q * L * 0.02, -L * 0.44); cr.line_to(-L * 0.1 + q * L * 0.02, -L * 0.15)
+        for q in range(14): cr.move_to(-L * 0.1, -L * 0.42 + q * L * 0.02); cr.line_to(L * 0.1, -L * 0.42 + q * L * 0.02)
+        cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(L * 0.004); cr.stroke()
+        gx = -L * 0.06 + ((t * 0.4) % 1.0) * L * 0.12; cr.rectangle(gx, -L * 0.42, L * 0.02, L * 0.26); cr.set_source_rgba(1, 1, 1, 0.35); cr.fill()
+        cr.restore()
+        R.round_rect(cr, -L * 0.09, -L * 0.42, L * 0.18, L * 0.5, L * 0.09); ink(L * 0.012)
+        cr.rectangle(-L * 0.09, -L * 0.17, L * 0.18, L * 0.025); col('#ffbe0b'); cr.fill_preserve(); ink(L * 0.005)
+        cr.arc(0, -L * 0.05, L * 0.018, 0, 2 * math.pi); cr.set_source_rgba(1, 0.15 + 0.0 * live, 0.2, 0.25 + 0.75 * live * (0.7 + 0.3 * math.sin(t * 6))); cr.fill_preserve(); ink(L * 0.004)
+        if it.get('pop', True):   # pop filter on a gooseneck to the left
+            fx = -L * 0.32 * it.get('pop_side', 1)
+            cr.move_to(0, L * 0.25); cr.curve_to(fx * 0.3, L * 0.3, fx, L * 0.15, fx, -L * 0.15); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.012); cr.stroke()
+            ellipse(fx, -L * 0.28, L * 0.05, L * 0.14); cr.set_source_rgba(0.1, 0.1, 0.12, 0.55); cr.fill_preserve(); ink(L * 0.012)
+        if live > 0.01:
+            for q in range(3):
+                u = ((t - t_in) * 0.9 + q / 3) % 1.0; px = -L * 0.6 * it.get('pop_side', 1) * (1 - u)
+                cr.new_path(); cr.arc(px, -L * 0.3, L * 0.07, -0.7, 0.7) if it.get('pop_side', 1) > 0 else cr.arc(px, -L * 0.3, L * 0.07, math.pi - 0.7, math.pi + 0.7)
+                cr.set_source_rgba(0.23, 0.53, 1, live * (1 - u)); cr.set_line_width(L * 0.015); cr.stroke()
+
+    elif k == 'phone':   # smartphone with a voice recorder app; mode rec (red button pulses, timer runs, live waveform) or play (progress)
+        L = s; mode = it.get('mode', 'rec'); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)) + math.sin(t * 1.4) * 0.02)
+        pw, ph = L * 0.5, L
+        R.round_rect(cr, -pw / 2, -ph / 2, pw, ph, L * 0.07); col('#1b1712'); cr.fill_preserve(); ink(L * 0.012)
+        R.round_rect(cr, -pw / 2 + L * 0.025, -ph / 2 + L * 0.03, pw - L * 0.05, ph - L * 0.06, L * 0.05); col('#14213d'); cr.fill()
+        R.round_rect(cr, -L * 0.06, -ph / 2 + L * 0.04, L * 0.12, L * 0.025, L * 0.012); col('#000000'); cr.fill()
+        el = max(0.0, t - t_in); sec = int(el) % 60
+        R.draw_text(cr, f'0:{sec:02d}' if mode == 'rec' else '0:07', 0, -ph * 0.3, L * 0.07, '#ffffff', shadow=False)
+        nb = 13
+        for q in range(nb):
+            bx = -pw * 0.38 + q * pw * 0.76 / (nb - 1)
+            if mode == 'rec': hh = L * (0.03 + 0.12 * abs(math.sin(t * 7 + q * 1.3)) * abs(math.sin(t * 2.3 + q)))
+            else: hh = L * (0.03 + 0.1 * abs(math.sin(q * 1.7)))
+            played = mode == 'play' and q / nb < ((t - t_in) * 0.15) % 1.0
+            R.round_rect(cr, bx - L * 0.01, -hh / 2 - ph * 0.02, L * 0.02, hh, L * 0.01); col('#ff4d6d' if mode == 'rec' else ('#06d6a0' if played else '#8d99ae')); cr.fill()
+        if mode == 'rec':
+            pu = 1 + 0.12 * math.sin(t * 5)
+            cr.arc(0, ph * 0.3, L * 0.09 * pu, 0, 2 * math.pi); col('#ffffff', 0.25); cr.fill()
+            cr.arc(0, ph * 0.3, L * 0.07, 0, 2 * math.pi); col('#e63946'); cr.fill_preserve(); cr.set_source_rgba(1, 1, 1, 1); cr.set_line_width(L * 0.012); cr.stroke()
+        else:
+            cr.arc(0, ph * 0.3, L * 0.08, 0, 2 * math.pi); col('#06d6a0'); cr.fill()
+            cr.move_to(-L * 0.025, ph * 0.3 - L * 0.04); cr.line_to(L * 0.045, ph * 0.3); cr.line_to(-L * 0.025, ph * 0.3 + L * 0.04); cr.close_path(); col('#ffffff'); cr.fill()
+            cr.rectangle(-pw * 0.38, ph * 0.12, pw * 0.76, L * 0.012); col('#8d99ae'); cr.fill()
+            cr.rectangle(-pw * 0.38, ph * 0.12, pw * 0.76 * (((t - t_in) * 0.15) % 1.0), L * 0.012); col('#06d6a0'); cr.fill()
+
+    elif k == 'speaker':   # a loudspeaker box; loud kf 0..1: the woofer pumps and sound rings come out of the front
+        L = s; loud = R.clamp(kfv('loud', 0.6)); face = it.get('facing', 1); cr.translate(x, y)
+        R.round_rect(cr, -L * 0.25, -L * 0.42, L * 0.5, L * 0.84, L * 0.04); col(it.get('color', '#6f4518')); cr.fill_preserve(); ink(L * 0.014)
+        R.round_rect(cr, -L * 0.21, -L * 0.38, L * 0.42, L * 0.76, L * 0.03); col('#2b2d42'); cr.fill()
+        cr.arc(0, -L * 0.22, L * 0.07, 0, 2 * math.pi); col('#495057'); cr.fill_preserve(); ink(L * 0.008)
+        cr.arc(0, -L * 0.22, L * 0.03, 0, 2 * math.pi); col('#adb5bd'); cr.fill()
+        pump = 1 + 0.07 * loud * math.sin(t * 22)
+        cr.arc(0, L * 0.12, L * 0.17 * pump, 0, 2 * math.pi); col('#343a40'); cr.fill_preserve(); ink(L * 0.01)
+        cr.arc(0, L * 0.12, L * 0.12 * pump, 0, 2 * math.pi); col('#495057'); cr.fill()
+        cr.arc(0, L * 0.12, L * 0.05 * pump, 0, 2 * math.pi); col('#6c757d'); cr.fill_preserve(); ink(L * 0.006)
+        if loud > 0.05:
+            for q in range(3):
+                u = ((t - t_in) * 1.1 + q / 3) % 1.0; rr = L * (0.25 + 0.45 * u)
+                cr.new_path(); cr.arc(0, 0, rr, -0.6, 0.6) if face > 0 else cr.arc(0, 0, rr, math.pi - 0.6, math.pi + 0.6)
+                cr.set_source_rgba(1, 0.75, 0.04, loud * (1 - u)); cr.set_line_width(L * 0.025); cr.stroke()
+
+    elif k == 'chipmunk':   # a cartoon chipmunk; talk kf 0..1 makes it chatter (fast mouth + bounce); facing 1 right / -1 left
+        L = s; talk = R.clamp(kfv('talk', 0.0)); face = it.get('facing', 1)
+        hop = abs(math.sin(t * 14)) * L * 0.03 * talk
+        cr.translate(x, y - hop); cr.scale(face, 1)
+        cr.move_to(-L * 0.15, L * 0.2); cr.curve_to(-L * 0.55, L * 0.15, -L * 0.6, -L * 0.45, -L * 0.25, -L * 0.4 + math.sin(t * 3) * L * 0.03)   # bushy tail
+        cr.curve_to(-L * 0.4, -L * 0.25, -L * 0.35, L * 0.0, -L * 0.1, L * 0.1); cr.close_path(); col('#9c6644'); cr.fill_preserve(); ink(L * 0.015)
+        ellipse(0, L * 0.12, L * 0.2, L * 0.24); col('#b5703a'); cr.fill_preserve(); ink(L * 0.015)
+        ellipse(L * 0.03, L * 0.16, L * 0.11, L * 0.16); col('#ffe8d6'); cr.fill()
+        for q in (-1, 1): cr.move_to(-L * 0.12 + q * L * 0.03, -L * 0.04); cr.curve_to(-L * 0.17 + q * L * 0.03, L * 0.08, -L * 0.16 + q * L * 0.03, L * 0.2, -L * 0.12 + q * L * 0.03, L * 0.3)
+        cr.set_source_rgba(*R.hexc('#3d2b1f')); cr.set_line_width(L * 0.025); cr.stroke()
+        hx, hy = L * 0.06, -L * 0.2
+        for q in (-1, 1): cr.arc(hx + q * L * 0.12, hy - L * 0.15, L * 0.06, 0, 2 * math.pi); col('#b5703a'); cr.fill_preserve(); ink(L * 0.012)
+        ellipse(hx, hy, L * 0.2, L * 0.17); col('#b5703a'); cr.fill_preserve(); ink(L * 0.015)
+        for q in (-1, 1): ellipse(hx + q * L * 0.11, hy + L * 0.07, L * 0.08, L * 0.06); col('#ffe8d6'); cr.fill()   # puffy cheeks
+        cr.move_to(hx - L * 0.03, hy - L * 0.16); cr.line_to(hx - L * 0.03, hy - L * 0.02); cr.move_to(hx + L * 0.03, hy - L * 0.16); cr.line_to(hx + L * 0.03, hy - L * 0.02)
+        cr.set_source_rgba(*R.hexc('#3d2b1f')); cr.set_line_width(L * 0.018); cr.stroke()
+        for q in (-1, 1):
+            cr.arc(hx + q * L * 0.08, hy - L * 0.02, L * 0.04, 0, 2 * math.pi); col('#ffffff'); cr.fill_preserve(); ink(L * 0.006)
+            cr.arc(hx + q * L * 0.08 + L * 0.01, hy - L * 0.015, L * 0.022, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+        cr.arc(hx, hy + L * 0.04, L * 0.02, 0, 2 * math.pi); col('#3d2b1f'); cr.fill()
+        mo = talk * abs(math.sin(t * 18))
+        ellipse(hx, hy + L * 0.09, L * 0.035, L * (0.008 + 0.035 * mo)); col('#7a1f2b'); cr.fill_preserve(); ink(L * 0.006)
+        cr.rectangle(hx - L * 0.015, hy + L * 0.075, L * 0.03, L * 0.02); col('#ffffff'); cr.fill()   # buck teeth
+
+    elif k == 'barrel':   # a wooden barrel (e.g. over someone's head: "talking with your head in a barrel"); shake kf 0..1 makes it rattle
+        L = s; sh = R.clamp(kfv('shake', 0.0)); cr.translate(x + math.sin(t * 40) * L * 0.015 * sh, y); cr.rotate(math.sin(t * 23) * 0.03 * sh)
+        cr.move_to(-L * 0.32, -L * 0.45); cr.curve_to(-L * 0.42, -L * 0.15, -L * 0.42, L * 0.15, -L * 0.32, L * 0.45); cr.line_to(L * 0.32, L * 0.45)
+        cr.curve_to(L * 0.42, L * 0.15, L * 0.42, -L * 0.15, L * 0.32, -L * 0.45); cr.close_path(); col('#b5703a'); cr.fill_preserve(); ink(L * 0.02)
+        for q in range(1, 6):
+            xx = -L * 0.32 + q * L * 0.107; cr.move_to(xx, -L * 0.45); cr.curve_to(xx * 1.25, -L * 0.15, xx * 1.25, L * 0.15, xx, L * 0.45)
+        cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(L * 0.008); cr.stroke()
+        for yy, ww in ((-L * 0.3, 0.36), (L * 0.3, 0.36), (0, 0.4)):
+            cr.move_to(-L * ww, yy); cr.curve_to(-L * ww * 0.5, yy + L * 0.03, L * ww * 0.5, yy + L * 0.03, L * ww, yy); cr.set_source_rgba(*R.hexc('#495057')); cr.set_line_width(L * 0.05); cr.stroke()
 
     elif k == 'ruler':
         L = it.get('length', 0.5) * W; hh = L * 0.12; unit = it.get('unit', 'cm'); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)))
