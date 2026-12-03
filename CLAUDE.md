@@ -28,7 +28,7 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
   language en, maxSubscribers 500000, publishedWithin thisMonth, minEngagementRate 0.02) or vidiq_trending_videos (sortBy
   recentVphEngaged, last 30 days). Add free sources: web search (seasonal angles, news), yt-viral swipe.py. Check the balance first
   (vidiq_balance, free); below 20 credits use only free sources. In the hand-over, say which video/data the topic came from.
-  Make a better, clearer, funnier version in Nori's style. Slovak days (Tue/Thu) translate the previous English video, no new topic.
+  Make a better, clearer, funnier version in Nori's style. The Slovak version of the same topic is made the same day.
 - Packaging decides clicks: a custom thumbnail for every long video (thumb.py) plus title (yt-package title.py, keep the best of 10).
   Thumbnail text max 4 words and never the same words as the title.
 - Retention: the hook delivers in the first 5 seconds; a new visual every 2-3 s; open loops ("in a minute I'll show you...");
