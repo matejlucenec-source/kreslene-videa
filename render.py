@@ -329,6 +329,12 @@ def draw_accessories(cr, x, y, R, spec, t, lw):
     if spec.get('eyepatch'):
         cr.move_to(x - R * 0.95, y - R * 0.45); cr.line_to(x + R * 0.9, y + R * 0.1); ink_stroke(cr, lw * 0.8)
         cr.save(); cr.translate(x + R * 0.32, y - R * 0.02); cr.scale(R * 0.22, R * 0.18); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*INK, 1); cr.fill()
+    if spec.get('helmet'):   # astronaut: glass bubble helmet and a suit collar ring
+        cr.save(); cr.translate(x, y + R * 1.0); cr.scale(R * 0.95, R * 0.28); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore()
+        cr.set_source_rgba(*hexc(spec['helmet'] if isinstance(spec['helmet'], str) else '#adb5bd')); cr.fill_preserve(); ink_stroke(cr, lw)
+        cr.arc(x, y + R * 0.05, R * 1.32, 0, 2 * math.pi); cr.set_source_rgba(0.75, 0.9, 1.0, 0.18); cr.fill_preserve(); ink_stroke(cr, lw * 1.1)
+        cr.arc(x, y + R * 0.05, R * 1.18, math.pi * 1.15, math.pi * 1.45); cr.set_source_rgba(1, 1, 1, 0.75); cr.set_line_width(lw * 1.2); cr.stroke()
+        cr.arc(x + R * 0.75, y - R * 0.6, R * 0.1, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.7); cr.fill()
     hat = spec.get('hat')
     if hat == 'pirate':   # black tricorn with a skull
         cr.move_to(x - R * 1.25, y - R * 0.55); cr.curve_to(x - R * 0.9, y - R * 1.75, x + R * 0.9, y - R * 1.75, x + R * 1.25, y - R * 0.55)

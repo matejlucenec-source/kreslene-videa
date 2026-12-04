@@ -43,6 +43,15 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   barrel    wooden barrel with hoops                        kf shake 0..1
   subbutton the mid-video subscribe gag: big red button + bell   text (SUBSCRIBE / ODBERAŤ), kf press 0..1 (pressed, turns grey), bell 0..1 (rings)
   room      also kind studio (foam panels + ON AIR light; sign, sign_text) and bedroom (bed, poster, window)
+  (added for 'Myth or Fact? ep. 2: space sounds', 2026-12-04)
+  blackhole a black hole in a glowing gas cloud: spinning accretion disk, photon ring   kf ripple 0..1 (pressure-wave rings roll out
+            through the gas); gas (bool), gas_color, tilt (disk squash)
+  voyager   Voyager-style probe: big white dish, 10-sided body, booms, two thin plasma-wave antennas   kf listen 0..1 (wavy signals
+            slide into the antennas); angle
+  rover     Mars rover (six wheels, mast, camera head, red microphone)   kf drive 0..1 (wheels turn, bumps), listen 0..1 (sound arcs
+            reach the mic); facing
+  scope     sound-meter screen (oscilloscope)              kf amp 0..1 (0 = dead flat line, 1 = big wiggling wave); color, body
+  mascot spec 'helmet' (render.py): astronaut glass bubble helmet + suit collar ring; helmet colour = collar colour
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
 """
@@ -52,7 +61,8 @@ import numpy as np
 
 ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', 'flash', 'city', 'factory', 'building', 'road', 'signpost',
          'island', 'tree', 'hills', 'fire', 'smoke', 'boom', 'room', 'desk', 'chest', 'crate', 'jail', 'scroll', 'scale', 'ruler',
-         'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel', 'subbutton'}
+         'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel', 'subbutton',
+         'blackhole', 'voyager', 'rover', 'scope'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -744,6 +754,118 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
         if ring > 0.05:
             for sg in (-1, 1):
                 for q in range(2): cr.new_path(); cr.arc(bx, by, L * (0.13 + 0.05 * q), (-0.5 if sg > 0 else math.pi - 0.5) , (0.5 if sg > 0 else math.pi + 0.5)); cr.set_source_rgba(*R.INK, ring * (0.8 - 0.3 * q)); cr.set_line_width(L * 0.01); cr.stroke()
+
+    elif k == 'blackhole':   # black hole in a glowing gas cloud: spinning accretion disk, photon ring, pressure ripples through the gas
+        L = s; rip = R.clamp(kfv('ripple', it.get('ripple', 1.0))); tilt = it.get('tilt', 0.32); cr.translate(x, y)
+        if it.get('gas', True):   # the hot gas of the cluster
+            gcol = R.hexc(it.get('gas_color', '#9d4edd'))
+            for (gx, gy, gr) in ((0, 0, 0.62), (-0.22, -0.12, 0.38), (0.25, 0.14, 0.4), (0.05, 0.25, 0.3)):
+                rg = cairo.RadialGradient(gx * L, gy * L, 0, gx * L, gy * L, gr * L); rg.add_color_stop_rgba(0, gcol[0], gcol[1], gcol[2], 0.55); rg.add_color_stop_rgba(1, gcol[0], gcol[1], gcol[2], 0)
+                cr.arc(gx * L, gy * L, gr * L, 0, 2 * math.pi); cr.set_source(rg); cr.fill()
+            if rip > 0.01:   # pressure waves: bright and dark rings rolling outward through the gas
+                for q in range(5):
+                    u = ((t - t_in) * 0.45 + q / 5) % 1.0; rr = L * (0.12 + 0.5 * u)
+                    cr.new_path(); cr.arc(0, 0, rr, 0, 2 * math.pi); cr.set_source_rgba(1, 0.85, 0.95, 0.55 * rip * (1 - u)); cr.set_line_width(L * 0.03 * (1 - 0.5 * u)); cr.stroke()
+                    cr.new_path(); cr.arc(0, 0, rr + L * 0.035, 0, 2 * math.pi); cr.set_source_rgba(0.1, 0.0, 0.2, 0.3 * rip * (1 - u)); cr.set_line_width(L * 0.02); cr.stroke()
+        rh = L * 0.13; rd = L * 0.4
+
+        def disk(front):
+            cr.save(); cr.scale(1, tilt)
+            for q in range(26):
+                a0 = q / 26 * 2 * math.pi + t * 1.4; a1 = a0 + 2 * math.pi / 26 + 0.02
+                mid = (a0 + a1) / 2; is_front = math.sin(mid) > 0
+                if is_front != front: continue
+                cr.new_path(); cr.arc(0, 0, rd, a0, a1); cr.arc_negative(0, 0, rh * 1.25, a1, a0); cr.close_path()
+                hot = 0.5 + 0.5 * math.sin(q * 2.3)
+                cr.set_source_rgba(1, 0.55 + 0.35 * hot, 0.1 + 0.4 * hot, 0.95); cr.fill()
+            for q in range(3):   # bright inner streaks
+                cr.new_path(); cr.arc(0, 0, rh * (1.5 + q * 0.45), (0 if front else math.pi), (math.pi if front else 2 * math.pi)); cr.set_source_rgba(1, 0.97, 0.8, 0.7); cr.set_line_width(L * 0.008); cr.stroke()
+            cr.restore()
+        gl = cairo.RadialGradient(0, 0, rh, 0, 0, rd * 1.3); gl.add_color_stop_rgba(0, 1, 0.7, 0.3, 0.7); gl.add_color_stop_rgba(1, 1, 0.5, 0.2, 0)
+        cr.arc(0, 0, rd * 1.3, 0, 2 * math.pi); cr.set_source(gl); cr.fill()
+        disk(False)
+        cr.save(); cr.scale(1, 0.85); cr.new_path(); cr.arc(0, 0, rh * 1.55, math.pi * 1.02, math.pi * 1.98); cr.restore()   # the far side of the disk, bent over the top
+        cr.set_source_rgba(1, 0.72, 0.25, 0.95); cr.set_line_width(rh * 0.42); cr.stroke()
+        cr.save(); cr.scale(1, 0.85); cr.new_path(); cr.arc(0, 0, rh * 1.55, math.pi * 1.1, math.pi * 1.9); cr.restore(); cr.set_source_rgba(1, 0.95, 0.75, 0.8); cr.set_line_width(rh * 0.1); cr.stroke()
+        cr.arc(0, 0, rh * 1.12, 0, 2 * math.pi); cr.set_source_rgba(1, 0.92, 0.7, 1); cr.fill()   # photon ring
+        cr.arc(0, 0, rh, 0, 2 * math.pi); cr.set_source_rgba(0, 0, 0, 1); cr.fill_preserve(); ink(L * 0.01)
+        disk(True)
+        cr.save(); cr.scale(1, tilt); cr.arc(0, 0, rd, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(L * 0.008); cr.stroke()
+
+    elif k == 'voyager':   # Voyager-style probe: big white dish, 10-sided body, long booms, two thin plasma-wave antennas; listen kf 0..1: wavy signals arrive
+        L = s; ls = R.clamp(kfv('listen', 0.0)); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)) + math.sin(t * 0.9) * 0.05)
+        cr.move_to(0, L * 0.05); cr.line_to(-L * 0.52, L * 0.22); ink(L * 0.012)   # magnetometer boom
+        for q in range(1, 6): cr.move_to(-L * 0.1 * q, L * 0.05 + L * 0.034 * q - L * 0.02); cr.line_to(-L * 0.1 * q, L * 0.05 + L * 0.034 * q + L * 0.02)
+        cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(L * 0.006); cr.stroke()
+        cr.move_to(0, L * 0.05); cr.line_to(L * 0.36, L * 0.22); ink(L * 0.014)   # power boom with the generator
+        for q in range(3):
+            cr.save(); cr.translate(L * (0.2 + q * 0.06), L * (0.145 + q * 0.028)); cr.rotate(0.44)
+            R.round_rect(cr, -L * 0.03, -L * 0.022, L * 0.06, L * 0.044, L * 0.008); col('#6c757d'); cr.fill_preserve(); ink(L * 0.006); cr.restore()
+        for sg in (-1, 1):   # the two long thin plasma-wave antennas
+            cr.move_to(sg * L * 0.03, L * 0.1); cr.line_to(sg * L * 0.3, L * 0.5); ink(L * 0.016)
+            cr.move_to(sg * L * 0.03, L * 0.1); cr.line_to(sg * L * 0.3, L * 0.5); col('#ffd166'); cr.set_line_width(L * 0.007); cr.stroke()
+            cr.arc(sg * L * 0.3, L * 0.5, L * 0.012, 0, 2 * math.pi); col('#ffd166'); cr.fill()
+        pts = [(math.cos(a) * L * 0.1, L * 0.07 + math.sin(a) * L * 0.06) for a in [i * 2 * math.pi / 10 for i in range(10)]]   # 10-sided bus
+        cr.move_to(*pts[0]); [cr.line_to(*p) for p in pts[1:]]; cr.close_path(); col('#adb5bd'); cr.fill_preserve(); ink(L * 0.012)
+        cr.rectangle(-L * 0.1, L * 0.07, L * 0.2, L * 0.07); col('#ffd166'); cr.fill_preserve(); ink(L * 0.01)   # gold foil
+        cr.move_to(-L * 0.3, -L * 0.02); cr.curve_to(-L * 0.2, -L * 0.17, L * 0.2, -L * 0.17, L * 0.3, -L * 0.02); cr.close_path()   # the big dish
+        gd = cairo.LinearGradient(0, -L * 0.17, 0, 0); gd.add_color_stop_rgba(0, *R.hexc('#ffffff')); gd.add_color_stop_rgba(1, *R.hexc('#ced4da'))
+        cr.set_source(gd); cr.fill_preserve(); ink(L * 0.014)
+        cr.move_to(-L * 0.3, -L * 0.02); cr.curve_to(-L * 0.1, L * 0.03, L * 0.1, L * 0.03, L * 0.3, -L * 0.02); col('#dee2e6'); cr.fill_preserve(); ink(L * 0.01)
+        cr.move_to(0, -L * 0.13); cr.line_to(0, -L * 0.24); ink(L * 0.01); cr.arc(0, -L * 0.25, L * 0.02, 0, 2 * math.pi); col('#ffffff'); cr.fill_preserve(); ink(L * 0.006)
+        if ls > 0.01:   # wavy plasma signals sliding in toward the antennas
+            for sg in (-1, 1):
+                for q in range(3):
+                    u = ((t - t_in) * 0.8 + q / 3) % 1.0; bx_, by_ = sg * L * (0.34 + 0.3 * (1 - u)), L * (0.5 + 0.06 * (1 - u))
+                    cr.new_path()
+                    for j in range(13):
+                        v = j / 12; cr.line_to(bx_ + sg * v * L * 0.12, by_ - L * 0.06 + v * L * 0.12 + math.sin(v * 12 + t * 10) * L * 0.015)
+                    cr.set_source_rgba(0.3, 0.95, 1, ls * (1 - u)); cr.set_line_width(L * 0.012); cr.stroke()
+
+    elif k == 'rover':   # Mars rover: six wheels on rocker arms, deck, tall mast with a camera head and a microphone; drive kf turns the wheels, listen kf: sound arcs reach the mic
+        L = s; dv = R.clamp(kfv('drive', 0.0)); ls = R.clamp(kfv('listen', 0.0)); face = it.get('facing', 1)
+        bump = math.sin(t * 9) * L * 0.006 * dv
+        cr.translate(x, y + bump); cr.scale(face, 1)
+        wy = L * 0.2
+        for wx in (-0.3, 0.0, 0.3):   # wheels
+            cr.arc(wx * L, wy, L * 0.085, 0, 2 * math.pi); col('#495057'); cr.fill_preserve(); ink(L * 0.012)
+            cr.arc(wx * L, wy, L * 0.04, 0, 2 * math.pi); col('#adb5bd'); cr.fill_preserve(); ink(L * 0.006)
+            ang = -(t - t_in) * 5 * dv
+            for q in range(4):
+                a = ang + q * math.pi / 2; cr.move_to(wx * L + math.cos(a) * L * 0.045, wy + math.sin(a) * L * 0.045); cr.line_to(wx * L + math.cos(a) * L * 0.08, wy + math.sin(a) * L * 0.08)
+            cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(L * 0.01); cr.stroke()
+        cr.move_to(-L * 0.3, wy); cr.line_to(-L * 0.15, L * 0.07); cr.line_to(0, wy); cr.move_to(L * 0.3, wy); cr.line_to(L * 0.15, L * 0.07); cr.line_to(L * 0.05, L * 0.08); ink(L * 0.018)
+        R.round_rect(cr, -L * 0.36, -L * 0.04, L * 0.72, L * 0.13, L * 0.02); col('#f1f3f5'); cr.fill_preserve(); ink(L * 0.014)   # deck
+        cr.rectangle(-L * 0.36, L * 0.045, L * 0.72, L * 0.045); col('#ced4da'); cr.fill()
+        cr.move_to(-L * 0.36, -L * 0.04); cr.line_to(-L * 0.42, -L * 0.14); cr.line_to(-L * 0.26, -L * 0.14); cr.line_to(-L * 0.22, -L * 0.04); cr.close_path(); col('#adb5bd'); cr.fill_preserve(); ink(L * 0.01)   # generator at the back
+        cr.move_to(L * 0.24, -L * 0.04); cr.line_to(L * 0.24, -L * 0.36); ink(L * 0.02)   # mast
+        R.round_rect(cr, L * 0.14, -L * 0.46, L * 0.2, L * 0.1, L * 0.015); col('#f1f3f5'); cr.fill_preserve(); ink(L * 0.012)   # camera head
+        for q in (0, 1): cr.arc(L * (0.2 + q * 0.08), -L * 0.41, L * 0.022, 0, 2 * math.pi); col('#1d3557'); cr.fill_preserve(); ink(L * 0.005)
+        mx, my = L * 0.17, -L * 0.48   # the little microphone on top of the head
+        R.round_rect(cr, mx - L * 0.018, my - L * 0.05, L * 0.036, L * 0.06, L * 0.016); col('#e63946'); cr.fill_preserve(); ink(L * 0.006)
+        for q in range(3): cr.move_to(mx - L * 0.014, my - L * 0.04 + q * L * 0.014); cr.line_to(mx + L * 0.014, my - L * 0.04 + q * L * 0.014)
+        cr.set_source_rgba(1, 1, 1, 0.7); cr.set_line_width(L * 0.004); cr.stroke()
+        cr.move_to(-L * 0.1, -L * 0.04); cr.line_to(-L * 0.12, -L * 0.2); ink(L * 0.008); cr.arc(-L * 0.12, -L * 0.21, L * 0.018, 0, 2 * math.pi); col('#ffd166'); cr.fill_preserve(); ink(L * 0.005)
+        if ls > 0.01:   # sound arcs arriving at the mic from the front
+            for q in range(3):
+                u = ((t - t_in) * 1.0 + q / 3) % 1.0; rr = L * (0.3 - 0.24 * u)
+                cr.new_path(); cr.arc(mx, my - L * 0.02, rr, -0.7, 0.7); cr.set_source_rgba(1, 0.75, 0.04, ls * u); cr.set_line_width(L * 0.014); cr.stroke()
+
+    elif k == 'scope':   # a sound-meter screen (oscilloscope): amp kf 0..1, 0 = a dead flat line, 1 = a big wiggling wave; color of the trace
+        L = s; amp = R.clamp(kfv('amp', 0.0)); cr.translate(x, y)
+        R.round_rect(cr, -L * 0.5, -L * 0.32, L, L * 0.64, L * 0.06); col(it.get('body', '#495057')); cr.fill_preserve(); ink(L * 0.02)
+        R.round_rect(cr, -L * 0.43, -L * 0.25, L * 0.86, L * 0.42, L * 0.03); col('#0b2b1f'); cr.fill_preserve(); ink(L * 0.01)
+        cr.save(); R.round_rect(cr, -L * 0.43, -L * 0.25, L * 0.86, L * 0.42, L * 0.03); cr.clip()
+        for q in range(1, 6): cr.move_to(-L * 0.43 + q * L * 0.143, -L * 0.25); cr.line_to(-L * 0.43 + q * L * 0.143, L * 0.17)
+        for q in range(1, 3): cr.move_to(-L * 0.43, -L * 0.25 + q * L * 0.14); cr.line_to(L * 0.43, -L * 0.25 + q * L * 0.14)
+        cr.set_source_rgba(0.4, 1, 0.6, 0.15); cr.set_line_width(L * 0.006); cr.stroke()
+        tc = R.hexc(it.get('color', '#52ff8f')); cr.new_path()
+        for j in range(81):
+            v = j / 80; xx = -L * 0.43 + v * L * 0.86
+            yy = -L * 0.04 - amp * L * 0.16 * math.sin(v * 22 + t * 12) * (0.6 + 0.4 * math.sin(v * 5 + t * 3)) + (1 - amp) * L * 0.004 * math.sin(v * 90 + t * 40)
+            cr.line_to(xx, yy)
+        cr.set_source_rgba(tc[0], tc[1], tc[2], 1); cr.set_line_width(L * 0.018); cr.stroke(); cr.restore()
+        for q, c in enumerate(('#e63946', '#ffbe0b', '#adb5bd')): cr.arc(-L * 0.3 + q * L * 0.16, L * 0.245, L * 0.035, 0, 2 * math.pi); col(c); cr.fill_preserve(); ink(L * 0.006)
 
     elif k == 'ruler':
         L = it.get('length', 0.5) * W; hh = L * 0.12; unit = it.get('unit', 'cm'); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)))
