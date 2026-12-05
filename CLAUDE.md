@@ -190,7 +190,8 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
 ## Hand-over of ChatGPT/Codex videos to the phone (owner, 2026-12-05)
 Codex cannot post into the Claude chat. It puts every finished video package in `odovzdanie/<YYYY-MM-DD>/<slug>_<lang>/` on the PC
 (mp4s, thumbnail/cover, popisy.md with the per-platform texts) and writes `HOTOVO` into that folder when it is complete.
-A Claude scheduled task linked to the PC picks up every folder with HOTOVO that has no `ODOSLANE` yet, sends the files and the
+A Claude scheduled task linked to the PC picks up every folder with HOTOVO and KONTROLA_OK that has no `ODOSLANE` yet
+(a folder with HOTOVO but no KONTROLA_OK is NOT sent: report it to the owner as failed quality check), sends the files and the
 popisy.md blocks (one message per platform) into its chat, then writes `ODOSLANE`.
 
 ## Telegram (owner, 2026-12-05: "every video and every error to my Telegram")
