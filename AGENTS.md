@@ -26,6 +26,16 @@ explain it). Use it ONLY for **Quietly Legendary**, mainly its `documentary-mont
   generated footage as real footage of a real event.
 - Finished Quietly Legendary videos go to `odovzdanie/<YYYY-MM-DD>/<slug>/` here (mp4, thumbnail, popisy.md, HOTOVO) like every other video.
 
+## Extra skills on this PC (owner, 2026-12-05)
+Installed in WSL under `~/skills/` by `_priprava/skilly-instalacia.sh`. Read a skill's SKILL.md before using it.
+- `~/skills/last30days-skill/skills/last30days/SKILL.md` (MIT): topic research by real engagement over the last 30 days.
+  FREE sources only (Reddit, Hacker News, Polymarket, GitHub, and YouTube if its free setup allows); never add paid keys
+  (ScrapeCreators, OpenAI, xAI, Perplexity, Apify, ...). Use it every day to rank GNI / Naučíme sa / Quietly Legendary topics,
+  then verify every fact with real sources as CLAUDE.md says (engagement is not a source).
+- `~/skills/stickman-video-director/skills/directing-stickman-videos/SKILL.md` (MIT): only for the Stickman channel in the
+  realistic-cartoon-video-studio repository, never for this repository's cartoon channels.
+- NOT allowed: news-documentary-video-skill (licence CC BY-NC-SA 4.0 forbids commercial use; our channels are monetised).
+
 ## Tools on this PC
 Everything is installed in WSL Ubuntu: python3, ffmpeg, cairo, Whisper, Kokoro, Poppins, Twemoji. The Google TTS key is in
 `~/.config/kreslene/google_tts_key` (voice.py reads it directly; no Cloudflare worker or proxy is needed here). Never print it

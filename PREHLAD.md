@@ -26,6 +26,7 @@ Výnimka 5. 12.: Príbehobox urobil Claude (oceľové kosti), StoryBox tiež Cla
 | Videá od ChatGPT – pracovné súbory | PC: `Documents\kreslene-videa\videos\<názov>_<jazyk>\` | nekomitujú sa do gitu |
 | Videá od ChatGPT – hotový balík | PC: `Documents\kreslene-videa\odovzdanie\<RRRR-MM-DD>\<názov>_<jazyk>\` | mp4 + `thumbnail.png` / `cover_vertical.png` + `popisy.md` + prázdny súbor `HOTOVO` |
 | Označenie odoslaného balíka | ten istý priečinok, súbor `ODOSLANE` | zapíše ho Claude po odoslaní do mobilu |
+| Doplnky pre ChatGPT: last30days (témy podľa Redditu, HN, Polymarketu – zadarmo), stickman (len kanál Stickman) | Ubuntu: `~/skills/` | žiadne platené kľúče |
 | OpenMontage (len pre Quietly Legendary) | Ubuntu: `~/OpenMontage` (vo Windows `\\wsl$\Ubuntu\home\<meno>\OpenMontage`) | len bezplatné zdroje, žiadne platené kľúče |
 | Kód, pravidlá, scenáre, generátory scén | GitHub `matejlucenec-source/kreslene-videa` + kópia na PC | Claude mení cez pull request, majiteľ ho zlúči (Merge) |
 | Denník tém | `topics_done.md` | každé video: dátum, séria, téma, kto (Claude/Codex), odkiaľ téma |
