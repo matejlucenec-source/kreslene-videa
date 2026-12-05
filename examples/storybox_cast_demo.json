@@ -1,0 +1,14 @@
+{"format": "long", "silent": true, "captions": false, "scenes": [
+ {"dur": 3, "bg": "#8ecae6", "pattern": "none", "sparkles": false, "items": [
+  {"type": "sky", "anim": "fade", "float": false, "sfx": false, "horizon": 0.7, "sun_x": 0.85, "sun_y": 0.18, "ground": "#80b918"},
+  {"type": "hills", "y": 0.66, "color": "#55a630", "color2": "#80b918"},
+  {"type": "tree", "x": 0.1, "y": 0.5, "s": 0.2},
+  {"type": "duck", "x": 0.3, "y": 0.64, "s": 0.26, "talk": 1, "instant": true},
+  {"type": "duck", "x": 0.47, "y": 0.73, "s": 0.13, "baby": true, "hop": 1, "instant": true},
+  {"type": "duck", "x": 0.58, "y": 0.73, "s": 0.13, "baby": true, "phase": 0.3, "happy": 1, "instant": true},
+  {"type": "duck", "x": 0.69, "y": 0.73, "s": 0.13, "baby": true, "phase": 0.6, "wave": 1, "instant": true}]},
+ {"dur": 3, "bg": "#ffd6a5", "pattern": "none", "sparkles": false, "items": [
+  {"type": "room", "kind": "room", "instant": true},
+  {"type": "kitten", "x": 0.22, "y": 0.6, "s": 0.26, "talk": 1, "instant": true},
+  {"type": "bunny", "x": 0.5, "y": 0.6, "s": 0.26, "wave": 1, "floppy": true, "instant": true},
+  {"type": "puppy", "x": 0.78, "y": 0.6, "s": 0.26, "happy": 1, "facing": -1, "instant": true}]}]}

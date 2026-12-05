@@ -93,13 +93,54 @@ the viewer in the first second. From now on:
   Short). Both are posted the same day (SK 15:00/17:00/18:00/20:00, EN 20:00/22:00/0:00/1:00).
   Timing note (2026-12-03): Chirp Charon at the default --grate 1.05 reads ~2.9 words/s (1,240 words = only 7:03); use --grate 0.95
   (~2.65 words/s, 1,340 words = 8:24) or write ~1,400 words. Check the length right after voicing, before writing scenes.
-  Order of work: EN script -> SK script -> both reviews -> voice EN and SK in parallel -> scenes -> renders one after the other
-  (2 CPUs: never two long renders at once) -> hand over everything in one message.
+  Order of work: EN script -> SK script -> both reviews -> voice EN and SK in parallel -> scenes -> renders -> hand over everything
+  in one message. Renders: in the cloud (2 CPUs) one after the other, never two long renders at once. On the owner's PC
+  (Ryzen 5 5500U, 12 threads, WSL Ubuntu; measured 2026-12-05: 24.8 fps alone, 2 x 22.4 fps together) EN and SK render AT THE SAME
+  TIME; never run voice.py (Whisper) during renders there.
 - Tuesday, Thursday, Sunday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby,
   odd one out, count the animals, where does it live). No long video.
 - Saturday: nothing in this repository (no render). Legends and Stickman run every day in realistic-cartoon-video-studio via ChatGPT
   (its DAILY_CHATGPT.md), not here.
 Keep a log in topics_done.md (date, channel, topic, segment used, where the topic came from); plan.md keeps the owner's decisions.
+
+## New formats (owner, 2026-12-05)
+All of them still follow "Never render videos unless the owner explicitly says so" and the YouTube rules above. YouTube (July 2026
+clarification) does not monetize: the same characters in the same situation over and over, templated storylines, image slideshows
+without a real narrative, content made only to shock (repeated violence/loss, animals in exaggerated distress), fake realistic
+imagery of real disasters/deaths, and AI personas giving health/legal/money advice. Every format below is built to stay clear of that.
+
+### "What if...?" / "Čo ak...?" (Get New Infos + Naučíme sa, also the owner's other Instagram)
+- Bizarre hook, real science answer: "What if I drank 10 Red Bulls?", "What if the person next to me on a plane died?".
+  Nori reacts in a drawn scene, then explains step by step what really happens (body, rules, physics), with 2-4 checked sources.
+  Long version 8-10 min or a native Short; same Quality gate as every video.
+- Dangerous things (fabric softener, bleach, pills, challenges): ONLY as "why you must never do this": what it does to the body
+  in plain words, no amounts or "how much is safe", a clear on-screen warning, and the poison-centre line in the description
+  (SK: Národné toxikologické informačné centrum, +421 2 5477 4166, 24 h; US: Poison Help 1-800-222-1222). Never framed as a
+  challenge or a dare. Nori never "tries it". No graphic injury pictures.
+- Supernatural topics ("my roommate is possessed") on GNI/Naučíme sa only from the science side (sleep paralysis, hypnagogic
+  hallucinations, how the brain makes "presences"); never claim possession is real, never mock a religion.
+- Death/emergency topics are told calmly and practically (what the crew does, what you can do), no gore, no fake news footage.
+- Vary the structure: not every episode opens the same way or uses the same countdown; rotate segments.
+
+### StoryBox (kids, Made for Kids)
+- Recurring drawn cast in props.py: duck (+ baby ducklings), kitten, bunny, puppy (kf talk/hop/happy/wave, facing, phase).
+  Use them instead of emoji. Each video = one small story or game with a real learning goal (counting, colours, shapes, opposites,
+  animal sounds/homes, kindness, sharing), told slowly with clear words, ending with what we learned.
+- YouTube kids quality principles: no heavily promotional content, no scary/peril-for-laughs, no loud repetitive shock,
+  no characters crying or in danger as the hook. Every episode must be clearly different (new game, new place, new lesson);
+  never the same template with only the animal swapped. Tick "Made for kids". Keep it light (low ad revenue).
+
+### Quietly Legendary (true stories: heroes, eerie real events)
+- Made from still pictures with stills.py (camera moves, colour grade, grain, vignette, flicker, place/date labels, voiceover +
+  music mix). Preview with `--still` first. Narration with voice.py (Google Chirp HD), captions optional.
+- Pictures: public domain archives (Wikimedia Commons, Library of Congress, national archives), CC with credit, or drawn/AI
+  illustrations clearly labelled as illustration. Never present a generated picture as a real photo of the event. Credits in the
+  description. Only real, documented events with 2-4 sources; say what is known vs. legend.
+- Eerie but respectful: no gore, no mocking victims, no "this really happened" for unverified ghost stories.
+
+## Hand-over to the phone (owner, 2026-12-05)
+Videos rendered on the PC land in `videos/<slug>_<lang>/` on the PC. The owner also wants them on his phone: always send the final
+mp4s, thumbnails and covers with SendUserFile as well (stage them from the PC folder first), so they show up in the chat on the phone.
 
 ## Setup in a fresh workspace
 1. `bash setup.sh` (Python packages, Twemoji icons, fallback voices, brand music)
@@ -164,5 +205,5 @@ hashtags (and tags for YouTube long) and cover:
 Instagram/TikTok/Shorts captions are different texts, not copies. Hashtags are part of each description block.
 
 ## Engine files
-voice.py (TTS + word timings, per-line pause), props.py (drawn animated props and sets), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+voice.py (TTS + word timings, per-line pause), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).

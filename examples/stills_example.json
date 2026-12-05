@@ -1,0 +1,38 @@
+{
+ "format": "long",
+ "grade": "sepia",
+ "grain": 0.06,
+ "vignette": 0.6,
+ "flicker": 0.0,
+ "fade": 0.8,
+ "audio": "audio/vo.wav",
+ "music": "audio/music.wav",
+ "music_level": 0.15,
+ "shots": [
+  {
+   "img": "img/01.jpg",
+   "dur": 7.0,
+   "move": "in",
+   "focus": [
+    0.6,
+    0.35
+   ],
+   "zoom": 1.2,
+   "label": "Place, year"
+  },
+  {
+   "img": "img/02.jpg",
+   "dur": 6.0,
+   "move": "left"
+  },
+  {
+   "img": "img/03.jpg",
+   "dur": 6.5,
+   "move": "out",
+   "focus": [
+    0.4,
+    0.5
+   ]
+  }
+ ]
+}
