@@ -40,9 +40,9 @@ Každé hotové video (do 50 MB), obaly, popisy pre každú platformu zvlášť,
 1. **Hook** v prvej sekunde: najsilnejší obraz + najsilnejšia veta (3 návrhy, skóre `hookscore.py`, vyberie sa najlepší).
 2. **Náhľad/obal**: dlhé video 16:9 náhľad (2–3 varianty), Short obal 1080×1920; kreslené, nie emoji.
 3. **V strede videa logo + výzva na odber** (tlačidlo SUBSCRIBE / ODBERAŤ). StoryBox: len logo, bez výzvy (detský obsah).
-4. **Kreslené scény** (Animation first): kulisa + pohyblivé rekvizity + Nori, ktorý hrá v scéne. Emoji len ako malý doplnok.
+4. **Kreslené scény** (Animation first): kulisa + pohyblivé rekvizity + Nori, ktorý hrá v scéne (v Príbehoboxe Nori NIE je: len rozprávač a nakreslená samotná situácia). Emoji len ako malý doplnok.
 5. **Fakty so 2–4 overenými zdrojmi** v popise. Nič nevymyslené.
-6. **Kontrola kvality**: nezávislá kontrola scenára, náhľad všetkých scén, titulky sedia so slovami, prezretie hotového videa.
+6. **Kontrola kvality**: nezávislá kontrola scenára, náhľad všetkých scén, titulky sedia so slovami, prezretie hotového videa. **Povinne pred odoslaním:** `qa_check.py` (rýchlosť hlasu, počet slov, rôznorodosť scén, kreslené rekvizity, opakujúce sa zábery, žiadny Nori v Príbehoboxe) + agent si pozrie `review/kontrola.jpg`. Kým neprejde (súbor `KONTROLA_OK`), nič nejde do Telegramu ani do mobilu.
 7. **Odovzdanie do mobilu**: súbory + pre KAŽDÉ video a KAŽDÚ platformu samostatná správa (YouTube / Shorts / Instagram / TikTok): názov, popis so zdrojmi a hashtagmi vnútri, tagy, ktorý obal, čas zverejnenia.
 
 ## 5. Časy zverejnenia (zverejňuje majiteľ sám z mobilu)

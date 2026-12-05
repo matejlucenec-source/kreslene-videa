@@ -56,8 +56,13 @@ When a video package is finished, put it in `odovzdanie/<YYYY-MM-DD>/<slug>_<lan
 - `popisy.md` in Slovak with SEPARATE blocks per platform: `## YouTube (dlhé video)`, `## YouTube Shorts`, `## Instagram`,
   `## TikTok`; each block has title (where the platform has one), description with sources and hashtags inside, tags (YouTube),
   which cover/frame to pick, posting time.
+- BEFORE anything else: the hard check (CLAUDE.md "Quality gate", step 0):
+  `python3 qa_check.py videos/<slug>_<lang> --video <final.mp4> --deliver odovzdanie/<YYYY-MM-DD>/<slug>_<lang>`
+  must print `KONTROLA: PRESLA`; then open `videos/<slug>_<lang>/review/kontrola.jpg` and look at every frame (is it a real
+  drawn scene? does it change? is anything cut off?) and listen to the voice (normal speed, understandable). If it fails, fix
+  the script/scenes and render again; never speed up the voice to fit the time, cut words instead. No KONTROLA_OK = no hand-over.
 - then send it to the owner's Telegram: `python3 telegram_send.py package odovzdanie/<YYYY-MM-DD>/<slug>_<lang>` (from the repo root),
-- then create an empty file `HOTOVO` in that folder. A Claude scheduled task sends everything to the owner's phone and adds
+- then create an empty file `HOTOVO` in that folder (only next to KONTROLA_OK). A Claude scheduled task sends everything to the owner's phone and adds
   `ODOSLANE`. Also tell the owner in your own chat what is ready.
 
 ## Errors

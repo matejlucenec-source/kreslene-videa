@@ -135,18 +135,23 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
 
 ### "What if...?" / "Čo ak...?" = Príbehobox (made by Claude daily; EN on Get New Infos, SK on Naučíme sa, also the owner's other Instagram)
 - Bizarre hook, real science answer: "What if I drank 10 Red Bulls?", "What if the person next to me on a plane died?".
-  Nori reacts in a drawn scene, then explains step by step what really happens (body, rules, physics), with 2-4 checked sources.
+  The drawn scenes show the situation itself, step by step, and explain what really happens (body, rules, physics), with 2-4
+  checked sources.
+- NO NORI and no host/main character in Príbehobox (owner, 2026-12-05): "just a video about something, what if..., shown
+  normally". A calm narrator voice (second person, "you") over drawn scenes of the thing itself: the hole, the water, the
+  body, the plane. People appear only when the story needs them (a person digging, a flight attendant), each scene with its
+  own picture. Every rule below that mentions Nori means "the narrator" here; covers show the situation, not Nori.
   Long version 8-10 min or a native Short; same Quality gate as every video.
 - Dangerous things (fabric softener, bleach, pills, challenges): ONLY as "why you must never do this": what it does to the body
   in plain words, no amounts or "how much is safe", a clear on-screen warning, and the poison-centre line in the description
   (SK: Národné toxikologické informačné centrum, +421 2 5477 4166, 24 h; US: Poison Help 1-800-222-1222). Never framed as a
-  challenge or a dare. Nori never "tries it". No graphic injury pictures.
+  challenge or a dare. Nobody on screen "tries it". No graphic injury pictures.
 - Supernatural topics ("my roommate is possessed") on GNI/Naučíme sa only from the science side (sleep paralysis, hypnagogic
   hallucinations, how the brain makes "presences"); never claim possession is real, never mock a religion.
 - Death/emergency topics are told calmly and practically (what the crew does, what you can do), no gore, no fake news footage.
 - Vary the structure: not every episode opens the same way or uses the same countdown; rotate segments.
 - SCRIPT SHAPE (owner, 2026-12-05; adapted from the MIT-licensed what-if-animation skill by FreshStack, own wording; we keep
-  OUR drawn style and Nori, never their stick-figure look, cast or ElevenLabs voice):
+  OUR drawn style, never their stick-figure look, cast or ElevenLabs voice):
   1. Cold open in the action (0-8 s): two or three quick, escalating mini-demos of the premise, each one picture and one short
      line; the first is small and fun, the next useful, the last a little uneasy (it sets up the turn). If the premise has a
      key word ("steel", "rewind"), say it in every demo and give it the same sound and look each time.
@@ -232,6 +237,14 @@ If Telegram cannot be reached (no credentials, network blocked), say so once in 
   take xs/ys keyframes, spin, wobble; mascot `kf` keyframes for red, steam, puff, result. Use them where they make a joke land.
 
 ## Quality gate (owner, 2026-11-30): every video 100 % checked, no errors
+0. HARD CHECK, every agent, every video (owner, 2026-12-05, after Codex handed over fast, unreadable Shorts that cycled the
+   same 2-3 pictures): `python3 qa_check.py videos/<slug>_<lang> --video <final.mp4> --deliver odovzdanie/<date>/<slug>_<lang>`.
+   It fails on: voice faster than 2.9 words/s EN / 2.7 SK, a Short outside 90-165 words or 35-60 s, the same scene set-up
+   more than 3x, fewer than 60 % different scenes, scenes without a drawn prop, pictures made mostly of plain shapes,
+   more than 35 % repeated frames, Nori/a host in Príbehobox. Then OPEN review/kontrola.jpg and look at it, and listen to
+   the start, middle and end of the audio. Never fix speed by speeding up the voice (--grate max 1.05 EN / 1.0 SK):
+   cut words. Fix and re-run until it passes; after 3 failed tries send `telegram_send.py error` and hand over nothing.
+   Only a pass writes KONTROLA_OK; telegram_send.py package and the hand-over task refuse folders without it.
 The owner found logic and translation errors in the first cats video. Nothing is handed over until all of this passes:
 1. Script logic: never refer to something before it is introduced (no "the third reason" before the first one; no "two tricks"
    followed by a third); every promise is paid off; no non-sequiturs, no repeated phrases close together; jokes must be clear;
