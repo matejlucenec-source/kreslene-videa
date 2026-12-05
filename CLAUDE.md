@@ -86,22 +86,38 @@ the viewer in the first second. From now on:
 - Hand-over for Shorts: YouTube Shorts -> pick a strong frame from the video as cover (say which second); Instagram -> upload
   cover_vertical.png; TikTok -> upload cover_vertical.png or pick a frame.
 
-## Weekly rhythm (owner, 2026-12-03; the daily scheduled run at 5:12 picks today's job by weekday, Bratislava time)
-- Monday, Wednesday, Friday: ONE new topic (picked that morning, see "Topics come from data"), made in BOTH languages the same day:
-  English (Get New Infos) long 8-10 min (about 1,100-1,400 words, 70-95 sentences, so mid-roll ads are possible) + thumbnail +
-  original native 9:16 Short, AND the Slovak version (Naučíme sa: natural translation, same scene generators, own thumbnail and
-  Short). Both are posted the same day (SK 15:00/17:00/18:00/20:00, EN 20:00/22:00/0:00/1:00).
-  Timing note (2026-12-03): Chirp Charon at the default --grate 1.05 reads ~2.9 words/s (1,240 words = only 7:03); use --grate 0.95
-  (~2.65 words/s, 1,340 words = 8:24) or write ~1,400 words. Check the length right after voicing, before writing scenes.
-  Order of work: EN script -> SK script -> both reviews -> voice EN and SK in parallel -> scenes -> renders -> hand over everything
-  in one message. Renders: in the cloud (2 CPUs) one after the other, never two long renders at once. On the owner's PC
-  (Ryzen 5 5500U, 12 threads, WSL Ubuntu; measured 2026-12-05: 24.8 fps alone, 2 x 22.4 fps together) EN and SK render AT THE SAME
-  TIME; never run voice.py (Whisper) during renders there.
-- Tuesday, Thursday, Sunday: StoryBox, two different native vertical Shorts (two different games, e.g. silhouettes, mother and baby,
-  odd one out, count the animals, where does it live). No long video.
-- Saturday: nothing in this repository (no render). Legends and Stickman run every day in realistic-cartoon-video-studio via ChatGPT
-  (its DAILY_CHATGPT.md), not here.
-Keep a log in topics_done.md (date, channel, topic, segment used, where the topic came from); plan.md keeps the owner's decisions.
+## Who makes what, every day (owner, 2026-12-05 evening; replaces the old weekly rhythm)
+The owner uses two agents. Claude = this daily scheduled run (cloud, 5:12 Bratislava time). ChatGPT/Codex = on the owner's PC (WSL
+Ubuntu, AGENTS.md), started by the owner. Each makes only its own channels/series:
+- **Claude, EVERY day: Príbehobox** = "Čo ak...? / What if...?" native 9:16 Shorts (see "What if" below), one topic per day in BOTH
+  languages: EN posted on Get New Infos, SK on Naučíme sa (the owner also posts them on his other Instagram). 40-60 s each, own
+  script per language, own cover, own hook. On-screen series name: SK "ČO AK...?" / EN "WHAT IF...?".
+- **Claude, every SECOND day: StoryBox** (kids), starting 2026-12-05: days with an even number of days since 2026-12-05
+  (12-05, 12-07, 12-09, ...). One native vertical Short with the drawn animal cast (two only if the owner asks).
+- **ChatGPT/Codex, EVERY day: Get New Infos (EN) + Naučíme sa (SK)** long videos (8-10 min) + thumbnails + native Shorts, and
+  **Quietly Legendary**. Claude does NOT make these any more unless the owner asks in chat.
+- Exception 2026-12-05: that day's Príbehobox (SK + EN) is made by ChatGPT/Codex.
+- Topics for Príbehobox: research on the day (one vidIQ call after vidiq_balance + web search) for "what if / what happens if" ideas
+  that are breaking out; take the first that fits the "What if" rules and was not made in the last ~4 weeks (topics_done.md).
+  GNI long videos and Príbehobox must not use the same topic in the same week (check topics_done.md, Codex logs there too).
+- Renders: in the cloud (2 CPUs) one after the other. On the owner's PC (12 threads; 24.8 fps alone, 2 x 22.4 fps together)
+  at most two renders at the same time in total, across both agents; never run voice.py (Whisper) during renders there.
+Keep a log in topics_done.md (date, channel/series, topic, who made it, where the topic came from); plan.md keeps the owner's decisions.
+
+## Every video, no exceptions (owner, 2026-12-05: "the videos must be top viral")
+1. HOOK: the first spoken words and frame 0 are the strongest claim/picture of the video (see "Shorts, first second").
+   Draft 3 hooks, score them (hookscore.py), use the best.
+2. THUMBNAIL / COVER: every long video gets a 16:9 thumbnail (2-3 variants, best handed over), every Short a 1080x1920 cover
+   (cover.py), drawn, different from the long video's thumbnail.
+3. LOGO + SUBSCRIBE IN THE MIDDLE: at 40-60 % of every video (long AND Short) the channel logo (assets/brand/logos/<en|sk>.png,
+   render.py item `img`) pops in for ~2 s together with the `subbutton` gag and one tempting line in Nori's voice
+   (EN "Follow for a new what-if every day!" style / SK "Daj odber, nové Čo ak... je tu každý deň!" style; vary the line).
+   In Shorts keep it to one short line (~2 s) so retention does not drop. StoryBox (Made for Kids): logo + a friendly
+   "See you next time!" only, NO subscribe ask (YouTube's kids quality principles: no pressure on children).
+4. HAND-OVER TO THE PHONE: the owner uploads from his phone and does not need anything saved on the PC. Every run sends the
+   final mp4s, thumbnail/covers with SendUserFile, then the texts SEPARATELY for every video and every platform (YouTube long,
+   YouTube Shorts, Instagram, TikTok): title, description (sources, credits, hashtags inside the block), YouTube tags, cover to
+   pick, posting time. Each platform block is its own message so the owner can copy it on the phone in one tap.
 
 ## New formats (owner, 2026-12-05)
 All of them still follow "Never render videos unless the owner explicitly says so" and the YouTube rules above. YouTube (July 2026
@@ -109,7 +125,7 @@ clarification) does not monetize: the same characters in the same situation over
 without a real narrative, content made only to shock (repeated violence/loss, animals in exaggerated distress), fake realistic
 imagery of real disasters/deaths, and AI personas giving health/legal/money advice. Every format below is built to stay clear of that.
 
-### "What if...?" / "Čo ak...?" (Get New Infos + Naučíme sa, also the owner's other Instagram)
+### "What if...?" / "Čo ak...?" = Príbehobox (made by Claude daily; EN on Get New Infos, SK on Naučíme sa, also the owner's other Instagram)
 - Bizarre hook, real science answer: "What if I drank 10 Red Bulls?", "What if the person next to me on a plane died?".
   Nori reacts in a drawn scene, then explains step by step what really happens (body, rules, physics), with 2-4 checked sources.
   Long version 8-10 min or a native Short; same Quality gate as every video.
@@ -138,9 +154,11 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
   description. Only real, documented events with 2-4 sources; say what is known vs. legend.
 - Eerie but respectful: no gore, no mocking victims, no "this really happened" for unverified ghost stories.
 
-## Hand-over to the phone (owner, 2026-12-05)
-Videos rendered on the PC land in `videos/<slug>_<lang>/` on the PC. The owner also wants them on his phone: always send the final
-mp4s, thumbnails and covers with SendUserFile as well (stage them from the PC folder first), so they show up in the chat on the phone.
+## Hand-over of ChatGPT/Codex videos to the phone (owner, 2026-12-05)
+Codex cannot post into the Claude chat. It puts every finished video package in `odovzdanie/<YYYY-MM-DD>/<slug>_<lang>/` on the PC
+(mp4s, thumbnail/cover, popisy.md with the per-platform texts) and writes `HOTOVO` into that folder when it is complete.
+A Claude scheduled task linked to the PC picks up every folder with HOTOVO that has no `ODOSLANE` yet, sends the files and the
+popisy.md blocks (one message per platform) into its chat, then writes `ODOSLANE`.
 
 ## Setup in a fresh workspace
 1. `bash setup.sh` (Python packages, Twemoji icons, fallback voices, brand music)
@@ -169,7 +187,7 @@ mp4s, thumbnails and covers with SendUserFile as well (stage them from the PC fo
   sound gags on the jokes: render.py `sound` cues incl. boing, ding, record_scratch, choir, steam, kettle, tick, whoosh) and DESIGN
   (a visual gag or reaction for every punchline, not just icons; vary shots; no screen crowded with text: at most ONE text element
   on screen besides the captions).
-- Hand over a COMPLETE posting guide in Slovak in one message: for each file, which platform, exact posting time, title,
+- Hand over a COMPLETE posting guide in Slovak (one message per platform per video, see Hand-over format): for each file, which platform, exact posting time, title,
   description, hashtags, cover/thumbnail to pick, and the steps to schedule it in the YouTube, Instagram and TikTok apps.
 - Engine extras available: `who` mascots with spec keys hat (cap/police), vest, collar, tee, tie, badge, fringe, stubble; poses talk,
   rant, scoop, blow, show, nono; items car, block, newsmic, critter, steamburst, halo, bottle, tumbleweed, policecap; any item can
@@ -195,8 +213,8 @@ The owner found logic and translation errors in the first cats video. Nothing is
 If the owner reports a mistake in a finished video, fix the cause (script, engine, this file) for the next videos; do not re-render
 finished videos unless he asks.
 
-## Hand-over format (owner, 2026-11-30)
-One message, split by platform, each block with its own file, posting time, title (where the platform has one), description,
+## Hand-over format (owner, 2026-11-30; 2026-12-05: one SEPARATE message per video and platform, easy to copy on the phone)
+Files first (SendUserFile), then one message per platform per video, each block with its own file, posting time, title (where the platform has one), description,
 hashtags (and tags for YouTube long) and cover:
 - YouTube long: 16:9 thumbnail (thumb.py), title, description with chapters + sources + "Icons: Twemoji (CC-BY 4.0)" + hashtags at the end of the same block, tags.
 - YouTube Shorts: the looping Short; say which second to pick as the cover frame (a strong frame, usually the hook at 0-1 s).
