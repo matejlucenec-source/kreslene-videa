@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Documentary-style video from still pictures (Quietly Legendary: true stories, heroes, eerie real events).
+
+    python3 stills.py <project> [--out video.mp4] [--still t1,t2]
+
+Reads <project>/stills.json:
+  {"format": "long" | "short",               16:9 1920x1080 or 9:16 1080x1920
+   "grade": "none" | "warm" | "cold" | "sepia" | "bw" | "night",   colour look applied to every picture
+   "grain": 0.06, "vignette": 0.55, "flicker": 0.0,   film grain strength, dark corners, old-projector flicker (eerie stories)
+   "fade": 0.8,                               crossfade seconds between shots
+   "audio": "audio/vo.wav",                   optional voiceover (voice.py); music: "audio/music.wav" (mixed at music_level)
+   "shots": [{"img": "img/01.jpg", "dur": 6.0,
+              "move": "in" | "out" | "left" | "right" | "up" | "down" | "still",
+              "focus": [0.5, 0.4],             point the camera drifts toward / zooms on (fractions of the picture)
+              "zoom": 1.15,                    how far it pushes (1.0 = none)
+              "label": "Pripjať, 1986"}]}      optional lower-left place/date label (one short line)
+Pictures: JPG/PNG/WebP. Use only pictures you may reuse (public domain, CC with credit, own drawings, licensed stock),
+and list the credits in the description. Never present a made-up picture as a real photo of the event.
+"""
+import json, math, os, subprocess, sys, time
+import numpy as np
+import cairo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FPS = 30
+def arg(n, d=None):
+    a = sys.argv; return a[a.index(n) + 1] if n in a else d
+
+def load_png(path, cache):
+    os.makedirs(cache, exist_ok=True)
+    png = os.path.join(cache, os.path.basename(path) + '.png')
+    if not os.path.exists(png) or os.path.getmtime(png) < os.path.getmtime(path):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-vf', "scale='min(3840,iw)':-2", png], check=True)
+    return cairo.ImageSurface.create_from_png(png)
+
+def grade(surf, look):
+    if look in (None, 'none'): return surf
+    w, h = surf.get_width(), surf.get_height()
+    out = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h); c = cairo.Context(out); c.set_source_surface(surf, 0, 0); c.paint(); out.flush()
+    a = np.ndarray((h, out.get_stride() // 4, 4), np.uint8, out.get_data())[:, :w]
+    b, g, r = (a[..., i].astype(np.float32) for i in range(3)); y = 0.299 * r + 0.587 * g + 0.114 * b
+    if look == 'bw': r = g = b = y * 1.05
+    elif look == 'sepia': r, g, b = y * 1.07 + 18, y * 0.95 + 8, y * 0.78
+    elif look == 'warm': r, g, b = r * 1.06 + 6, g * 1.0, b * 0.88
+    elif look == 'cold': r, g, b = r * 0.9, g * 0.98, b * 1.08 + 6
+    elif look == 'night': r, g, b = y * 0.55, y * 0.7 + 4, y * 0.9 + 12
+    for i, ch in enumerate((b, g, r)): a[..., i] = np.clip(ch, 0, 255).astype(np.uint8)
+    out.mark_dirty(); return out
+
+def ease(u): return u * u * (3 - 2 * u)
+
+def main():
+    proj = sys.argv[1]; S = json.load(open(os.path.join(proj, 'stills.json'), encoding='utf8'))
+    W, H = (1080, 1920) if S.get('format', 'long') == 'short' else (1920, 1080)
+    cache = os.path.join(proj, 'review', 'stills_cache'); look = S.get('grade', 'none')
+    shots = S['shots']; fade = float(S.get('fade', 0.8)); t0 = 0.0
+    for sh in shots:
+        sh['_surf'] = grade(load_png(os.path.join(proj, sh['img']), cache), look); sh['_t'] = t0; t0 += float(sh['dur'])
+    END = t0
+    rs = np.random.RandomState(7); grain_tiles = [rs.randint(0, 255, (256, 256), np.uint8) for _ in range(6)]
+    def grain_surface(k):
+        g = grain_tiles[k % 6]; s_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, 256, 256); a = np.ndarray((256, s_.get_stride() // 4, 4), np.uint8, s_.get_data())[:, :256]
+        a[..., 0] = a[..., 1] = a[..., 2] = g; a[..., 3] = 255; s_.mark_dirty(); return s_
+    grains = [grain_surface(k) for k in range(6)]
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+
+    def draw_shot(cr, sh, t, alpha):
+        img = sh['_surf']; iw, ih = img.get_width(), img.get_height(); u = ease(min(1.0, max(0.0, (t - sh['_t']) / max(0.1, sh['dur'] + fade))))
+        base = max(W / iw, H / ih); z = float(sh.get('zoom', 1.15)); mv = sh.get('move', 'in'); fx, fy = sh.get('focus', [0.5, 0.5])
+        zz = {'in': 1 + (z - 1) * u, 'out': z - (z - 1) * u}.get(mv, z if mv != 'still' else 1.0); sc = base * zz
+        span_x, span_y = max(0.0, iw * sc - W), max(0.0, ih * sc - H)
+        cx = {'left': 1 - u, 'right': u}.get(mv, 0.5 + (fx - 0.5) * (u if mv == 'in' else 1 - u if mv == 'out' else 0)) if mv in ('left', 'right', 'in', 'out') else fx
+        cy = {'up': 1 - u, 'down': u}.get(mv, 0.5 + (fy - 0.5) * (u if mv == 'in' else 1 - u if mv == 'out' else 0)) if mv in ('up', 'down', 'in', 'out') else fy
+        ox, oy = -span_x * min(1, max(0, cx)), -span_y * min(1, max(0, cy))
+        cr.save(); cr.translate(ox, oy); cr.scale(sc, sc); cr.set_source_surface(img, 0, 0); cr.get_source().set_filter(cairo.FILTER_GOOD); cr.paint_with_alpha(alpha); cr.restore()
+
+    def frame(t):
+        cr = cairo.Context(surf); cr.set_source_rgb(0, 0, 0); cr.paint()
+        for sh in shots:
+            a0, a1 = sh['_t'], sh['_t'] + sh['dur'] + fade
+            if a0 <= t < a1:
+                alpha = 1.0 if sh is shots[0] else min(1.0, (t - a0) / fade) if fade > 0 else 1.0
+                draw_shot(cr, sh, t, alpha)
+        fl = float(S.get('flicker', 0.0))
+        if fl > 0: cr.set_source_rgba(0, 0, 0, fl * (0.5 + 0.5 * math.sin(t * 37) * math.sin(t * 13.3))); cr.paint()
+        vg = float(S.get('vignette', 0.55))
+        if vg > 0:
+            g = cairo.RadialGradient(W / 2, H / 2, min(W, H) * 0.35, W / 2, H / 2, math.hypot(W, H) * 0.55)
+            g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0, 0, 0, vg); cr.set_source(g); cr.paint()
+        gr = float(S.get('grain', 0.06))
+        if gr > 0:
+            k = int(t * FPS); pat = cairo.SurfacePattern(grains[k % 6]); pat.set_extend(cairo.EXTEND_REPEAT)
+            m = cairo.Matrix(); m.translate((k * 97) % 256, (k * 53) % 256); pat.set_matrix(m)
+            cr.save(); cr.set_operator(cairo.OPERATOR_OVERLAY); cr.set_source(pat); cr.paint_with_alpha(gr * 3); cr.restore()
+        for sh in shots:   # place / date label, fades in after 0.6 s and out before the next shot
+            lab = sh.get('label')
+            if lab and sh['_t'] + 0.6 <= t < sh['_t'] + sh['dur']:
+                a = min(1.0, (t - sh['_t'] - 0.6) / 0.5, (sh['_t'] + sh['dur'] - t) / 0.5)
+                fs = H * (0.032 if W > H else 0.024); cr.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(fs)
+                x0, y0 = W * 0.05, H * (0.9 if W > H else 0.78)
+                cr.rectangle(x0 - fs * 0.5, y0 - fs * 1.15, cr.text_extents(lab).x_advance + fs, fs * 1.6); cr.set_source_rgba(0, 0, 0, 0.55 * a); cr.fill()
+                cr.move_to(x0, y0); cr.set_source_rgba(1, 1, 1, 0.95 * a); cr.show_text(lab)
+        surf.flush(); return surf
+
+    if arg('--still'):
+        os.makedirs(os.path.join(proj, 'review'), exist_ok=True)
+        for tv in [float(v) for v in arg('--still').split(',')]:
+            p = os.path.join(proj, 'review', f'stills_{tv:06.2f}.png'); frame(tv).write_to_png(p); print('still ->', p)
+        return
+    out = os.path.join(proj, arg('--out', 'video.mp4')); pic = out + '.picture.mp4'
+    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', pic], stdin=subprocess.PIPE)
+    st = time.time(); n_all = int(END * FPS)
+    for n in range(n_all):
+        ff.stdin.write(bytes(frame(n / FPS).get_data()))
+        if n % 300 == 0: print(f'  frame {n}/{n_all}  {time.time() - st:.0f}s', flush=True)
+    ff.stdin.close(); ff.wait()
+    vo = S.get('audio'); mu = S.get('music')
+    ins, fc = ['-i', pic], []
+    if vo: ins += ['-i', os.path.join(proj, vo)]
+    if mu: ins += ['-stream_loop', '-1', '-i', os.path.join(proj, mu)]
+    if vo and mu:
+        lvl = S.get('music_level', 0.18)
+        cmd = [*ins, '-filter_complex', f'[2:a]volume={lvl}[m];[1:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]', '-map', '0:v', '-map', '[a]']
+    elif vo or mu: cmd = [*ins, '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-14:TP=-1.5']
+    else: cmd = [*ins, '-map', '0:v']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *cmd, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{END:.2f}', out], check=True)
+    os.remove(pic); print('->', out)
+
+if __name__ == '__main__':
+    main()

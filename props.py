@@ -62,6 +62,12 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   toothpaste tube lying sideways                             kf squeeze 0..1 (flat part moves to the nozzle, paste comes out), loop, angle
   stethoscope earpieces + tube + chest piece at (x, y)       kf listen 0..1 (sound arcs go into the chest piece), angle, color
   room      also kind library (bookshelves, a QUIET sign: sign_text)
+  (added for StoryBox, 2026-12-05: a recurring animal cast for the kids channel)
+  duck      duck side view, orange beak + feet            baby (bool: yellow duckling, fluffy tuft), color; kf talk (beak quacks), hop, happy, wave (wing flap)
+  kitten    orange kitten, pointy ears, whiskers, curly tail   color, color2 (tummy/muzzle); kf talk, hop, happy (smiling eyes), wave (paw)
+  bunny     white bunny, long ears, buck tooth, puff tail   color, color2, floppy (bool: one ear flops); kf talk, hop, happy, wave
+  puppy     brown puppy, floppy ears, eye patch, wagging tail   color, color2, ear; kf talk (tongue shows), hop, happy, wave
+            all four: facing 1/-1, phase (offset hop/blink so a group does not move in sync); (x, y) = centre, feet at y + s/2
   mascot spec 'helmet' (render.py): astronaut glass bubble helmet + suit collar ring; helmet colour = collar colour
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
@@ -74,7 +80,8 @@ ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', '
          'island', 'tree', 'hills', 'fire', 'smoke', 'boom', 'room', 'desk', 'chest', 'crate', 'jail', 'scroll', 'scale', 'ruler',
          'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel', 'subbutton',
          'blackhole', 'voyager', 'rover', 'scope',
-         'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope'}
+         'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope',
+         'duck', 'kitten', 'bunny', 'puppy'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -1166,3 +1173,109 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
             for q in range(3):
                 u = (tt * 1.2 + q / 3) % 1.0; rr = L * (0.35 - 0.22 * u)
                 cr.new_path(); cr.arc(0, 0, rr, 0.4, 2.7); cr.set_source_rgba(1, 0.75, 0.1, li * u); cr.set_line_width(L * 0.02); cr.stroke()
+
+    elif k in ('duck', 'kitten', 'bunny', 'puppy'):   # StoryBox animal cast (2026-12-05): flat cartoon, ink outlines, big friendly eyes
+        # common: facing 1/-1, color, kf talk 0..1 (mouth/beak chatter), hop 0..1 (bouncy hops), happy 0..1 (eyes close into smiles), wave 0..1 (wing/paw waves)
+        L = s; face = it.get('facing', 1); talk = R.clamp(kfv('talk', 0.0)); hopk = R.clamp(kfv('hop', 0.0))
+        happy = R.clamp(kfv('happy', 0.0)); wav = R.clamp(kfv('wave', 0.0)); tt = t - t_in; ph = it.get('phase', 0.0)
+        jump = abs(math.sin((tt + ph) * 6.0)) * L * 0.16 * hopk
+        breathe = 1 + 0.015 * math.sin((tt + ph) * 2.4)
+        blink = 1.0 if ((tt + ph) % 3.7) > 0.12 else 0.1
+        cr.save(); cr.translate(x, y + L * 0.5)   # (x, y) = centre; feet near y + 0.5 s
+        sq = 1 - 0.08 * hopk * max(0, math.cos((tt + ph) * 12))   # squash on landing
+        ellipse(0, 0, L * 0.3 * (1 - jump / L), L * 0.05); cr.set_source_rgba(0, 0, 0, 0.18); cr.fill()   # ground shadow
+        cr.translate(0, -jump); cr.scale(face, sq * breathe)
+
+        def eyes(ex, ey, r, gap):
+            for q in (-1, 1):
+                cx_ = ex + q * gap
+                if happy > 0.5:
+                    cr.new_path(); cr.arc(cx_, ey + r * 0.2, r * 0.8, math.pi * 1.15, math.pi * 1.85); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(r * 0.35)
+                    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+                else:
+                    ellipse(cx_, ey, r, r * blink); col('#ffffff'); cr.fill_preserve(); ink(r * 0.15)
+                    if blink > 0.5:
+                        cr.new_path(); cr.arc(cx_ + r * 0.25, ey + r * 0.1, r * 0.55, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+                        cr.new_path(); cr.arc(cx_ + r * 0.4, ey - r * 0.15, r * 0.18, 0, 2 * math.pi); col('#ffffff'); cr.fill()
+
+        def cheeks(cx_, cy_, r):
+            for q in (-1, 1): ellipse(cx_ + q * r * 2.6, cy_, r, r * 0.6); col('#ff8fab', 0.55); cr.fill()
+
+        mo = talk * abs(math.sin(tt * 16))
+        if k == 'duck':
+            baby = it.get('baby', False); c = it.get('color', '#ffd60a' if baby else '#f8f9fa'); bk = '#fb8500'
+            hr = L * (0.2 if baby else 0.15); bw, bh = L * (0.27 if baby else 0.34), L * (0.22 if baby else 0.24)
+            for q in (-1, 1):   # orange feet
+                cr.new_path(); cr.move_to(q * L * 0.08, -L * 0.04); cr.line_to(q * L * 0.08 + L * 0.09, 0); cr.line_to(q * L * 0.08 - L * 0.02, 0); cr.close_path()
+                col(bk); cr.fill_preserve(); ink(L * 0.01)
+            cr.new_path(); cr.move_to(-bw * 0.9, -bh * 1.3); cr.curve_to(-bw * 1.35, -bh * 1.9, -bw * 1.1, -bh * 1.05, -bw * 0.8, -bh * 0.95); cr.close_path()   # tail tuft
+            col(c); cr.fill_preserve(); ink(L * 0.012)
+            ellipse(0, -bh, bw, bh); col(c); cr.fill_preserve(); ink(L * 0.014)
+            fl = math.sin(tt * 14) * 0.6 * wav   # wing flap
+            cr.save(); cr.translate(-bw * 0.15, -bh * 1.05); cr.rotate(-0.2 - fl)
+            ellipse(-bw * 0.2, 0, bw * 0.5, bh * 0.45); col(c); cr.fill_preserve(); ink(L * 0.012)
+            cr.new_path(); cr.move_to(-bw * 0.45, -bh * 0.05); cr.curve_to(-bw * 0.3, bh * 0.15, -bw * 0.05, bh * 0.15, bw * 0.15, 0); cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(L * 0.008); cr.stroke()
+            cr.restore()
+            hx, hy = bw * 0.55, -bh * 2.0 - hr * 0.4
+            cr.new_path(); cr.arc(hx, hy, hr, 0, 2 * math.pi); col(c); cr.fill_preserve(); ink(L * 0.014)
+            if baby:   # fluffy tuft: three little feathers
+                for q in (-1, 0, 1):
+                    cr.save(); cr.translate(hx + q * hr * 0.22, hy - hr * 0.92); cr.rotate(q * 0.5 + math.sin(tt * 3 + q) * 0.08)
+                    ellipse(0, -hr * 0.16, hr * 0.09, hr * 0.2); col(c); cr.fill_preserve(); ink(L * 0.008); cr.restore()
+                cr.new_path(); cr.arc(hx, hy, hr * 0.96, math.pi * 1.25, math.pi * 1.75); col(c); cr.set_line_width(hr * 0.12); cr.stroke()
+            eyes(hx + hr * 0.15, hy - hr * 0.15, hr * 0.26, hr * 0.32)
+            cheeks(hx + hr * 0.15, hy + hr * 0.35, hr * 0.13)
+            op = hr * 0.25 * mo   # beak opens when talking
+            cr.new_path(); cr.move_to(hx + hr * 0.7, hy + hr * 0.05 - op * 0.3); cr.curve_to(hx + hr * 1.3, hy - hr * 0.05 - op * 0.3, hx + hr * 1.5, hy + hr * 0.15 - op * 0.3, hx + hr * 1.35, hy + hr * 0.25 - op * 0.3)
+            cr.line_to(hx + hr * 0.75, hy + hr * 0.25); cr.close_path(); col(bk); cr.fill_preserve(); ink(L * 0.01)
+            cr.new_path(); cr.move_to(hx + hr * 0.75, hy + hr * 0.28); cr.line_to(hx + hr * 1.3, hy + hr * 0.3 + op * 0.4); cr.curve_to(hx + hr * 1.15, hy + hr * 0.5 + op * 0.4, hx + hr * 0.9, hy + hr * 0.5, hx + hr * 0.75, hy + hr * 0.42)
+            cr.close_path(); col('#e85d04'); cr.fill_preserve(); ink(L * 0.01)
+        else:
+            c = it.get('color', {'kitten': '#f4a261', 'bunny': '#e9ecef', 'puppy': '#c08552'}[k]); c2 = it.get('color2', {'kitten': '#fff3e0', 'bunny': '#ffffff', 'puppy': '#f3e9dc'}[k])
+            bw, bh = L * 0.22, L * 0.2; hr = L * 0.19; hx, hy = L * 0.04, -bh * 2 - hr * 0.55
+            tail_sw = math.sin(tt * (9 if k == 'puppy' else 2.5)) * (0.5 if k == 'puppy' else 0.25)
+            cr.save(); cr.translate(-bw * 0.85, -bh * 0.9); cr.rotate(tail_sw)   # tail
+            if k == 'bunny': cr.new_path(); cr.arc(0, 0, L * 0.07, 0, 2 * math.pi); col(c2); cr.fill_preserve(); ink(L * 0.01)
+            else:
+                cr.new_path(); cr.move_to(0, 0); cr.curve_to(-L * 0.12, -L * 0.05, -L * 0.15, -L * 0.2, -L * 0.08, -L * (0.3 if k == 'kitten' else 0.2))
+                cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.065); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke_preserve(); col(c); cr.set_line_width(L * 0.045); cr.stroke()
+            cr.restore()
+            for q in (-1, 1):   # back feet / legs
+                ellipse(q * bw * 0.55, -L * 0.03, L * 0.07, L * 0.04); col(c); cr.fill_preserve(); ink(L * 0.01)
+            ellipse(0, -bh, bw, bh); col(c); cr.fill_preserve(); ink(L * 0.014)
+            ellipse(bw * 0.15, -bh * 0.9, bw * 0.55, bh * 0.65); col(c2); cr.fill()   # tummy
+            for q, wv in ((-1, 0.0), (1, wav)):   # front paws; the right one can wave
+                cr.save(); cr.translate(q * bw * 0.45 + bw * 0.1, -bh * 1.3); cr.rotate(-wv * (1.8 + 0.4 * math.sin(tt * 10)))
+                ellipse(0, bh * 0.45, L * 0.045, bh * 0.45); col(c); cr.fill_preserve(); ink(L * 0.01); cr.restore()
+            # ears
+            if k == 'kitten':
+                for q in (-1, 1):
+                    cr.new_path(); cr.move_to(hx + q * hr * 0.85, hy - hr * 0.35); cr.line_to(hx + q * hr * 0.7, hy - hr * 1.25); cr.line_to(hx + q * hr * 0.15, hy - hr * 0.8); cr.close_path()
+                    col(c); cr.fill_preserve(); ink(L * 0.012)
+                    cr.new_path(); cr.move_to(hx + q * hr * 0.7, hy - hr * 0.5); cr.line_to(hx + q * hr * 0.65, hy - hr * 1.0); cr.line_to(hx + q * hr * 0.35, hy - hr * 0.75); cr.close_path(); col('#ffafcc'); cr.fill()
+            elif k == 'bunny':
+                for q in (-1, 1):
+                    cr.save(); cr.translate(hx + q * hr * 0.4, hy - hr * 0.7); cr.rotate(q * 0.15 + math.sin(tt * 2 + q) * 0.06 + (0.5 * q if it.get('floppy', False) and q > 0 else 0))
+                    ellipse(0, -hr * 0.8, hr * 0.28, hr * 0.85); col(c); cr.fill_preserve(); ink(L * 0.012)
+                    ellipse(0, -hr * 0.75, hr * 0.14, hr * 0.6); col('#ffafcc'); cr.fill(); cr.restore()
+            cr.new_path(); cr.arc(hx, hy, hr, 0, 2 * math.pi); col(c); cr.fill_preserve(); ink(L * 0.014)
+            if k == 'puppy':
+                ellipse(hx + hr * 0.38, hy - hr * 0.18, hr * 0.2, hr * 0.17); col(it.get('ear', '#7f5539'), 0.75); cr.fill()   # patch round one eye
+                for q in (-1, 1):   # floppy ears hanging at the sides of the head
+                    cr.save(); cr.translate(hx + q * hr * 0.92, hy - hr * 0.45); cr.rotate(q * (0.35 + 0.12 * math.sin(tt * 5)))
+                    ellipse(q * hr * 0.06, hr * 0.42, hr * 0.2, hr * 0.48); col(it.get('ear', '#7f5539')); cr.fill_preserve(); ink(L * 0.012); cr.restore()
+            ellipse(hx, hy + hr * 0.35, hr * 0.5, hr * 0.35); col(c2); cr.fill()   # muzzle
+            eyes(hx, hy - hr * 0.15, hr * 0.22, hr * 0.38)
+            cheeks(hx, hy + hr * 0.25, hr * 0.12)
+            ellipse(hx, hy + hr * 0.18, hr * (0.12 if k == 'puppy' else 0.08), hr * (0.08 if k == 'puppy' else 0.06)); col('#1b1712' if k == 'puppy' else '#ff4d6d'); cr.fill()   # nose
+            if k == 'kitten':
+                for q in (-1, 1):
+                    for w_ in (-1, 1): cr.new_path(); cr.move_to(hx + q * hr * 0.35, hy + hr * 0.3 + w_ * hr * 0.05); cr.line_to(hx + q * hr * 0.95, hy + hr * 0.25 + w_ * hr * 0.15); cr.set_source_rgba(*R.INK, 0.7); cr.set_line_width(L * 0.006); cr.stroke()
+            if mo < 0.15 and happy < 0.5 and k != 'puppy':   # closed mouth: a little w-shaped smile
+                cr.new_path(); cr.arc(hx - hr * 0.1, hy + hr * 0.36, hr * 0.1, 0.2, math.pi - 0.2); cr.arc(hx + hr * 0.1, hy + hr * 0.36, hr * 0.1, 0.2, math.pi - 0.2)
+                cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.007); cr.stroke()
+            else:
+                ellipse(hx, hy + hr * 0.48, hr * 0.15, hr * (0.04 + 0.15 * mo)); col('#7a1f2b'); cr.fill_preserve(); ink(L * 0.008)   # mouth
+            if k == 'bunny': R.round_rect(cr, hx - hr * 0.07, hy + hr * 0.42, hr * 0.14, hr * 0.13, hr * 0.03); col('#ffffff'); cr.fill_preserve(); ink(L * 0.005)   # buck tooth
+            if k == 'puppy' and (talk > 0.1 or happy > 0.5): ellipse(hx, hy + hr * 0.68, hr * 0.1, hr * 0.12); col('#ff8fab'); cr.fill_preserve(); ink(L * 0.006)   # tongue
+        cr.restore()
