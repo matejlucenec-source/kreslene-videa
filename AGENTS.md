@@ -37,8 +37,14 @@ When a video package is finished, put it in `odovzdanie/<YYYY-MM-DD>/<slug>_<lan
 - `popisy.md` in Slovak with SEPARATE blocks per platform: `## YouTube (dlhé video)`, `## YouTube Shorts`, `## Instagram`,
   `## TikTok`; each block has title (where the platform has one), description with sources and hashtags inside, tags (YouTube),
   which cover/frame to pick, posting time.
+- then send it to the owner's Telegram: `python3 telegram_send.py package odovzdanie/<YYYY-MM-DD>/<slug>_<lang>` (from the repo root),
 - then create an empty file `HOTOVO` in that folder. A Claude scheduled task sends everything to the owner's phone and adds
   `ODOSLANE`. Also tell the owner in your own chat what is ready.
+
+## Errors
+If anything fails or you skip a step (render, voice, sources, OpenMontage, Telegram), tell the owner at once:
+`python3 telegram_send.py error "<what failed, where, what he should do>"`. End every daily run with a one-line summary via
+`python3 telegram_send.py text "..."`.
 
 ## Working next to Claude
 - Only one agent works on a given video folder at a time; never edit or delete files another agent made unless the owner asks.

@@ -32,6 +32,9 @@ Výnimka 5. 12.: Príbehobox urobil Claude (oceľové kosti), StoryBox tiež Cla
 | Rozhodnutia majiteľa | `plan.md` | |
 | Google TTS kľúč | `~/.config/kreslene/google_tts_key` (v Ubuntu na PC aj v cloude) | **nikdy** do gitu, správy ani súboru |
 
+## 3b. Telegram
+Každé hotové video (do 50 MB), obaly, popisy pre každú platformu zvlášť, chybové hlásenia a krátke zhrnutie každého behu chodia aj do Telegramu (bot nastavený skriptom `_priprava/telegram-nastavenie.sh`). Videá nad 50 MB (dlhé videá) Telegram bot neprenesie: príde správa, že sú v chate Claude a na PC v `odovzdanie`.
+
 ## 4. Čo musí mať KAŽDÉ video
 1. **Hook** v prvej sekunde: najsilnejší obraz + najsilnejšia veta (3 návrhy, skóre `hookscore.py`, vyberie sa najlepší).
 2. **Náhľad/obal**: dlhé video 16:9 náhľad (2–3 varianty), Short obal 1080×1920; kreslené, nie emoji.

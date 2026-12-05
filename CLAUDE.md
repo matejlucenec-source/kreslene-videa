@@ -161,6 +161,16 @@ Codex cannot post into the Claude chat. It puts every finished video package in 
 A Claude scheduled task linked to the PC picks up every folder with HOTOVO that has no `ODOSLANE` yet, sends the files and the
 popisy.md blocks (one message per platform) into its chat, then writes `ODOSLANE`.
 
+## Telegram (owner, 2026-12-05: "every video and every error to my Telegram")
+`telegram_send.py` sends to the owner's Telegram bot (token + chat id in ~/.config/kreslene/telegram_token, telegram_chat_id or
+env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID; never in git, messages or files). EVERY run, by EVERY agent, also sends to Telegram:
+- each finished video package: `python3 telegram_send.py package <folder>` (mp4s, covers/thumbnails, then every `## ` block of
+  popisy.md as its own message: one per platform). Claude's runs write the same per-platform texts into popisy.md for this.
+- every failure or skipped step: `python3 telegram_send.py error "<what failed, where, what the owner should do>"`.
+- a one-line summary at the end of the run (`telegram_send.py text ...`).
+The public bot API takes files up to 50 MB; bigger videos (long videos) get a message pointing to the Claude chat / the PC folder.
+If Telegram cannot be reached (no credentials, network blocked), say so once in the run's own hand-over and carry on.
+
 ## Setup in a fresh workspace
 1. `bash setup.sh` (Python packages, Twemoji icons, fallback voices, brand music)
 2. The Google TTS key goes in `~/.config/kreslene/google_tts_key` (never in git). The network allowlist must include `texttospeech.googleapis.com`.
@@ -224,5 +234,5 @@ hashtags (and tags for YouTube long) and cover:
 Instagram/TikTok/Shorts captions are different texts, not copies. Hashtags are part of each description block.
 
 ## Engine files
-voice.py (TTS + word timings, per-line pause), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+voice.py (TTS + word timings, per-line pause), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).
