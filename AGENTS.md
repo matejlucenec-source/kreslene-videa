@@ -14,6 +14,18 @@ PREHLAD.md is the short overview (who makes what, when, and where every file goe
   and StoryBox; do not make those.
 - The owner starting you with a daily prompt counts as his order to render that day's videos. Never publish or upload anything.
 
+## OpenMontage (owner, 2026-12-05)
+OpenMontage (https://github.com/calesthio/OpenMontage, AGPL-3.0) is installed in WSL at `~/OpenMontage` (its own AGENTS.md/CODEX.md
+explain it). Use it ONLY for **Quietly Legendary**, mainly its `documentary-montage` pipeline (real archive and free stock footage).
+- Never for Get New Infos / Naučíme sa long videos, Príbehobox or StoryBox: those stay drawn cartoons made with this repository
+  ("Animation first"), so the channels keep their own recognisable look.
+- No paid providers: do not add or use paid API keys (Veo, Sora, Kling, Runway, ElevenLabs paid tiers, FAL, Replicate, ...) unless
+  the owner says so in his own words for that video, with the price. Free sources only (Pexels, Pixabay, open archives, Piper or
+  Google TTS free tier).
+- Footage must be reusable (public domain, CC with credit, Pexels/Pixabay licence); list credits in the description. Never present
+  generated footage as real footage of a real event.
+- Finished Quietly Legendary videos go to `odovzdanie/<YYYY-MM-DD>/<slug>/` here (mp4, thumbnail, popisy.md, HOTOVO) like every other video.
+
 ## Tools on this PC
 Everything is installed in WSL Ubuntu: python3, ffmpeg, cairo, Whisper, Kokoro, Poppins, Twemoji. The Google TTS key is in
 `~/.config/kreslene/google_tts_key` (voice.py reads it directly; no Cloudflare worker or proxy is needed here). Never print it
