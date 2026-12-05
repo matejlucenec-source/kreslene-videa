@@ -4,7 +4,7 @@
     python3 telegram_send.py text "Hotovo: ..."            # a message (split automatically above 4000 characters)
     python3 telegram_send.py text -f popis.txt
     python3 telegram_send.py error "Render zlyhal: ..."      # a message starting with a warning sign
-    python3 telegram_send.py video short.mp4 [--caption "..."]
+    python3 telegram_send.py video short.mp4 [--caption "..."] [--thumb cover.png]
     python3 telegram_send.py photo cover.png [--caption "..."]
     python3 telegram_send.py blocks popisy.md               # every '## ' block of a markdown file as its own message
     python3 telegram_send.py package odovzdanie/2026-12-06/foo_en   # all mp4/png/jpg + popisy.md of a hand-over folder
@@ -14,7 +14,7 @@ Never print the token, never write it into the repository.
 Limits: the public bot API accepts uploads up to 50 MB. A bigger video is not sent; a message says where it is instead
 (exit code 3), unless TELEGRAM_API_URL points at a local Bot API server (up to 2000 MB).
 """
-import json, mimetypes, os, sys, time, urllib.request, uuid
+import json, mimetypes, os, subprocess, sys, tempfile, time, urllib.request, uuid
 
 CFG = os.path.expanduser('~/.config/kreslene')
 LIMIT = 49 * 1024 * 1024
@@ -68,7 +68,7 @@ def text(msg):
         call('sendMessage', {'chat_id': CHAT, 'text': msg[:cut], 'disable_web_page_preview': 'true'}); msg = msg[cut:].strip()
 
 
-def media(kind, path, caption=None):
+def media(kind, path, caption=None, thumb=None):
     size = os.path.getsize(path)
     if size > LIMIT and 'TELEGRAM_API_URL' not in os.environ:
         text(f'📦 {os.path.basename(path)} má {size / 1048576:.0f} MB, čo je nad limitom Telegramu (50 MB). '
@@ -76,9 +76,31 @@ def media(kind, path, caption=None):
         return 3
     method, field = {'video': ('sendVideo', 'video'), 'photo': ('sendPhoto', 'photo'), 'doc': ('sendDocument', 'document')}[kind]
     if kind == 'photo' and size > 9.5 * 1048576: method, field = 'sendDocument', 'document'
-    extra = {'supports_streaming': 'true'} if kind == 'video' else {}
-    call(method, {'chat_id': CHAT, 'caption': (caption or '')[:1000] or None, **extra}, {field: path})
+    extra, files = {}, {field: path}
+    if kind == 'video':   # without width/height/duration Telegram shows a vertical video as a small square
+        extra['supports_streaming'] = 'true'
+        try:
+            pr = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration',
+                                            '-of', 'json', path], capture_output=True, text=True, check=True).stdout)
+            extra['width'], extra['height'] = pr['streams'][0]['width'], pr['streams'][0]['height']
+            extra['duration'] = int(round(float(pr['format']['duration'])))
+        except Exception as e:
+            print('ffprobe failed, sending without size:', e, file=sys.stderr)
+        th = make_thumb(path, thumb)
+        if th: files['thumbnail'] = th
+    call(method, {'chat_id': CHAT, 'caption': (caption or '')[:1000] or None, **extra}, files)
     return 0
+
+
+def make_thumb(video, cover=None):
+    """JPEG under 200 kB, max 320 px, from the cover if given, else from the video's frame at 0.5 s"""
+    out = os.path.join(tempfile.gettempdir(), 'tg_thumb_' + os.path.basename(video) + '.jpg')
+    src = ['-i', cover] if cover else ['-ss', '0.5', '-i', video]
+    for q in (3, 6, 10):
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-y', *src, '-frames:v', '1', '-vf', 'scale=320:320:force_original_aspect_ratio=decrease',
+                            '-q:v', str(q), out], capture_output=True)
+        if r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) < 200 * 1024: return out
+    return None
 
 
 def blocks(md_path):
@@ -93,10 +115,13 @@ def blocks(md_path):
 def package(folder):
     rc = 0; name = os.path.basename(os.path.normpath(folder))
     text(f'🎬 Nové video: {name}')
-    for f in sorted(os.listdir(folder)):
+    names = sorted(os.listdir(folder))
+    pics = [os.path.join(folder, f) for f in names if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+    cover = next((p for p in pics if any(w in os.path.basename(p).lower() for w in ('cover', 'obal', 'vertical'))), pics[0] if pics else None)
+    for f in names:
         p = os.path.join(folder, f)
-        if f.lower().endswith('.mp4'): rc = max(rc, media('video', p, f))
-        elif f.lower().endswith(('.png', '.jpg', '.jpeg')): rc = max(rc, media('photo', p, f))
+        if f.lower().endswith('.mp4'): rc = max(rc, media('video', p, f, thumb=cover))
+    for p in pics: rc = max(rc, media('photo', p, os.path.basename(p)))
     if os.path.exists(os.path.join(folder, 'popisy.md')): blocks(os.path.join(folder, 'popisy.md'))
     return rc
 
@@ -111,7 +136,7 @@ def main():
     if cmd in ('text', 'error'):
         msg = open(a[2], encoding='utf8').read() if len(a) > 2 and a[1] == '-f' else ' '.join(x for x in a[1:] if x != '--caption')
         text(('⚠️ CHYBA: ' if cmd == 'error' else '') + msg); return
-    if cmd in ('video', 'photo', 'doc'): sys.exit(media(cmd, a[1], cap))
+    if cmd in ('video', 'photo', 'doc'): sys.exit(media(cmd, a[1], cap, thumb=a[a.index('--thumb') + 1] if '--thumb' in a else None))
     if cmd == 'blocks': blocks(a[1]); return
     if cmd == 'package': sys.exit(package(a[1]))
     sys.exit(f'unknown command {cmd}')
