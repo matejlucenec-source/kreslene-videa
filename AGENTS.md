@@ -36,6 +36,11 @@ Installed in WSL under `~/skills/` by `_priprava/skilly-instalacia.sh`. Read a s
   gambling-site block). Run it as `last30days.py "<idea>" --search youtube,hackernews,reddit --quick`: Reddit is tried but a
   run without it is fine. Do not use the logged-in Reddit session (Reddit's terms) and do not try to get around the blocks. Use it every day to rank GNI / Naučíme sa / Quietly Legendary topics,
   then verify every fact with real sources as CLAUDE.md says (engagement is not a source).
+- `~/skills/scientific-agent-skills/skills/paper-lookup/SKILL.md` and `.../citation-management/SKILL.md` (MIT, K-Dense-AI;
+  installed by `_priprava/veda-instalacia.sh`, only these two): find and check real studies for the 2-4 sources of every
+  video (PubMed, Europe PMC, OpenAlex, Crossref, arXiv; no key needed, never add paid keys). Use them to confirm each number in
+  a script and to get the exact title/DOI for the description. Prefer a plain-language source (NASA, NHS, university page)
+  for viewers plus the study behind it. The other skills of that repository are not installed (lab tools, not for our videos).
 - `~/skills/stickman-video-director/skills/directing-stickman-videos/SKILL.md` (MIT): only for the Stickman channel in the
   realistic-cartoon-video-studio repository, never for this repository's cartoon channels.
 - NOT allowed: news-documentary-video-skill (licence CC BY-NC-SA 4.0 forbids commercial use; our channels are monetised).

@@ -17,7 +17,8 @@ The goal is a channel that earns from YouTube ads: many views, distinct from oth
     jokes and reactions (not a neutral narrator). Write the script in Nori's voice, first person, talking to "you".
   - Recurring segments, at most two per video: "Myth or Fact?" (a quick quiz the viewer answers before the reveal),
     "Wait, what?" (one surprising fact), "Try it yourself" (a safe experiment the viewer can do at home).
-  - Every factual claim must be well established. Put 2-4 real, checked sources in the description (search the web to verify them).
+  - Every factual claim must be well established. Put 2-4 real, checked sources in the description (search the web to verify them; on the PC also
+    the paper-lookup skill, see AGENTS.md).
     Never invent numbers, studies, quotes or sources.
 - Topics come from data, not guesses, and are chosen ON THE DAY (owner, 2026-12-03: no weekly topic plan any more). Every run that
   makes a NEW English video (Mon/Wed/Fri, and Myth-or-Fact episodes) starts with a short research step: what is breaking out right
