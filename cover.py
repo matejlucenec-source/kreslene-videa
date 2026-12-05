@@ -27,9 +27,10 @@ def main():
     for k, e in (enumerate(emo[:2]) if not arg('--items') else []):
         sz = 640 if k == 0 else 300; x, y = (gx, gy) if k == 0 else (W * 0.8, H * 0.63)
         R.blit_center(cr, R.emoji_surface(e, sz), x, y, sz, __import__("math").radians(-6 if k == 0 else 12), key=('c2', e, sz), border_frac=0.05)
-    R.draw_mascot(cr, W * 0.24, H * 0.79, 200, {'shirt': arg('--shirt', '#1fd5ff'), 'hair': '#2b1a12'}, 0.3, 0.0, arg('--expr', 'wow'), 'up', 1.0)
     import thumb as TB
-    TB.arrow(cr, W * 0.44, H * 0.8, W * 0.56, H * 0.68, 34)
+    if '--no-host' not in sys.argv:   # Príbehobox covers: no Nori (owner, 2026-12-05)
+        R.draw_mascot(cr, W * 0.24, H * 0.79, 200, {'shirt': arg('--shirt', '#1fd5ff'), 'hair': '#2b1a12'}, 0.3, 0.0, arg('--expr', 'wow'), 'up', 1.0)
+        TB.arrow(cr, W * 0.44, H * 0.8, W * 0.56, H * 0.68, 34)
     y = 470
     for txt, col in ((arg('--l1', ''), '#ffffff'), (arg('--l2', ''), arg('--accent', '#ffbe0b'))):
         if not txt: continue
