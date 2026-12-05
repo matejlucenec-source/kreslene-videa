@@ -64,6 +64,12 @@ like the ship sailing on the sea. From now on:
   (colour), glasses, fringe, stubble, tie, vest. Give them their own `who` name and shirt colour.
 - Each new video adds the 2-4 drawn props its story needs to props.py (reusable, animated, ink outlines, flat colours) and
   lists them in the props.py docstring. Test new props on a still sheet before the voice-over is rendered into a video.
+- ACTING (owner, 2026-12-05; principles adapted from the MIT-licensed ClaudeAnimationBase guide, own wording): characters are
+  alive in every frame (breathing, blinking, small weight shifts; never frozen), something happens in every scene (an action,
+  a reaction or a camera move), every punchline gets a readable reaction (anticipation before a big move, a hold on the face
+  after it), emotions change on clear keys (no slow morphs between faces), poses read as silhouettes, props a character touches
+  follow the hand exactly, and every cut has a transition or a match on action. Plan the acting in the storyboard (still sheet)
+  before rendering: who does what, on which word.
 - Thumbnails and covers are drawn too: thumb.py / cover.py `--items items.json` (props + mascots) as the picture, not emoji.
 - The long video's thumbnail and the Short's cover are ALWAYS different: different picture/moment, different words, different
   colours (e.g. long: the pirate ship in the storm; Short: the probe burning above Mars).
@@ -138,6 +144,25 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
   hallucinations, how the brain makes "presences"); never claim possession is real, never mock a religion.
 - Death/emergency topics are told calmly and practically (what the crew does, what you can do), no gore, no fake news footage.
 - Vary the structure: not every episode opens the same way or uses the same countdown; rotate segments.
+- SCRIPT SHAPE (owner, 2026-12-05; adapted from the MIT-licensed what-if-animation skill by FreshStack, own wording; we keep
+  OUR drawn style and Nori, never their stick-figure look, cast or ElevenLabs voice):
+  1. Cold open in the action (0-8 s): two or three quick, escalating mini-demos of the premise, each one picture and one short
+     line; the first is small and fun, the next useful, the last a little uneasy (it sets up the turn). If the premise has a
+     key word ("steel", "rewind"), say it in every demo and give it the same sound and look each time.
+  2. The premise as a big title card: "WHAT IF...?" / "ČO AK...?" plus the premise in four words or fewer.
+  3. The fun part: one line of escalating wins.
+  4. The turn: the hidden cost, built on ONE real, checked fact with a number, then "That's real." / "To je fakt." The number
+     is worked out and written into the hand-over with its source before it goes into the script.
+  5. Mid-video logo + subscribe line (see "Every video").
+  6. One more consequence or the surprising flip side (still sourced).
+  7. End on an open question or a small threat that leads back into the first line (loop), never a neat resolution.
+  Writing: second person, present tense, 3-8 words per sentence, every line is a picture that reads with no text on screen,
+  about 2.7 words a second (40-60 s = about 110-160 words). Opening pace: a new shot every ~2 s (about 27+ cuts a minute),
+  later every 2-3 s. Pick premises with clear rules and a hidden cost from real science (time, body, senses, physics, money);
+  search YouTube first and never remake an existing channel's exact episode: the formula is shared, the story is ours.
+- TOPIC RESEARCH also with last30days (free sources only: Reddit, Hacker News, Polymarket, GitHub; no paid keys) where the
+  network allows it (on the owner's PC; the cloud blocks those sites): `/last30days what if <idea>` or discovery mode
+  ("what's exploding in science / what if videos?"). Use it to rank ideas by real engagement, not as a source of facts.
 
 ### StoryBox (kids, Made for Kids)
 - Recurring drawn cast in props.py: duck (+ baby ducklings), kitten, bunny, puppy (kf talk/hop/happy/wave, facing, phase).
@@ -160,6 +185,16 @@ Codex cannot post into the Claude chat. It puts every finished video package in 
 (mp4s, thumbnail/cover, popisy.md with the per-platform texts) and writes `HOTOVO` into that folder when it is complete.
 A Claude scheduled task linked to the PC picks up every folder with HOTOVO that has no `ODOSLANE` yet, sends the files and the
 popisy.md blocks (one message per platform) into its chat, then writes `ODOSLANE`.
+
+## Telegram (owner, 2026-12-05: "every video and every error to my Telegram")
+`telegram_send.py` sends to the owner's Telegram bot (token + chat id in ~/.config/kreslene/telegram_token, telegram_chat_id or
+env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID; never in git, messages or files). EVERY run, by EVERY agent, also sends to Telegram:
+- each finished video package: `python3 telegram_send.py package <folder>` (mp4s, covers/thumbnails, then every `## ` block of
+  popisy.md as its own message: one per platform). Claude's runs write the same per-platform texts into popisy.md for this.
+- every failure or skipped step: `python3 telegram_send.py error "<what failed, where, what the owner should do>"`.
+- a one-line summary at the end of the run (`telegram_send.py text ...`).
+The public bot API takes files up to 50 MB; bigger videos (long videos) get a message pointing to the Claude chat / the PC folder.
+If Telegram cannot be reached (no credentials, network blocked), say so once in the run's own hand-over and carry on.
 
 ## Setup in a fresh workspace
 1. `bash setup.sh` (Python packages, Twemoji icons, fallback voices, brand music)
@@ -224,5 +259,5 @@ hashtags (and tags for YouTube long) and cover:
 Instagram/TikTok/Shorts captions are different texts, not copies. Hashtags are part of each description block.
 
 ## Engine files
-voice.py (TTS + word timings, per-line pause), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+voice.py (TTS + word timings, per-line pause), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).
