@@ -450,6 +450,42 @@ def bass_car(r, dur=2.2, bpm=128):
     return fades(y, 0.02, 0.1)
 
 
+
+def growl(r, dur=1.3):
+    """a cartoon belly growl: a low gurgling 'grrrooowl' with bubbly flutter (added 2026-12-05)"""
+    n = ns(dur); t = np.arange(n) / SR
+    f0 = np.interp(t, [0, dur * 0.3, dur * 0.7, dur], [70, 105, 85, 60]) * (1 + 0.08 * np.sin(TAU * 3.3 * t))
+    flutter = 0.55 + 0.45 * np.abs(np.sin(TAU * (11 + 4 * np.sin(TAU * 0.9 * t)) * t))
+    tone = np.sin(phase(f0)) + 0.6 * np.sin(2 * phase(f0)) + 0.35 * np.sin(3.02 * phase(f0)) + 0.2 * np.sin(5.1 * phase(f0))
+    noise = bp(r.standard_normal(n), 60, 420) * 2.2
+    y = lp(tone * flutter + noise * flutter * 0.6, 900)
+    amp = np.clip(t / 0.12, 0, 1) * np.clip((dur - t) / 0.35, 0, 1)
+    y = y * amp
+    for k in range(4):   # a few gurgle blips riding on it
+        tb = r.uniform(0.15, dur - 0.25); tb_ = tt(0.09); fb = r.uniform(220, 380)
+        _put(y, np.sin(phase(fb * (1 - 0.4 * tb_ / 0.09))) * np.exp(-tb_ / 0.03) * 0.5, tb)
+    return fades(y / (np.max(np.abs(y)) + 1e-9), 0.005, 0.08)
+
+
+def slosh(r, dur=0.9):
+    """water sloshing in a half-empty bottle: bubbly glugs (added 2026-12-05)"""
+    y = np.zeros(ns(dur))
+    for k in range(9):
+        tb = k * dur / 9 + r.uniform(0, 0.03); d = tt(0.12); fb = r.uniform(300, 700)
+        _put(y, np.sin(phase(fb * (1 + 1.2 * d / 0.12))) * np.exp(-d / 0.035) * r.uniform(0.5, 1), tb)
+    y += lp(r.standard_normal(len(y)), 1500) * 0.08 * np.abs(np.sin(TAU * 4 * np.arange(len(y)) / SR))
+    return fades(y / (np.max(np.abs(y)) + 1e-9), 0.003, 0.05)
+
+
+def crinkle(r, dur=0.8):
+    """foil crinkle: dense crackles (added 2026-12-05)"""
+    y = np.zeros(ns(dur))
+    for k in range(70):
+        tb = r.uniform(0, dur - 0.02); d = tt(0.006)
+        _put(y, hp(r.standard_normal(len(d)), 2500) * np.exp(-d / 0.0015) * r.uniform(0.3, 1), tb)
+    return fades(y / (np.max(np.abs(y)) + 1e-9), 0.002, 0.05)
+
+
 SOUNDS = {
     # cars
     "brake_squeal": (brake_squeal, -4, "event"), "tyre_screech": (tyre_screech, -4, "event"), "crunch": (crunch, 0, "event"),
@@ -467,7 +503,7 @@ SOUNDS = {
     "camera_beep": (camera_beep, -8, "event"), "rewind": (rewind, -6, "event"), "wiper": (wiper, -7, "event"),
     # accents and transitions
     "whoosh": (whoosh, -6, "event"), "whoosh_soft": (whoosh_soft, -14, "event"), "record_scratch": (record_scratch, -2, "event"),
-    "choir": (choir, -6, "event"), "kettle": (kettle, -8, "event"), "tick": (tick, -8, "event"), "steam": (steam, -10, "event"),
+    "choir": (choir, -6, "event"), "kettle": (kettle, -8, "event"), "tick": (tick, -8, "event"), "steam": (steam, -10, "event"), "growl": (growl, -6, "event"), "slosh": (slosh, -8, "event"), "crinkle": (crinkle, -10, "event"),
     "bass_car": (bass_car, -4, "event"),
     "pop": (pop, -9, "event"), "boing": (boing, -6, "event"), "ding": (ding, -4, "event"), "thud": (thud, -6, "event"),
     # beds (integrated loudness relative to the voice; the mix fades them at shot edges)

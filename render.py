@@ -963,7 +963,7 @@ def build_audio(proj, events, music_cfg, t0, t1, out, sting_at=()):
     voice = read_mono(vp, SR)[int(t0 * SR):int(t1 * SR)] if os.path.exists(vp) else np.zeros(1, np.float32)
     n = int((t1 - t0) * SR) + SR; mixbuf = np.zeros((2, n), dtype=np.float32)
     mixbuf[:, :len(voice)] += voice
-    lv = {'pop': 0.16, 'whoosh': 0.22, 'whoosh_soft': 0.2, 'thud': 0.35, 'ding': 0.18, 'boing': 0.18, 'cash_register': 0.2, 'coins': 0.2, 'record_scratch': 0.25, 'choir': 0.3, 'kettle': 0.14, 'tick': 0.15, 'steam': 0.1, 'bass_car': 0.5, 'tyre_screech': 0.25, 'brake_squeal': 0.25, 'glass_tinkle': 0.3, 'car_door': 0.4, 'engine_rev': 0.35, 'engine_pass': 0.35}
+    lv = {'pop': 0.16, 'whoosh': 0.22, 'whoosh_soft': 0.2, 'thud': 0.35, 'ding': 0.18, 'boing': 0.18, 'cash_register': 0.2, 'coins': 0.2, 'record_scratch': 0.25, 'choir': 0.3, 'kettle': 0.14, 'tick': 0.15, 'steam': 0.1, 'bass_car': 0.5, 'tyre_screech': 0.25, 'brake_squeal': 0.25, 'glass_tinkle': 0.3, 'car_door': 0.4, 'engine_rev': 0.35, 'engine_pass': 0.35, 'growl': 0.45, 'slosh': 0.22, 'crinkle': 0.18}
     for k, (tt, name) in enumerate(events):
         if not (t0 <= tt < t1): continue
         x = sfx_lib.render(name, None, seed=k).astype(np.float32); i = int((tt - t0) * SR); m = min(x.shape[1], n - i)

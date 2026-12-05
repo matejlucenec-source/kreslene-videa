@@ -51,6 +51,17 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   rover     Mars rover (six wheels, mast, camera head, red microphone)   kf drive 0..1 (wheels turn, bumps), listen 0..1 (sound arcs
             reach the mic); facing
   scope     sound-meter screen (oscilloscope)              kf amp 0..1 (0 = dead flat line, 1 = big wiggling wave); color, body
+  (added for 'Why does my stomach growl?', 2026-12-05)
+  gut       x-ray torso: oesophagus, stomach, coiled small intestine, large intestine   kf squeeze (peristalsis rings), gas (bubbles),
+            food (chunks in the stomach), sweep (cleaning wave pushes crumbs), rumble (growl rings + shake), ghrelin (green dots fly up);
+            hl stomach / small / large / pipe (yellow glow), skin
+  balloon   long clown balloon part filled with water        fill 0..1, color, angle; kf squeeze 0..1 (a hand pinches, pinch travels, bubbles, gurgle rings)
+  waterbottle plastic bottle with cap                        fill 0..1, label, cap; kf shake 0..1 (rocks; a mostly-air bottle sloshes, bubbles, gurgle rings)
+  broom     big push broom                                   kf sweep 0..1 (sweeps back and forth, dust puffs), color
+  sandwich  sandwich in foil                                 kf unwrap 0..1 (foil folds open, crinkle sparks), crinkle (bool)
+  toothpaste tube lying sideways                             kf squeeze 0..1 (flat part moves to the nozzle, paste comes out), loop, angle
+  stethoscope earpieces + tube + chest piece at (x, y)       kf listen 0..1 (sound arcs go into the chest piece), angle, color
+  room      also kind library (bookshelves, a QUIET sign: sign_text)
   mascot spec 'helmet' (render.py): astronaut glass bubble helmet + suit collar ring; helmet colour = collar colour
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
@@ -62,7 +73,8 @@ import numpy as np
 ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', 'flash', 'city', 'factory', 'building', 'road', 'signpost',
          'island', 'tree', 'hills', 'fire', 'smoke', 'boom', 'room', 'desk', 'chest', 'crate', 'jail', 'scroll', 'scale', 'ruler',
          'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel', 'subbutton',
-         'blackhole', 'voyager', 'rover', 'scope'}
+         'blackhole', 'voyager', 'rover', 'scope',
+         'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -409,7 +421,7 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                 cr.close_path(); col(c, max(0, 1 - max(0, d - 0.6) / 0.6)); cr.fill()
 
     elif k == 'room':
-        kind = it.get('kind', 'room'); wall = it.get('wall', {'room': '#ffe8d6', 'classroom': '#e9edc9', 'lab': '#e0fbfc', 'office': '#dee2e6', 'studio': '#3d405b', 'bedroom': '#cdb4db'}[kind])
+        kind = it.get('kind', 'room'); wall = it.get('wall', {'room': '#ffe8d6', 'classroom': '#e9edc9', 'lab': '#e0fbfc', 'office': '#dee2e6', 'studio': '#3d405b', 'bedroom': '#cdb4db', 'library': '#e9d8a6'}[kind])
         fy = y if it.get('y') is not None else H * 0.72
         col(wall); cr.rectangle(-W * 0.3, -H * 0.3, W * 1.6, fy + H * 0.3); cr.fill()
         col(it.get('floor', '#bc8a5f')); cr.rectangle(-W * 0.3, fy, W * 1.6, H); cr.fill()
@@ -449,6 +461,22 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
             for q in range(3): cr.move_to(W * 0.1, fy - H * (0.53 - q * 0.05)); cr.line_to(W * 0.19, fy - H * (0.53 - q * 0.05)); cr.set_source_rgba(*R.INK, 0.4); cr.set_line_width(W * 0.004); cr.stroke()
             R.round_rect(cr, W * 0.02, fy - H * 0.16, W * 0.32, H * 0.13, W * 0.01); col('#ff8fab'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.004)
             R.round_rect(cr, W * 0.03, fy - H * 0.2, W * 0.08, H * 0.06, W * 0.015); col('#ffffff'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
+        elif kind == 'library':   # tall bookshelves full of books and a QUIET sign
+            rs = np.random.RandomState(11)
+            for sx0 in (W * 0.02, W * 0.56):
+                R.round_rect(cr, sx0, fy - H * 0.66, W * 0.42, H * 0.66, W * 0.004); col('#7f5539'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
+                for row in range(4):
+                    sy = fy - H * 0.64 + row * H * 0.16; cr.rectangle(sx0 + W * 0.01, sy, W * 0.4, H * 0.14); col('#582f0e'); cr.fill()
+                    bx = sx0 + W * 0.012
+                    while bx < sx0 + W * 0.4:
+                        bw_ = W * (0.012 + 0.012 * rs.rand()); bh_ = H * (0.1 + 0.035 * rs.rand())
+                        if bx + bw_ > sx0 + W * 0.405: break
+                        cr.rectangle(bx, sy + H * 0.14 - bh_, bw_, bh_); col(['#e63946', '#457b9d', '#2a9d8f', '#e9c46a', '#f4a261', '#6d597a', '#06d6a0', '#ffffff'][rs.randint(8)]); cr.fill_preserve(); R.ink_stroke(cr, W * 0.0012, 0.7)
+                        bx += bw_ + W * 0.002
+                    cr.rectangle(sx0 + W * 0.005, sy + H * 0.14, W * 0.41, H * 0.02); col('#9c6644'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.0015)
+            if it.get('sign', True):
+                R.round_rect(cr, W * 0.445, fy - H * 0.62, W * 0.11, H * 0.08, W * 0.008); col('#ffffff'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.003)
+                R.draw_text(cr, it.get('sign_text', 'QUIET'), W * 0.5, fy - H * 0.58, H * 0.035, '#d62828', shadow=False, maxw=W * 0.1)
         else:   # room / office: a window with sky and a picture frame
             R.round_rect(cr, W * 0.1, fy - H * 0.55, W * 0.24, H * 0.3, W * 0.008); col('#8ecae6'); cr.fill_preserve(); R.ink_stroke(cr, W * 0.004)
             cr.move_to(W * 0.22, fy - H * 0.55); cr.line_to(W * 0.22, fy - H * 0.25); cr.move_to(W * 0.1, fy - H * 0.4); cr.line_to(W * 0.34, fy - H * 0.4); R.ink_stroke(cr, W * 0.004)
@@ -875,3 +903,266 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
             xx = -L / 2 + L * 0.04 + i * (L * 0.92) / (n * sub); big = i % sub == 0; mid = (i % (sub // 2) == 0)
             cr.move_to(xx, -hh / 2); cr.line_to(xx, -hh / 2 + hh * (0.5 if big else 0.32 if mid else 0.2)); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * (0.003 if big else 0.0015)); cr.stroke()
             if big: R.draw_text(cr, str(i // sub), xx, hh * 0.18, hh * 0.28, '#1b1712', shadow=False)
+
+    # ---------- added for 'Why does my stomach growl?' (2026-12-05) ----------
+    elif k == 'gut':   # x-ray torso: oesophagus, stomach, coiled small intestine, large intestine frame
+        # kf squeeze 0..1 (peristalsis rings travel along the pipe), gas 0..1 (bubbles ride along), food 0..1 (food in the stomach muffles),
+        #    sweep 0..1 (the cleaning wave: a bright band sweeps stomach -> small intestine, pushing crumbs), rumble 0..1 (sound rings
+        #    burst out of the belly, torso shakes), ghrelin 0..1 (green messenger dots fly up from the stomach); hl stomach/small/pipe
+        L = s; sq = R.clamp(kfv('squeeze', 0.0)); gas = R.clamp(kfv('gas', 0.0)); food = R.clamp(kfv('food', 0.0)); sw = R.clamp(kfv('sweep', 0.0))
+        rum = R.clamp(kfv('rumble', 0.0)); ghr = R.clamp(kfv('ghrelin', 0.0)); hl = it.get('hl', ''); skin = it.get('skin', '#f4c7a1'); tt = t - t_in
+        cr.translate(x + math.sin(t * 40) * L * 0.006 * rum, y + math.cos(t * 33) * L * 0.004 * rum)
+        def smooth_pts(pts, n=10):
+            out = []
+            P = [pts[0]] + pts + [pts[-1]]
+            for i in range(1, len(P) - 2):
+                p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+                for j in range(n):
+                    u = j / n; u2, u3 = u * u, u * u * u
+                    out.append(tuple(0.5 * ((2 * p1[q]) + (-p0[q] + p2[q]) * u + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * u2 + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * u3) * L for q in (0, 1)))
+            out.append((pts[-1][0] * L, pts[-1][1] * L)); return out
+        def at_frac(pp, cum, f):
+            d = f * cum[-1]; j = 0
+            while j < len(cum) - 2 and cum[j + 1] < d: j += 1
+            seg = max(1e-6, cum[j + 1] - cum[j]); u = (d - cum[j]) / seg
+            (ax, ay), (bx, by_) = pp[j], pp[j + 1]; return ax + (bx - ax) * u, ay + (by_ - ay) * u, math.atan2(by_ - ay, bx - ax)
+        def cumlen(pp):
+            c = [0.0]
+            for a, b in zip(pp, pp[1:]): c.append(c[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+            return c
+        def tube(pp, w, c, glow=False):
+            if glow:
+                cr.new_path(); cr.move_to(*pp[0]); [cr.line_to(*p) for p in pp[1:]]
+                cr.set_source_rgba(1, 0.85, 0.2, 0.45 + 0.2 * math.sin(t * 5)); cr.set_line_width(w * 2.0); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke()
+            cr.new_path(); cr.move_to(*pp[0]); [cr.line_to(*p) for p in pp[1:]]
+            cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND)
+            cr.set_source_rgba(*R.INK, 1); cr.set_line_width(w + L * 0.014); cr.stroke_preserve(); col(c); cr.set_line_width(w); cr.stroke()
+            cr.move_to(pp[0][0] - w * 0.18, pp[0][1] - w * 0.18); [cr.line_to(p[0] - w * 0.18, p[1] - w * 0.18) for p in pp[1:]]
+            cr.set_source_rgba(1, 1, 1, 0.28); cr.set_line_width(w * 0.22); cr.stroke()
+        # torso
+        cr.new_path(); cr.move_to(-L * 0.42, -L * 0.66); cr.curve_to(-L * 0.36, -L * 0.2, -L * 0.42, L * 0.3, -L * 0.34, L * 0.62)
+        cr.line_to(L * 0.34, L * 0.62); cr.curve_to(L * 0.42, L * 0.3, L * 0.36, -L * 0.2, L * 0.42, -L * 0.66); cr.close_path()
+        col(skin); cr.fill_preserve(); ink(L * 0.014)
+        cr.new_path(); ellipse(0, -L * 0.02, L * 0.33, L * 0.56); col('#ffe8de', 0.92); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.25); cr.set_line_width(L * 0.006); cr.stroke()
+        for q in range(4):   # ribs, faint
+            cr.new_path(); cr.arc(0, -L * (0.42 - q * 0.07), L * (0.3 - q * 0.01), math.pi * 1.15, math.pi * 1.85); cr.set_source_rgba(0.85, 0.78, 0.7, 0.55); cr.set_line_width(L * 0.012); cr.stroke()
+        oes = smooth_pts([(0.0, -0.66), (0.01, -0.55), (0.05, -0.44)], 8)
+        stom = smooth_pts([(0.05, -0.44), (0.14, -0.43), (0.21, -0.36), (0.22, -0.25), (0.16, -0.16), (0.06, -0.14), (-0.04, -0.17), (-0.1, -0.2)], 10)
+        rows = 5; si_pts = [(-0.1, -0.2), (-0.18, -0.12), (-0.17, -0.02)]
+        for r_ in range(rows):
+            yy = -0.02 + r_ * 0.085; side = 1 if r_ % 2 == 0 else -1
+            si_pts += [(0.0, yy + 0.01 * side), (0.17 * side, yy), (0.18 * side, yy + 0.04)]
+        si_pts += [(-0.05, 0.43), (-0.2, 0.42)]
+        small = smooth_pts(si_pts, 8)
+        large = smooth_pts([(-0.2, 0.42), (-0.27, 0.38), (-0.28, 0.1), (-0.26, -0.08), (-0.1, -0.08), (0.1, -0.08), (0.26, -0.08), (0.28, 0.1), (0.27, 0.38), (0.12, 0.5), (0.02, 0.56)], 8)
+        tube(large, L * 0.065, '#d88c9a', glow=(hl == 'large'))
+        tube(oes, L * 0.04, '#ff8fa3', glow=(hl in ('pipe',)))
+        tube(stom, L * 0.15, '#ff758f', glow=(hl in ('stomach', 'pipe')))
+        tube(small, L * 0.045, '#ffb3c6', glow=(hl in ('small', 'pipe')))
+        paths = [(stom, cumlen(stom), L * 0.15), (small, cumlen(small), L * 0.045)]
+        if food > 0.01:   # food chunks at the bottom of the stomach
+            rs = np.random.RandomState(5)
+            for q in range(int(4 + 14 * food)):
+                f = 0.25 + rs.rand() * 0.6; px, py, _ = at_frac(stom, paths[0][1], f)
+                cr.new_path(); cr.arc(px + (rs.rand() - 0.5) * L * 0.07, py + (rs.rand() - 0.3) * L * 0.05 + math.sin(t * 2 + q) * L * 0.004, L * (0.018 + 0.012 * rs.rand()), 0, 2 * math.pi)
+                col(['#bc6c25', '#dda15e', '#606c38', '#ffd166'][q % 4]); cr.fill_preserve(); ink(L * 0.004)
+        if sq > 0.01:   # peristalsis: squeeze rings travelling along each tube
+            for pi_, (pp, cum, w) in enumerate(paths):
+                n = 2 if pi_ == 0 else 6; spd = 0.18 if pi_ == 0 else 0.3
+                for q in range(n):
+                    f = (tt * spd + q / n) % 1.0; px, py, ang = at_frac(pp, cum, f); nx_, ny_ = -math.sin(ang), math.cos(ang)
+                    cr.new_path(); cr.arc(px + math.cos(ang) * w * 0.5, py + math.sin(ang) * w * 0.5, w * 0.62, 0, 2 * math.pi); col('#ffc2d1', 0.8 * sq); cr.fill()
+                    cr.new_path(); cr.move_to(px - nx_ * w * 0.62, py - ny_ * w * 0.62); cr.line_to(px + nx_ * w * 0.62, py + ny_ * w * 0.62)
+                    cr.set_source_rgba(0.55, 0.05, 0.2, 0.85 * sq); cr.set_line_width(L * 0.012); cr.stroke()
+        if gas > 0.01:   # gas bubbles riding the waves
+            for pi_, (pp, cum, w) in enumerate(paths):
+                n = 5 if pi_ == 0 else 9
+                for q in range(n):
+                    f = (tt * (0.12 if pi_ == 0 else 0.22) + q / n + 0.03 * math.sin(t * 6 + q)) % 1.0; px, py, _ = at_frac(pp, cum, f)
+                    rr = w * (0.28 if pi_ == 0 else 0.42) * (0.8 + 0.3 * math.sin(t * 9 + q))
+                    cr.new_path(); cr.arc(px, py - w * 0.12, rr, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.85 * gas); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.6 * gas); cr.set_line_width(L * 0.004); cr.stroke()
+        if sw > 0.01:   # the cleaning wave: one bright band sweeps the whole pipe, crumbs pushed ahead of it
+            tot = paths[0][1][-1] + paths[1][1][-1]; u = (tt * 0.22) % 1.0; d = u * tot
+            def where(dd):
+                if dd <= paths[0][1][-1]: return at_frac(paths[0][0], paths[0][1], dd / paths[0][1][-1]) + (paths[0][2],)
+                return at_frac(paths[1][0], paths[1][1], min(1, (dd - paths[0][1][-1]) / paths[1][1][-1])) + (paths[1][2],)
+            for q in range(7):
+                cd = (q + 0.5) / 7 * tot
+                if cd < d + tot * 0.02: cd = min(tot, d + tot * (0.02 + 0.006 * q))
+                px, py, _, w = where(cd); cr.new_path(); cr.arc(px, py, L * 0.011, 0, 2 * math.pi); col('#7f5539', sw); cr.fill()
+            px, py, ang, w = where(d); nx_, ny_ = -math.sin(ang), math.cos(ang)
+            gl = cairo.RadialGradient(px, py, 0, px, py, w * 1.6 + L * 0.04); gl.add_color_stop_rgba(0, 0.3, 0.95, 1, 0.9 * sw); gl.add_color_stop_rgba(1, 0.3, 0.95, 1, 0)
+            cr.new_path(); cr.arc(px, py, w * 1.6 + L * 0.04, 0, 2 * math.pi); cr.set_source(gl); cr.fill()
+            cr.new_path(); cr.move_to(px - nx_ * (w * 0.7 + L * 0.01), py - ny_ * (w * 0.7 + L * 0.01)); cr.line_to(px + nx_ * (w * 0.7 + L * 0.01), py + ny_ * (w * 0.7 + L * 0.01))
+            cr.set_source_rgba(0.1, 0.75, 0.95, sw); cr.set_line_width(L * 0.02); cr.stroke()
+        if ghr > 0.01:   # ghrelin messengers fly from the stomach up to the brain
+            for q in range(6):
+                u = (tt * 0.5 + q / 6) % 1.0; px = L * (0.15 - 0.15 * u + 0.03 * math.sin(u * 9 + q)); py = L * (-0.3 - 0.55 * u)
+                cr.new_path(); cr.arc(px, py, L * 0.018, 0, 2 * math.pi); col('#06d6a0', ghr * (1 - 0.6 * u)); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.6 * ghr * (1 - 0.6 * u)); cr.set_line_width(L * 0.004); cr.stroke()
+        cr.new_path(); cr.arc(0, L * 0.3, L * 0.012, 0, 2 * math.pi); cr.set_source_rgba(*R.INK, 0.5); cr.fill()   # belly button
+        if rum > 0.01:   # growl rings bursting out of the belly
+            for q in range(4):
+                u = (tt * 1.4 + q / 4) % 1.0; rr = L * (0.36 + 0.3 * u)
+                for a0 in (-0.5, math.pi - 0.5):
+                    cr.new_path(); cr.arc(0, L * 0.1, rr, a0, a0 + 1.0)
+                    cr.set_source_rgba(1, 0.75, 0.1, rum * (1 - u)); cr.set_line_width(L * 0.016); cr.stroke()
+
+    elif k == 'balloon':   # a long thin clown balloon, part filled with water; kf squeeze 0..1: a hand pinches it, the pinch travels, water gurgles
+        L = s; fill = it.get('fill', 0.5); sq = R.clamp(kfv('squeeze', 0.0)); c = it.get('color', '#ff5d8f'); hh = L * 0.13; tt = t - t_in
+        cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)) + math.sin(t * 1.3) * 0.02)
+        px = -L * 0.38 + L * 0.76 * ((tt * 0.35) % 1.0) if sq > 0.01 else L * 0.0
+        pinch = sq * hh * 0.32
+        def shape():
+            cr.new_path(); cr.move_to(-L * 0.45, -hh / 2)
+            cr.line_to(px - L * 0.05, -hh / 2); cr.curve_to(px - L * 0.02, -hh / 2, px - L * 0.015, -hh / 2 + pinch, px, -hh / 2 + pinch)
+            cr.curve_to(px + L * 0.015, -hh / 2 + pinch, px + L * 0.02, -hh / 2, px + L * 0.05, -hh / 2); cr.line_to(L * 0.45, -hh / 2)
+            cr.arc(L * 0.45, 0, hh / 2, -math.pi / 2, math.pi / 2)
+            cr.line_to(px + L * 0.05, hh / 2); cr.curve_to(px + L * 0.02, hh / 2, px + L * 0.015, hh / 2 - pinch, px, hh / 2 - pinch)
+            cr.curve_to(px - L * 0.015, hh / 2 - pinch, px - L * 0.02, hh / 2, px - L * 0.05, hh / 2); cr.line_to(-L * 0.45, hh / 2)
+            cr.arc(-L * 0.45, 0, hh / 2, math.pi / 2, 3 * math.pi / 2); cr.close_path()
+        shape(); col(c, 0.55); cr.fill()
+        cr.save(); shape(); cr.clip()
+        wl = hh / 2 - hh * fill
+        cr.new_path(); cr.move_to(-L * 0.6, hh)
+        for q in range(61):
+            xx = -L * 0.6 + q * L * 0.02; bump = sq * hh * 0.25 * math.exp(-((xx - px - L * 0.06) / (L * 0.05)) ** 2)
+            cr.line_to(xx, wl + math.sin(t * 6 + q * 0.6) * hh * 0.05 * (0.4 + sq) - bump)
+        cr.line_to(L * 0.6, hh); cr.close_path(); col('#4cc9f0', 0.9); cr.fill()
+        if sq > 0.01:
+            for q in range(6):
+                bx = px + L * (0.03 + 0.05 * q) + math.sin(t * 7 + q) * L * 0.01; by_ = wl + hh * 0.1 * math.sin(t * 9 + q * 2)
+                cr.new_path(); cr.arc(bx, by_, hh * (0.08 + 0.04 * (q % 2)), 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.85 * sq); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.5 * sq); cr.set_line_width(L * 0.003); cr.stroke()
+        cr.restore()
+        shape(); ink(L * 0.009)
+        cr.move_to(-L * 0.4, -hh * 0.3); cr.line_to(L * 0.4, -hh * 0.3); cr.set_source_rgba(1, 1, 1, 0.45); cr.set_line_width(hh * 0.1); cr.stroke()
+        cr.move_to(-L * 0.45 - hh / 2, 0); cr.line_to(-L * 0.45 - hh * 0.8, -hh * 0.18); cr.line_to(-L * 0.45 - hh * 0.8, hh * 0.18); cr.close_path(); col(c); cr.fill_preserve(); ink(L * 0.006)   # knot
+        if sq > 0.01:   # the hand that pinches (from above), and gurgle rings
+            cr.save(); cr.translate(px, -hh / 2 + pinch)
+            for fq in range(3):
+                R.round_rect(cr, -L * 0.03 + fq * L * 0.02 - L * 0.012, -L * 0.1, L * 0.022, L * 0.1, L * 0.011); col(it.get('hand', '#f4c7a1')); cr.fill_preserve(); ink(L * 0.004)
+            R.round_rect(cr, -L * 0.045, -L * 0.2, L * 0.08, L * 0.11, L * 0.02); col(it.get('hand', '#f4c7a1')); cr.fill_preserve(); ink(L * 0.005)
+            R.round_rect(cr, -L * 0.04, -L * 0.3, L * 0.07, L * 0.1, L * 0.01); col(it.get('sleeve', '#1fd5ff')); cr.fill_preserve(); ink(L * 0.005)
+            cr.restore()
+            for q in range(3):
+                u = (tt * 1.6 + q / 3) % 1.0; cr.new_path(); cr.arc(px + L * 0.08, 0, hh * (0.8 + 1.4 * u), -2.4, -0.7)
+                cr.set_source_rgba(1, 0.75, 0.1, sq * (1 - u)); cr.set_line_width(L * 0.007); cr.stroke()
+
+    elif k == 'waterbottle':   # plastic bottle with a cap, fill 0..1; kf shake 0..1: it rocks fast, the water sloshes; mostly-air bottle gurgles (rings)
+        L = s; fill = it.get('fill', 1.0); sh = R.clamp(kfv('shake', 0.0)); tt = t - t_in; c = it.get('label', '#3a86ff')
+        ang = math.sin(t * 14) * 0.35 * sh; cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)) + ang)
+        bw, bh = L * 0.36, L * 0.8
+        def body():
+            cr.new_path(); cr.move_to(-L * 0.07, -bh / 2); cr.line_to(L * 0.07, -bh / 2); cr.line_to(L * 0.07, -bh * 0.38)
+            cr.curve_to(bw / 2, -bh * 0.33, bw / 2, -bh * 0.25, bw / 2, -bh * 0.18); cr.line_to(bw / 2, bh / 2 - L * 0.04); cr.curve_to(bw / 2, bh / 2, bw / 2 - L * 0.04, bh / 2, bw / 2 - L * 0.06, bh / 2)
+            cr.line_to(-bw / 2 + L * 0.06, bh / 2); cr.curve_to(-bw / 2 + L * 0.04, bh / 2, -bw / 2, bh / 2, -bw / 2, bh / 2 - L * 0.04); cr.line_to(-bw / 2, -bh * 0.18)
+            cr.curve_to(-bw / 2, -bh * 0.25, -bw / 2, -bh * 0.33, -L * 0.07, -bh * 0.38); cr.close_path()
+        body(); cr.set_source_rgba(0.88, 0.95, 1, 0.75); cr.fill()
+        cr.save(); body(); cr.clip()
+        top = bh / 2 - (bh * 0.96) * fill
+        cr.save(); cr.rotate(-ang * 0.9)
+        cr.new_path(); cr.move_to(-L, L)
+        for q in range(41):
+            xx = -L * 0.4 + q * L * 0.02; cr.line_to(xx, top + math.sin(t * 10 + q * 0.5) * L * 0.03 * sh * (1 - fill * 0.95) + xx * math.sin(t * 14) * 0.5 * sh * (1 - fill))
+        cr.line_to(L, L); cr.close_path(); col('#4cc9f0', 0.85); cr.fill()
+        cr.restore()
+        if sh > 0.05 and fill < 0.9:
+            rs = np.random.RandomState(2)
+            for q in range(10):
+                bx = (rs.rand() - 0.5) * bw * 0.8; by_ = top + ((tt * 1.5 + rs.rand()) % 1.0) * (bh / 2 - top)
+                cr.new_path(); cr.arc(bx, by_, L * (0.012 + 0.012 * rs.rand()), 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.9 * sh); cr.fill()
+        cr.restore()
+        body(); ink(L * 0.012)
+        cr.rectangle(-bw / 2, -bh * 0.02, bw, bh * 0.2); col(c); cr.fill_preserve(); ink(L * 0.008)
+        R.round_rect(cr, -L * 0.085, -bh / 2 - L * 0.08, L * 0.17, L * 0.09, L * 0.015); col(it.get('cap', '#06d6a0')); cr.fill_preserve(); ink(L * 0.01)
+        cr.move_to(-bw * 0.32, -bh * 0.15); cr.line_to(-bw * 0.32, bh * 0.4); cr.set_source_rgba(1, 1, 1, 0.6); cr.set_line_width(L * 0.025); cr.stroke()
+        if sh > 0.05 and fill < 0.9:
+            cr.rotate(-ang)
+            for q in range(3):
+                u = (tt * 1.8 + q / 3) % 1.0
+                for sg in (-1, 1):
+                    cr.new_path(); cr.arc(0, 0, L * (0.3 + 0.35 * u), (0 if sg > 0 else math.pi) - 0.6, (0 if sg > 0 else math.pi) + 0.6)
+                    cr.set_source_rgba(1, 0.75, 0.1, sh * (1 - u)); cr.set_line_width(L * 0.02); cr.stroke()
+
+    elif k == 'broom':   # a big push broom with dust; kf sweep 0..1 makes it sweep back and forth with dust puffs
+        L = s; swv = R.clamp(kfv('sweep', 0.0)); tt = t - t_in; dx = math.sin(t * 5) * L * 0.18 * swv
+        cr.translate(x + dx, y)
+        cr.move_to(L * 0.0, 0); cr.line_to(L * 0.42, -L * 0.62); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.05); cr.stroke()
+        cr.move_to(L * 0.0, 0); cr.line_to(L * 0.42, -L * 0.62); col('#bc8a5f'); cr.set_line_width(L * 0.034); cr.stroke()
+        R.round_rect(cr, -L * 0.3, -L * 0.05, L * 0.6, L * 0.09, L * 0.02); col(it.get('color', '#e63946')); cr.fill_preserve(); ink(L * 0.012)
+        for q in range(16):
+            bx = -L * 0.28 + q * L * 0.0373; cr.move_to(bx, L * 0.04); cr.line_to(bx + math.sin(t * 5 + 1.5) * L * 0.02 * swv, L * 0.14)
+        cr.set_source_rgba(0.35, 0.25, 0.15, 1); cr.set_line_width(L * 0.012); cr.stroke()
+        if swv > 0.05:
+            for q in range(5):
+                u = (tt * 1.3 + q / 5) % 1.0; side = 1 if math.cos(t * 5) > 0 else -1
+                puff(side * L * (0.32 + 0.2 * u), L * (0.1 - 0.12 * u), L * (0.03 + 0.05 * u), '#d6ccc2', swv * (1 - u), outline=False)
+
+    elif k == 'sandwich':   # a sandwich wrapped in foil; kf unwrap 0..1 opens the foil (crinkle sparks), reveals bread, lettuce, cheese
+        L = s; un = R.clamp(kfv('unwrap', 0.0)); cr.translate(x, y)
+        def bread(yy, top=False):
+            R.round_rect(cr, -L * 0.38, yy, L * 0.76, L * 0.12, L * 0.05); col('#f2cc8f'); cr.fill_preserve(); ink(L * 0.01)
+            if top: R.round_rect(cr, -L * 0.36, yy + L * 0.01, L * 0.72, L * 0.03, L * 0.015); col('#e09f3e'); cr.fill()
+        if un > 0.02:
+            bread(L * 0.08)
+            cr.move_to(-L * 0.4, L * 0.07)
+            for q in range(9): cr.line_to(-L * 0.4 + q * L * 0.1, L * (0.03 if q % 2 else 0.08))
+            cr.line_to(L * 0.4, L * 0.09); cr.line_to(-L * 0.4, L * 0.09); cr.close_path(); col('#80b918'); cr.fill_preserve(); ink(L * 0.006)
+            cr.move_to(-L * 0.3, L * 0.02); cr.line_to(L * 0.34, L * 0.02); cr.line_to(L * 0.22, L * 0.08); cr.line_to(-L * 0.36, L * 0.08); cr.close_path(); col('#ffd166'); cr.fill_preserve(); ink(L * 0.006)
+            bread(-L * 0.1, top=True)
+        for sg in (-1, 1):   # two foil halves fold away
+            cr.save(); cr.translate(sg * L * 0.42, L * 0.2); cr.rotate(sg * un * 1.3)
+            cr.move_to(0, 0)
+            for q in range(7):
+                xx = -sg * L * 0.42 * q / 6; cr.line_to(xx, -L * 0.36 + (L * 0.02 if q % 2 else -L * 0.01))
+            cr.line_to(-sg * L * 0.42, 0); cr.close_path()
+            g = cairo.LinearGradient(0, -L * 0.36, 0, 0); g.add_color_stop_rgba(0, 0.93, 0.94, 0.96, 1); g.add_color_stop_rgba(0.5, 0.75, 0.78, 0.82, 1); g.add_color_stop_rgba(1, 0.9, 0.91, 0.93, 1)
+            cr.set_source(g); cr.fill_preserve(); ink(L * 0.01)
+            for q in range(4):
+                xx = -sg * L * (0.06 + 0.1 * q); cr.move_to(xx, -L * 0.3); cr.line_to(xx + L * 0.03, -L * 0.18); cr.line_to(xx - L * 0.01, -L * 0.06)
+            cr.set_source_rgba(1, 1, 1, 0.8); cr.set_line_width(L * 0.008); cr.stroke()
+            cr.restore()
+        if 0.02 < un < 0.98 or it.get('crinkle'):
+            for q in range(6):
+                a = q * 1.05 + t * 3; rr = L * (0.5 + 0.06 * math.sin(t * 20 + q))
+                cr.move_to(math.cos(a) * rr * 0.8, math.sin(a) * rr * 0.5 - L * 0.05); cr.line_to(math.cos(a) * rr, math.sin(a) * rr * 0.62 - L * 0.05)
+            cr.set_source_rgba(1, 0.85, 0.2, 0.9); cr.set_line_width(L * 0.018); cr.stroke()
+
+    elif k == 'toothpaste':   # a toothpaste tube lying sideways; kf squeeze 0..1: the flat part moves toward the nozzle and paste comes out
+        L = s; sq = R.clamp(kfv('squeeze', 0.0)); tt = t - t_in; cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)))
+        ph = (tt * 0.6) % 1.0 if it.get('loop', True) else 1.0
+        flat = sq * (0.2 + 0.6 * ph)   # how much of the tube (from the back) is already flat
+        hh = L * 0.2
+        def tubepath():
+            cr.new_path(); cr.move_to(-L * 0.45, -hh * 0.5)
+            for q in range(21):
+                xx = -L * 0.45 + q * L * 0.0425; f = (q / 20); th = hh * (0.12 if f < flat else 0.5 + 0.06 * math.sin(f * 3)); cr.line_to(xx, -th)
+            cr.line_to(L * 0.45, -hh * 0.35); cr.line_to(L * 0.45, hh * 0.35)
+            for q in range(20, -1, -1):
+                xx = -L * 0.45 + q * L * 0.0425; f = q / 20; th = hh * (0.12 if f < flat else 0.5 + 0.06 * math.sin(f * 3)); cr.line_to(xx, th)
+            cr.close_path()
+        tubepath(); col(it.get('color', '#ffffff')); cr.fill_preserve(); ink(L * 0.01)
+        cr.rectangle(-L * 0.05, -hh * 0.2, L * 0.3, hh * 0.4); col('#e63946'); cr.fill()
+        cr.rectangle(-L * 0.5, -hh * 0.55, L * 0.06, hh * 1.1); col('#dee2e6'); cr.fill_preserve(); ink(L * 0.008)
+        R.round_rect(cr, L * 0.45, -hh * 0.3, L * 0.07, hh * 0.6, L * 0.01); col('#3a86ff'); cr.fill_preserve(); ink(L * 0.008)
+        out_ = sq * ph * L * 0.3
+        if out_ > 1:
+            cr.new_path(); cr.move_to(L * 0.52, 0)
+            for q in range(13):
+                u = q / 12; cr.line_to(L * 0.52 + u * out_, math.sin(u * 8) * hh * 0.12)
+            cr.set_source_rgba(*R.INK, 1); cr.set_line_width(hh * 0.4); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke_preserve()
+            col('#4cc9f0'); cr.set_line_width(hh * 0.3); cr.stroke_preserve(); cr.set_source_rgba(1, 1, 1, 0.9); cr.set_line_width(hh * 0.1); cr.stroke()
+
+    elif k == 'stethoscope':   # a stethoscope: earpieces, Y tube, round chest piece at (x, y); kf listen 0..1: sound arcs go into the chest piece
+        L = s; li = R.clamp(kfv('listen', 0.0)); tt = t - t_in; cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)))
+        cr.new_path(); cr.move_to(0, 0); cr.curve_to(L * 0.05, -L * 0.3, -L * 0.25, -L * 0.35, -L * 0.1, -L * 0.6)
+        cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.05); cr.stroke_preserve(); col(it.get('color', '#3a86ff')); cr.set_line_width(L * 0.032); cr.stroke()
+        for sg in (-1, 1):
+            cr.new_path(); cr.move_to(-L * 0.1, -L * 0.6); cr.curve_to(-L * 0.1 + sg * L * 0.12, -L * 0.7, -L * 0.1 + sg * L * 0.14, -L * 0.85, -L * 0.1 + sg * L * 0.1, -L * 0.95)
+            cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.035); cr.stroke_preserve(); col('#adb5bd'); cr.set_line_width(L * 0.02); cr.stroke()
+            cr.new_path(); cr.arc(-L * 0.1 + sg * L * 0.1, -L * 0.96, L * 0.025, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+        cr.new_path(); cr.arc(0, 0, L * 0.1, 0, 2 * math.pi); col('#ced4da'); cr.fill_preserve(); ink(L * 0.012)
+        cr.new_path(); cr.arc(0, 0, L * 0.065, 0, 2 * math.pi); col('#f8f9fa'); cr.fill_preserve(); ink(L * 0.006)
+        if li > 0.01:
+            for q in range(3):
+                u = (tt * 1.2 + q / 3) % 1.0; rr = L * (0.35 - 0.22 * u)
+                cr.new_path(); cr.arc(0, 0, rr, 0.4, 2.7); cr.set_source_rgba(1, 0.75, 0.1, li * u); cr.set_line_width(L * 0.02); cr.stroke()
