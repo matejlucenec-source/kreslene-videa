@@ -62,6 +62,12 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   toothpaste tube lying sideways                             kf squeeze 0..1 (flat part moves to the nozzle, paste comes out), loop, angle
   stethoscope earpieces + tube + chest piece at (x, y)       kf listen 0..1 (sound arcs go into the chest piece), angle, color
   room      also kind library (bookshelves, a QUIET sign: sign_text)
+  (added for Príbehobox 'What if your bones were steel?', 2026-12-05)
+  bone      big cartoon bone                                steel (bool), angle; kf crack 0..1, heal 0..1 (crack closes, sparkles), bend 0..1
+  skeleton  front cartoon skeleton, height s                steel (bool); kf walk 0..1, strain 0..1 (shakes, sweat drops)
+  marrow    bone cross-section, red marrow makes red cells that drift out   steel (bool: solid metal, no cells); kf flow 0..1
+  stairs    staircase rising to the right, (x, y) = bottom centre   steps, rise, color
+  detector  airport walk-through metal detector             kf alarm 0..1 (red light flashes, beep zigzags)
   (added for StoryBox, 2026-12-05: a recurring animal cast for the kids channel)
   duck      duck side view, orange beak + feet            baby (bool: yellow duckling, fluffy tuft), color; kf talk (beak quacks), hop, happy, wave (wing flap)
   kitten    orange kitten, pointy ears, whiskers, curly tail   color, color2 (tummy/muzzle); kf talk, hop, happy (smiling eyes), wave (paw)
@@ -81,7 +87,8 @@ ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', '
          'head', 'ear', 'mic', 'phone', 'speaker', 'chipmunk', 'barrel', 'subbutton',
          'blackhole', 'voyager', 'rover', 'scope',
          'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope',
-         'duck', 'kitten', 'bunny', 'puppy'}
+         'duck', 'kitten', 'bunny', 'puppy',
+         'bone', 'skeleton', 'marrow', 'stairs', 'detector'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -1279,3 +1286,151 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
             if k == 'bunny': R.round_rect(cr, hx - hr * 0.07, hy + hr * 0.42, hr * 0.14, hr * 0.13, hr * 0.03); col('#ffffff'); cr.fill_preserve(); ink(L * 0.005)   # buck tooth
             if k == 'puppy' and (talk > 0.1 or happy > 0.5): ellipse(hx, hy + hr * 0.68, hr * 0.1, hr * 0.12); col('#ff8fab'); cr.fill_preserve(); ink(L * 0.006)   # tongue
         cr.restore()
+
+    elif k in ('bone', 'skeleton', 'marrow', 'stairs', 'detector'):   # "What if your bones were steel?" (2026-12-05)
+        L = s; steel = it.get('steel', False); tt = t - t_in
+        BONE, STEEL, STEEL2 = '#f6ecd2', '#aeb6bf', '#6c757d'
+
+        def metal(x0, y0, x1, y1):   # brushed-steel gradient with a bright band
+            g = cairo.LinearGradient(x0, y0, x1, y1)
+            for o, c in ((0, '#7d8791'), (0.35, '#d9dee3'), (0.5, '#ffffff'), (0.65, '#c3cad1'), (1, '#6c757d')): g.add_color_stop_rgb(o, *R.hexc(c)[:3])
+            return g
+
+        def bone_path(l, th):   # dog-bone outline centred at 0,0, length l, shaft thickness th
+            kr = th * 0.85; ex = l / 2 - kr * 0.9
+            cr.new_path()
+            for sx in (-1, 1):
+                for sy in (-1, 1): cr.new_sub_path(); cr.arc(sx * ex, sy * kr * 0.72, kr, 0, 2 * math.pi)
+            cr.new_sub_path(); cr.rectangle(-ex, -th / 2, 2 * ex, th)
+
+        def paint_bone(l, th, fill_steel):
+            cr.set_fill_rule(cairo.FILL_RULE_WINDING); bone_path(l, th)
+            ink(max(4, th * 0.18))   # thick outline first, the fill then hides the inner overlaps: only the outer contour stays
+            bone_path(l, th)
+            if fill_steel: cr.set_source(metal(0, -th * 1.6, 0, th * 1.6))
+            else: col(BONE)
+            cr.fill()
+            if not fill_steel:   # little shading line along the shaft
+                cr.new_path(); cr.move_to(-l * 0.3, th * 0.18); cr.line_to(l * 0.3, th * 0.18); cr.set_source_rgba(0.75, 0.62, 0.4, 0.5); cr.set_line_width(th * 0.12); cr.stroke()
+
+        if k == 'bone':   # big cartoon bone: steel (bool); kf crack 0..1, heal 0..1 (crack closes, sparkles), bend 0..1 (steel bends and stays)
+            th = L * 0.16; crack = R.clamp(kfv('crack', 0.0)); heal = R.clamp(kfv('heal', 0.0)); bend = R.clamp(kfv('bend', 0.0))
+            cr.save(); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', 0)))
+            if bend > 0.001:
+                for side in (-1, 1):
+                    cr.save(); cr.rotate(side * -bend * 0.32)
+                    cr.rectangle(0 if side > 0 else -L, -L, L, 2 * L); cr.clip(); paint_bone(L, th, steel); cr.restore()
+                cr.new_path(); cr.arc(0, 0, th * 0.55, 0, 2 * math.pi); cr.set_source(metal(0, -th, 0, th)) if steel else col(BONE); cr.fill_preserve(); ink(max(2, th * 0.09))
+            else:
+                paint_bone(L, th, steel)
+            vis = crack * (1 - heal)
+            if vis > 0.01:   # zigzag crack across the shaft
+                cr.new_path(); pts = [(-th * 0.08, -th / 2), (th * 0.1, -th * 0.2), (-th * 0.12, th * 0.05), (th * 0.08, th * 0.25), (-th * 0.05, th / 2)]
+                cr.move_to(*pts[0])
+                for p in pts[1:]: cr.line_to(*p)
+                cr.set_source_rgba(*R.INK, vis); cr.set_line_width(th * (0.08 + 0.1 * vis)); cr.set_line_join(cairo.LINE_JOIN_MITER); cr.stroke()
+            if 0.02 < heal < 0.98:   # healing sparkles
+                for j in range(5):
+                    a = j * 1.26 + tt * 2; rr = th * (0.7 + 0.25 * math.sin(tt * 6 + j))
+                    sx_, sy_ = math.cos(a) * rr, math.sin(a) * rr * 0.8; sz = th * 0.14 * (0.6 + 0.4 * math.sin(tt * 9 + j))
+                    cr.new_path(); cr.move_to(sx_, sy_ - sz); cr.line_to(sx_ + sz * 0.3, sy_ - sz * 0.3); cr.line_to(sx_ + sz, sy_); cr.line_to(sx_ + sz * 0.3, sy_ + sz * 0.3)
+                    cr.line_to(sx_, sy_ + sz); cr.line_to(sx_ - sz * 0.3, sy_ + sz * 0.3); cr.line_to(sx_ - sz, sy_); cr.line_to(sx_ - sz * 0.3, sy_ - sz * 0.3); cr.close_path()
+                    col('#ffd60a'); cr.fill()
+            cr.restore()
+
+        elif k == 'skeleton':   # front cartoon skeleton, height s; steel (bool); kf walk 0..1 (legs/arms swing), strain 0..1 (shaking + sweat drops)
+            wk = R.clamp(kfv('walk', 0.0)); stn = R.clamp(kfv('strain', 0.0)); H_ = L
+            sw = math.sin(tt * 7) * 0.35 * wk; shake = math.sin(tt * 40) * H_ * 0.006 * stn
+            cr.save(); cr.translate(x + shake, y - H_ / 2)   # (x, y) = centre; feet at y + s/2
+            fillc = lambda: cr.set_source(metal(-H_ * 0.2, 0, H_ * 0.2, H_)) if steel else col(BONE)
+            lwb = H_ * 0.045
+            def limb(x0, y0, ang, length, knob=True):
+                cr.save(); cr.translate(x0, y0); cr.rotate(ang)
+                for (a0, a1, w_) in ((0, length, lwb),):
+                    cr.new_path(); cr.move_to(0, a0); cr.line_to(0, a1); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+                    cr.set_source_rgba(*R.INK, 1); cr.set_line_width(w_ + lwb * 0.45); cr.stroke_preserve(); fillc(); cr.set_line_width(w_); cr.stroke()
+                if knob:
+                    cr.new_path(); cr.arc(0, length, lwb * 0.75, 0, 2 * math.pi); fillc(); cr.fill_preserve(); ink(lwb * 0.25)
+                cr.restore()
+            # legs (behind pelvis)
+            limb(-H_ * 0.07, H_ * 0.58, sw, H_ * 0.4); limb(H_ * 0.07, H_ * 0.58, -sw, H_ * 0.4)
+            # spine
+            cr.new_path()
+            for j in range(7):
+                cr.new_sub_path(); R.round_rect(cr, -H_ * 0.035, H_ * (0.22 + j * 0.052), H_ * 0.07, H_ * 0.04, H_ * 0.012)
+            fillc(); cr.fill_preserve(); ink(lwb * 0.25)
+            # ribs
+            for j in range(4):
+                yy = H_ * (0.26 + j * 0.055); ww = H_ * (0.17 - j * 0.012)
+                cr.new_path(); cr.move_to(-ww, yy + H_ * 0.03); cr.curve_to(-ww * 0.9, yy - H_ * 0.03, -H_ * 0.03, yy - H_ * 0.02, 0, yy)
+                cr.curve_to(H_ * 0.03, yy - H_ * 0.02, ww * 0.9, yy - H_ * 0.03, ww, yy + H_ * 0.03)
+                cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lwb * 0.9); cr.stroke_preserve(); fillc(); cr.set_line_width(lwb * 0.55); cr.stroke()
+            # pelvis
+            cr.new_path(); cr.move_to(-H_ * 0.13, H_ * 0.56); cr.curve_to(-H_ * 0.14, H_ * 0.5, -H_ * 0.06, H_ * 0.53, 0, H_ * 0.56)
+            cr.curve_to(H_ * 0.06, H_ * 0.53, H_ * 0.14, H_ * 0.5, H_ * 0.13, H_ * 0.56); cr.curve_to(H_ * 0.1, H_ * 0.63, -H_ * 0.1, H_ * 0.63, -H_ * 0.13, H_ * 0.56)
+            cr.close_path(); fillc(); cr.fill_preserve(); ink(lwb * 0.3)
+            # arms
+            limb(-H_ * 0.18, H_ * 0.25, 0.25 - sw, H_ * 0.32); limb(H_ * 0.18, H_ * 0.25, -0.25 + sw, H_ * 0.32)
+            # skull
+            cr.new_path(); cr.arc(0, H_ * 0.1, H_ * 0.1, 0, 2 * math.pi); fillc(); cr.fill_preserve(); ink(lwb * 0.3)
+            R.round_rect(cr, -H_ * 0.055, H_ * 0.16, H_ * 0.11, H_ * 0.06, H_ * 0.02); fillc(); cr.fill_preserve(); ink(lwb * 0.25)
+            for q in (-1, 1): ellipse(q * H_ * 0.04, H_ * 0.09, H_ * 0.028, H_ * 0.032); col('#1b1712'); cr.fill()
+            for q in (-1, 0, 1): cr.new_path(); cr.move_to(q * H_ * 0.025, H_ * 0.17); cr.line_to(q * H_ * 0.025, H_ * 0.215); cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(lwb * 0.18); cr.stroke()
+            if stn > 0.05:   # sweat drops fly off the skull
+                for j in range(3):
+                    ph = (tt * 1.4 + j / 3) % 1; dx = (1 if j % 2 else -1) * H_ * (0.1 + 0.12 * ph); dy = H_ * (0.02 - 0.06 * ph + 0.15 * ph * ph)
+                    cr.new_path(); cr.move_to(dx, dy - H_ * 0.02); cr.curve_to(dx + H_ * 0.014, dy, dx + H_ * 0.012, dy + H_ * 0.016, dx, dy + H_ * 0.016)
+                    cr.curve_to(dx - H_ * 0.012, dy + H_ * 0.016, dx - H_ * 0.014, dy, dx, dy - H_ * 0.02); col('#4cc9f0', stn * (1 - ph)); cr.fill()
+            cr.restore()
+
+        elif k == 'marrow':   # cross-section of a long bone: cream ring, red marrow inside making red blood cells that drift out; steel (bool): solid metal, nothing comes out
+            fl = R.clamp(kfv('flow', 1.0)); rr = L * 0.5
+            cr.save(); cr.translate(x, y)
+            cr.new_path(); cr.arc(0, 0, rr, 0, 2 * math.pi)
+            if steel: cr.set_source(metal(-rr, -rr, rr, rr)); cr.fill_preserve(); ink(rr * 0.04)
+            else:
+                col(BONE); cr.fill_preserve(); ink(rr * 0.04)
+                cr.new_path(); cr.arc(0, 0, rr * 0.66, 0, 2 * math.pi); col('#c1121f'); cr.fill_preserve(); ink(rr * 0.025)
+                for j in range(26):   # spongy texture + cells inside
+                    a = j * 2.4; d = rr * 0.55 * ((j * 37) % 100) / 100
+                    cr.new_path(); cr.arc(math.cos(a) * d, math.sin(a) * d, rr * 0.06, 0, 2 * math.pi); col('#e63946'); cr.fill_preserve(); cr.set_source_rgba(0.5, 0, 0, 0.5); cr.set_line_width(rr * 0.012); cr.stroke()
+                for j in range(14):   # red blood cells drifting up and out
+                    ph = (tt * 0.45 + j / 14) % 1; a = j * 2.1
+                    cx_, cy_ = math.cos(a) * rr * 0.3 + math.sin(tt + j) * rr * 0.1, -rr * 0.1 - ph * rr * 1.7
+                    al = fl * min(1, ph * 5) * (1 - ph)
+                    if al <= 0.02: continue
+                    ellipse(cx_, cy_, rr * 0.1, rr * 0.075); col('#e63946', al); cr.fill_preserve(); cr.set_source_rgba(*R.INK, al * 0.8); cr.set_line_width(rr * 0.015); cr.stroke()
+                    ellipse(cx_, cy_, rr * 0.045, rr * 0.03); col('#9d0208', al * 0.7); cr.fill()
+            cr.restore()
+
+        elif k == 'stairs':   # staircase rising to the right; steps (int), color
+            n = it.get('steps', 6); w_ = L; hgt = L * it.get('rise', 0.8); sw_, sh_ = w_ / n, hgt / n; c = it.get('color', '#bc8a5f')
+            cr.save(); cr.translate(x - w_ / 2, y)   # (x, y) = bottom centre
+            cr.new_path(); cr.move_to(0, 0)
+            for j in range(n): cr.line_to(j * sw_, -(j + 1) * sh_); cr.line_to((j + 1) * sw_, -(j + 1) * sh_)
+            cr.line_to(w_, 0); cr.close_path(); col(c); cr.fill_preserve(); ink(lw * 1.4)
+            for j in range(n): cr.new_path(); cr.move_to(j * sw_, -(j + 1) * sh_ + sh_ * 0.15); cr.line_to((j + 1) * sw_, -(j + 1) * sh_ + sh_ * 0.15); cr.set_source_rgba(1, 1, 1, 0.3); cr.set_line_width(sh_ * 0.12); cr.stroke()
+            cr.restore()
+
+        elif k == 'detector':   # airport walk-through metal detector; kf alarm 0..1 (red light flashes, beep zigzags)
+            al = R.clamp(kfv('alarm', 0.0)); w_, h_ = L * 0.62, L
+            cr.save(); cr.translate(x, y)   # (x, y) = centre
+            for q in (-1, 1):
+                R.round_rect(cr, q * w_ / 2 - L * 0.06, -h_ / 2, L * 0.12, h_, L * 0.02); col('#dee2e6'); cr.fill_preserve(); ink(lw * 1.3)
+                for j in range(5):
+                    on = al > 0.5 and (int(tt * 8) + j) % 2 == 0
+                    cr.new_path(); cr.arc(q * w_ / 2, -h_ * 0.3 + j * h_ * 0.12, L * 0.018, 0, 2 * math.pi); col('#ff006e' if on else '#adb5bd'); cr.fill()
+            R.round_rect(cr, -w_ / 2 - L * 0.06, -h_ / 2 - L * 0.12, w_ + L * 0.12, L * 0.14, L * 0.03); col('#495057'); cr.fill_preserve(); ink(lw * 1.3)
+            flash = al > 0.5 and int(tt * 6) % 2 == 0
+            cr.new_path(); cr.arc(0, -h_ / 2 - L * 0.05, L * 0.04, 0, 2 * math.pi); col('#ff0a54' if flash else '#6c757d'); cr.fill_preserve(); ink(lw)
+            if flash:
+                g = cairo.RadialGradient(0, -h_ / 2 - L * 0.05, 0, 0, -h_ / 2 - L * 0.05, L * 0.3); g.add_color_stop_rgba(0, 1, 0.1, 0.3, 0.6); g.add_color_stop_rgba(1, 1, 0.1, 0.3, 0)
+                cr.set_source(g); cr.paint()
+            if al > 0.3:   # BEEP zigzags out of the top corners
+                for q in (-1, 1):
+                    for j in range(3):
+                        ph = (tt * 2 + j / 3) % 1; ox, oy = q * (w_ / 2 + L * 0.1 + ph * L * 0.25), -h_ / 2 - L * 0.1 - ph * L * 0.1
+                        cr.new_path(); cr.move_to(ox, oy - L * 0.05)
+                        for m in range(4): cr.line_to(ox + q * L * 0.03 * (m % 2), oy - L * 0.05 + m * L * 0.03)
+                        cr.set_source_rgba(1, 0.04, 0.33, al * (1 - ph)); cr.set_line_width(lw * 1.4); cr.stroke()
+            cr.restore()
