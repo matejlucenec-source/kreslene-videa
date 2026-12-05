@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Hard quality check before ANY video is handed over (owner, 2026-12-05: "the agent must check its own work").
+
+    python3 qa_check.py videos/<slug>_<lang> --video <final.mp4> [--deliver odovzdanie/<date>/<slug>_<lang>]
+
+Measures the things the owner rejected in the first Codex "what if" Shorts, and fails (exit 1) when they are wrong:
+  1. Speech too fast / too many words: words per second of the voice-over, word count of a Short.
+  2. Same 2-3 pictures over and over: identical scene set-ups (by item types), repeated frames in the final video.
+  3. No real drawn picture: scenes built only from plain shapes / sets with no story prop.
+  4. Wrong format / length.
+It also writes review/kontrola.jpg (a frame every 2 s of the FINAL video). The agent must open that sheet and look at it
+before handing over; the numbers alone do not prove the video is good.
+Only when everything passes does it write KONTROLA_OK into the --deliver folder. telegram_send.py package and the hand-over
+task refuse folders without KONTROLA_OK.
+"""
+import argparse, json, os, subprocess, sys, glob, tempfile
+from collections import Counter
+
+# Item types that are not a story picture on their own (sets, plain shapes, text, the host, overlays).
+GENERIC = {'shape', 'mascot', 'text', 'emoji', 'img', 'punch', 'subbutton', 'caption', 'sky', 'room', 'hills', 'space',
+           'sea', 'city', 'road', 'desk', 'pine', 'house', 'arrow', 'label', 'title', 'countdown', 'bigtext', 'grass', 'building', 'tree'}
+MAX_WPS = {'en': 2.9, 'sk': 2.7}          # spoken words per second (CLAUDE.md: about 2.7 w/s)
+SHORT_WORDS = (90, 165)                    # 40-60 s Short
+
+
+def ffprobe(path):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                        'stream=width,height:format=duration', '-of', 'json', path], capture_output=True, text=True)
+    j = json.loads(r.stdout or '{}')
+    st = (j.get('streams') or [{}])[0]
+    return st.get('width'), st.get('height'), float(j.get('format', {}).get('duration', 0))
+
+
+def frames(path, every, w=48, h=27):
+    """Small grey frames every `every` seconds (for repeat detection)."""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', f'fps=1/{every},scale={w}:{h},format=gray',
+                        '-f', 'rawvideo', '-'], capture_output=True)
+    b = r.stdout
+    n = len(b) // (w * h)
+    return [b[i * w * h:(i + 1) * w * h] for i in range(n)]
+
+
+def diff(a, b):
+    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('project')
+    ap.add_argument('--video', required=True)
+    ap.add_argument('--deliver')
+    ap.add_argument('--lang')
+    ap.add_argument('--series', help='pribehobox / storybox / gni / naucime / quietly')
+    a = ap.parse_args()
+    P = a.project.rstrip('/')
+    lang = a.lang or ('sk' if P.endswith('_sk') else 'en')
+    fails, warns, info = [], [], []
+
+    sc = json.load(open(os.path.join(P, 'scenes.json')))
+    fmt = sc.get('format', 'long')
+    short = fmt == 'short'
+    scenes = sc['scenes']
+
+    series = a.series or ('pribehobox' if os.path.basename(P).startswith(('whatif', 'coak', 'pribeh')) else '')
+    if series == 'pribehobox':
+        hosts = [m for m in (sc.get('mascots') or {})] if isinstance(sc.get('mascots'), dict) else []
+        used = any(i.get('type') == 'mascot' and i.get('who', 'host') == 'host' for s in scenes for i in s.get('items', []))
+        if used or 'host' in hosts:
+            fails.append('Pribehobox nema mat Noriho ani inu hlavnu postavu-moderatora (majitel 2026-12-05): '
+                         'znazorni samotnu situaciu; postavy len ked ich pribeh potrebuje (napr. clovek, ktory kope)')
+
+    # 1. speech speed and length
+    wj = glob.glob(os.path.join(P, 'audio', '*words.json'))
+    if wj:
+        words = json.load(open(wj[0]))
+        n = len(words)
+        span = (words[-1]['e'] - words[0]['s']) if n else 0
+        # subtract pauses longer than 0.6 s (quiz pauses, beats) so only speech counts
+        gaps = sum(max(0, words[i + 1]['s'] - words[i]['e'] - 0.6) for i in range(n - 1))
+        wps = n / max(0.1, span - gaps)
+        info.append(f'hlas: {n} slov, {wps:.2f} slov/s (limit {MAX_WPS[lang]})')
+        if wps > MAX_WPS[lang]:
+            fails.append(f'hlas je prirychly: {wps:.2f} slov/s > {MAX_WPS[lang]}. Skrat text (nie zrychlit hlas), '
+                         f'--grate max 1.05 EN / 1.0 SK')
+        if short and not (SHORT_WORDS[0] <= n <= SHORT_WORDS[1]):
+            fails.append(f'Short ma {n} slov, ma mat {SHORT_WORDS[0]}-{SHORT_WORDS[1]} (40-60 s pri 2.7 slov/s)')
+    else:
+        fails.append('chyba audio/*words.json (hlas nebol zarovnany Whisperom)')
+
+    # 2. + 3. scene variety and real drawn props
+    sigs, bare = [], 0
+    shape_items = all_items = 0
+    for s in scenes:
+        types = [i.get('type', '?') for i in s.get('items', [])]
+        all_items += len(types)
+        shape_items += types.count('shape')
+        story = sorted(set(t for t in types if t not in GENERIC))
+        if not story:
+            bare += 1
+        sigs.append(tuple(sorted(set(types) - {'mascot', 'text', 'emoji', 'img', 'subbutton', 'punch'})))
+    c = Counter(sigs)
+    distinct = len(c)
+    info.append(f'scen: {len(scenes)}, roznych zostav: {distinct}, scen bez kresleneho rekvizitu: {bare}, '
+                f'plochych tvarov: {shape_items}/{all_items}')
+    top, top_n = c.most_common(1)[0]
+    if top_n > 3:
+        fails.append(f'ta ista zostava sceny sa opakuje {top_n}x ({", ".join(top) or "prazdna"}); max 3x')
+    if distinct < max(4, round(len(scenes) * 0.6)):
+        fails.append(f'malo roznych scen: {distinct} z {len(scenes)} (treba aspon 60 % roznych)')
+    if bare > len(scenes) * 0.25:
+        fails.append(f'{bare} z {len(scenes)} scen nema ziadny kresleny rekvizit z props.py (len pozadie/tvary/Nori)')
+    if all_items and shape_items / all_items > 0.35:
+        fails.append(f'obraz je hlavne z plochych tvarov ({shape_items}/{all_items} poloziek su "shape"); '
+                     f'nakresli rekvizity do props.py')
+    for i in range(1, len(sigs)):
+        if sigs[i] == sigs[i - 1] and scenes[i].get('cam') == scenes[i - 1].get('cam'):
+            warns.append(f'scena {i} vyzera ako {i-1} (rovnaka zostava aj kamera)')
+
+    # 4. final file
+    if not os.path.exists(a.video):
+        fails.append(f'chyba video {a.video}')
+    else:
+        w, h, dur = ffprobe(a.video)
+        info.append(f'video: {w}x{h}, {dur:.1f} s')
+        if short and (w, h) != (1080, 1920):
+            fails.append(f'Short ma byt 1080x1920, je {w}x{h}')
+        if short and not (35 <= dur <= 61):
+            fails.append(f'Short ma {dur:.1f} s, ma mat 35-60 s')
+        if not short and dur < 300:
+            warns.append(f'dlhe video ma len {dur/60:.1f} min')
+        # repeated pictures in the real output: a frame every 2 s compared with all non-neighbouring earlier frames
+        fr = frames(a.video, 2)
+        rep = 0
+        for i in range(2, len(fr)):
+            if min(diff(fr[i], fr[j]) for j in range(0, i - 1)) < 6:
+                rep += 1
+        share = rep / max(1, len(fr) - 2)
+        info.append(f'opakovane obrazy vo videu: {rep}/{max(1, len(fr) - 2)} ({share:.0%})')
+        if share > 0.35:
+            fails.append(f'{share:.0%} zaberov je skoro rovnakych ako skorsie zabery (dookola tie iste obrazy); max 35 %')
+        # contact sheet for the agent's own visual check
+        os.makedirs(os.path.join(P, 'review'), exist_ok=True)
+        sheet = os.path.join(P, 'review', 'kontrola.jpg')
+        cols = 8 if short else 6
+        rows = max(1, int(dur // 2) // cols + 1)
+        tw = 200 if short else 320
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-vf',
+                        f'fps=1/2,scale={tw}:-2,tile={cols}x{rows}:padding=4:color=white', '-frames:v', '1',
+                        '-q:v', '4', sheet])
+        info.append(f'pozri si: {sheet} (zaber kazde 2 s)')
+
+    rep_txt = '\n'.join(['KONTROLA: ' + ('PRESLA' if not fails else 'NEPRESLA'), ''] + info +
+                        [''] + ['CHYBA  ' + f for f in fails] + ['POZOR  ' + x for x in warns])
+    open(os.path.join(P, 'review', 'kontrola.txt'), 'w').write(rep_txt + '\n')
+    print(rep_txt)
+    if a.deliver:
+        okf = os.path.join(a.deliver, 'KONTROLA_OK')
+        if fails:
+            if os.path.exists(okf):
+                os.remove(okf)
+        else:
+            open(okf, 'w').write(rep_txt + '\n')
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()

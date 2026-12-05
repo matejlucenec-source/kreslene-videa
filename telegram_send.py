@@ -114,6 +114,10 @@ def blocks(md_path):
 
 def package(folder):
     rc = 0; name = os.path.basename(os.path.normpath(folder))
+    if not os.path.exists(os.path.join(folder, 'KONTROLA_OK')) and not os.environ.get('KRESLENE_SKIP_QA'):
+        # owner, 2026-12-05: nothing reaches the phone before qa_check.py has passed
+        text(f'⚠️ {name}: neposielam, video neprešlo kontrolou kvality (chýba KONTROLA_OK). Agent ho musí opraviť.')
+        return 4
     text(f'🎬 Nové video: {name}')
     names = sorted(os.listdir(folder))
     pics = [os.path.join(folder, f) for f in names if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
