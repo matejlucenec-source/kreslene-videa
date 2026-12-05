@@ -74,6 +74,16 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   bunny     white bunny, long ears, buck tooth, puff tail   color, color2, floppy (bool: one ear flops); kf talk, hop, happy, wave
   puppy     brown puppy, floppy ears, eye patch, wagging tail   color, color2, ear; kf talk (tongue shows), hop, happy, wave
             all four: facing 1/-1, phase (offset hop/blink so a group does not move in sync); (x, y) = centre, feet at y + s/2
+  (added for Príbehobox 'What if the Sun went out?', 2026-12-05)
+  sunout    the Sun that can go out                        kf dim 0..1 (glow and rays fade, ember spots, black disc with a faint rim)
+  photons   light pulses flying from (x, y) to (x2, y2)    speed; kf cut (time: pulses born after it are missing, the tail flies on)
+  stopwatch stopwatch with a sweeping red hand            kf run (seconds shown) or rate; text under the centre
+  icecream  ice cream cone                                 color; kf melt 0..1 (scoop sags, drips run down the cone)
+  thermo    thermometer                                    kf level 0..1 (column; turns blue below 0.35), frost 0..1 (ice crystals)
+  icelid    ocean cut-away from y down: ice lid on top     kf freeze 0..1 (ice thickens, cracks); liquid water, bubbles, fish below
+  plant     potted flower, (x, y) = pot bottom             kf wilt 0..1 (stem droops, leaves brown, petals fall)
+  lamp      street lamp, (x, y) = foot                     kf on 0..1 (flickering light cone)
+  microbes  rock cross-section from y down                 glowing microbes wiggling in the cracks
   mascot spec 'helmet' (render.py): astronaut glass bubble helmet + suit collar ring; helmet colour = collar colour
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
@@ -88,8 +98,9 @@ ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', '
          'blackhole', 'voyager', 'rover', 'scope',
          'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope',
          'duck', 'kitten', 'bunny', 'puppy',
-         'bone', 'skeleton', 'marrow', 'stairs', 'detector'}
-FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
+         'bone', 'skeleton', 'marrow', 'stairs', 'detector',
+         'sunout', 'photons', 'stopwatch', 'icecream', 'thermo', 'icelid', 'plant', 'lamp', 'microbes'}
+FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city', 'icelid', 'microbes'}   # sets: no pop-in sound, fade in
 
 def _R():
     import render
@@ -1434,3 +1445,165 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                         for m in range(4): cr.line_to(ox + q * L * 0.03 * (m % 2), oy - L * 0.05 + m * L * 0.03)
                         cr.set_source_rgba(1, 0.04, 0.33, al * (1 - ph)); cr.set_line_width(lw * 1.4); cr.stroke()
             cr.restore()
+
+    elif k in ('sunout', 'photons', 'stopwatch', 'icecream', 'thermo', 'icelid', 'plant', 'lamp', 'microbes'):   # "What if the Sun went out?" (2026-12-05)
+        L = s; tt = t - t_in
+        if k == 'sunout':   # the Sun; kf dim 0..1: glow shrinks, colour sinks to a dull ember, then a black disc with a faint rim
+            d = R.clamp(kfv('dim', 0.0)); r = L / 2
+            cr.save(); cr.translate(x, y)
+            gl = (1 - d) * (1 + 0.04 * math.sin(t * 3))
+            if gl > 0.02:
+                g = cairo.RadialGradient(0, 0, r * 0.8, 0, 0, r * 1.8); g.add_color_stop_rgba(0, 1, 0.82, 0.2, 0.6 * gl); g.add_color_stop_rgba(1, 1, 0.6, 0.1, 0)
+                cr.set_source(g); cr.arc(0, 0, r * 1.8, 0, 2 * math.pi); cr.fill()
+                for j in range(12):   # rays
+                    a = j * math.pi / 6 + t * 0.3; cr.save(); cr.rotate(a)
+                    cr.move_to(r * 1.08, -r * 0.08); cr.line_to(r * (1.35 + 0.08 * math.sin(t * 4 + j)), 0); cr.line_to(r * 1.08, r * 0.08); cr.close_path()
+                    col('#ffd60a', gl); cr.fill(); cr.restore()
+            mix = lambda a_, b_: tuple(a_[i] + (b_[i] - a_[i]) * d for i in range(3))
+            c1 = mix(R.hexc('#ffd60a')[:3], (0.12, 0.08, 0.1)); c2 = mix(R.hexc('#fb8500')[:3], (0.05, 0.04, 0.06))
+            g = cairo.RadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r); g.add_color_stop_rgb(0, *c1); g.add_color_stop_rgb(1, *c2)
+            cr.arc(0, 0, r, 0, 2 * math.pi); cr.set_source(g); cr.fill_preserve(); ink(lw * 1.6)
+            if 0.3 < d < 0.95:   # dying embers
+                for j in range(9):
+                    a = j * 2.3; rr_ = r * (0.2 + 0.6 * ((j * 31) % 10) / 10)
+                    cr.new_path(); cr.arc(math.cos(a) * rr_, math.sin(a) * rr_, r * 0.05, 0, 2 * math.pi); col('#e85d04', (1 - d) * (0.5 + 0.5 * math.sin(t * 5 + j))); cr.fill()
+            if d > 0.9:
+                cr.new_path(); cr.arc(0, 0, r * 1.02, 0, 2 * math.pi); cr.set_source_rgba(0.6, 0.65, 0.8, 0.35); cr.set_line_width(lw); cr.stroke()
+            cr.restore()
+
+        elif k == 'photons':   # light pulses flying from x to x2 (fractions); kf cut 0..1: the source stops, the tail of the beam flies on
+            x2 = it.get('x2', 0.9) * W; y2 = it.get('y2', it.get('y', 0.5)) * H; cut = kfv('cut', -1.0)
+            n = 14; sp = it.get('speed', 0.35)
+            for j in range(n):
+                ph = (tt * sp + j / n) % 1
+                born = tt - ph / sp   # when this pulse left the source
+                if cut >= 0 and born > cut: continue
+                px, py = x + (x2 - x) * ph, y + (y2 - y) * ph
+                g = cairo.RadialGradient(px, py, 0, px, py, L * 0.06); g.add_color_stop_rgba(0, 1, 0.95, 0.6, 0.95); g.add_color_stop_rgba(1, 1, 0.85, 0.2, 0)
+                cr.set_source(g); cr.arc(px, py, L * 0.06, 0, 2 * math.pi); cr.fill()
+                ellipse(px, py, L * 0.035, L * 0.012); col('#fff3b0'); cr.fill()
+
+        elif k == 'stopwatch':   # stopwatch; kf run = seconds shown (hand position); text label under it
+            run = kfv('run', tt * it.get('rate', 1.0)); r = L / 2
+            cr.save(); cr.translate(x, y)
+            R.round_rect(cr, -r * 0.18, -r * 1.32, r * 0.36, r * 0.25, r * 0.05); col('#adb5bd'); cr.fill_preserve(); ink(lw)
+            cr.new_path(); cr.arc(0, 0, r, 0, 2 * math.pi); col('#e9ecef'); cr.fill_preserve(); ink(lw * 1.8)
+            cr.new_path(); cr.arc(0, 0, r * 0.86, 0, 2 * math.pi); col('#ffffff'); cr.fill()
+            for j in range(60):
+                a = j * math.pi / 30; l_ = 0.12 if j % 5 == 0 else 0.05
+                cr.move_to(math.sin(a) * r * 0.84, -math.cos(a) * r * 0.84); cr.line_to(math.sin(a) * r * (0.84 - l_), -math.cos(a) * r * (0.84 - l_))
+                cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(lw * (1.2 if j % 5 == 0 else 0.6)); cr.stroke()
+            a = run / 60 * 2 * math.pi
+            cr.move_to(0, 0); cr.line_to(math.sin(a) * r * 0.78, -math.cos(a) * r * 0.78); col('#e63946'); cr.set_line_width(lw * 1.6); cr.stroke()
+            cr.new_path(); cr.arc(0, 0, r * 0.06, 0, 2 * math.pi); col('#e63946'); cr.fill()
+            if it.get('text'):
+                cr.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(r * 0.32)
+                ex = cr.text_extents(it['text']); cr.move_to(-ex.width / 2 - ex.x_bearing, r * 0.5); col('#1b263b'); cr.show_text(it['text'])
+            cr.restore()
+
+        elif k == 'icecream':   # ice cream cone; kf melt 0..1 (scoop sags, drips run down)
+            m = R.clamp(kfv('melt', 0.3)); r = L * 0.3
+            cr.save(); cr.translate(x, y)
+            cr.move_to(-r * 0.9, 0); cr.line_to(0, L * 0.75); cr.line_to(r * 0.9, 0); cr.close_path(); col('#e0a458'); cr.fill_preserve()
+            cr.save(); cr.clip_preserve()
+            for j in range(-4, 5):
+                cr.move_to(j * r * 0.35 - r * 0.4, 0); cr.line_to(j * r * 0.35 + r * 0.6, L * 0.75); cr.move_to(j * r * 0.35 + r * 0.4, 0); cr.line_to(j * r * 0.35 - r * 0.6, L * 0.75)
+            cr.set_source_rgba(*R.INK, 0.3); cr.set_line_width(lw * 0.7); cr.stroke(); cr.restore()
+            cr.move_to(-r * 0.9, 0); cr.line_to(0, L * 0.75); cr.line_to(r * 0.9, 0); cr.close_path(); ink(lw * 1.4)
+            sag = m * r * 0.35
+            cr.new_path(); cr.move_to(-r * 1.05, 0)
+            cr.curve_to(-r * 1.2, -r * (1.3 - m * 0.4), r * 1.2, -r * (1.3 - m * 0.4), r * 1.05, 0)
+            for j in range(5):   # wavy drippy bottom edge
+                cx_ = r * 1.05 - (j + 0.5) * r * 0.42; cr.curve_to(cx_ + r * 0.1, sag + r * 0.15, cx_ - r * 0.1, sag + r * 0.15, cx_ - r * 0.21, 0)
+            cr.close_path(); col(it.get('color', '#ff8fab')); cr.fill_preserve(); ink(lw * 1.4)
+            for j in range(3):   # drips sliding down the cone
+                ph = (tt * 0.25 + j / 3) % 1; dx = (j - 1) * r * 0.5; ln = m * (0.2 + 0.8 * ph) * L * 0.35
+                R.round_rect(cr, dx - r * 0.07, r * 0.05, r * 0.14, ln, r * 0.07); col(it.get('color', '#ff8fab')); cr.fill_preserve(); ink(lw * 0.8)
+            ellipse(-r * 0.35, -r * 0.75, r * 0.2, r * 0.1); cr.set_source_rgba(1, 1, 1, 0.6); cr.fill()
+            cr.restore()
+
+        elif k == 'thermo':   # thermometer; kf level 0..1 (red column height), frost 0..1 (ice crystals grow on the glass)
+            lv = R.clamp(kfv('level', 0.8)); fr = R.clamp(kfv('frost', 0.0)); h_ = L; w_ = L * 0.16
+            cr.save(); cr.translate(x, y)
+            R.round_rect(cr, -w_ / 2, -h_ / 2, w_, h_ * 0.9, w_ / 2); col('#f8f9fa'); cr.fill_preserve(); ink(lw * 1.4)
+            cr.new_path(); cr.arc(0, h_ * 0.42, w_ * 0.85, 0, 2 * math.pi); c = '#4cc9f0' if lv < 0.35 else '#e63946'; col(c); cr.fill_preserve(); ink(lw * 1.4)
+            top = h_ * 0.42 - lv * h_ * 0.8
+            R.round_rect(cr, -w_ * 0.22, top, w_ * 0.44, h_ * 0.42 - top, w_ * 0.2); col(c); cr.fill()
+            for j in range(9):
+                yy = -h_ * 0.38 + j * h_ * 0.09; cr.move_to(w_ * 0.5, yy); cr.line_to(w_ * (0.85 if j % 2 == 0 else 0.7), yy)
+                cr.set_source_rgba(*R.INK, 0.7); cr.set_line_width(lw); cr.stroke()
+            if fr > 0.02:   # frost crystals
+                rs = np.random.RandomState(5)
+                for j in range(int(26 * fr)):
+                    px, py = (rs.rand() - 0.5) * w_ * 1.6, (rs.rand() - 0.5) * h_ * 0.95; sz = w_ * (0.15 + rs.rand() * 0.25)
+                    for a in range(3):
+                        an = a * math.pi / 3 + rs.rand(); cr.move_to(px - math.cos(an) * sz, py - math.sin(an) * sz); cr.line_to(px + math.cos(an) * sz, py + math.sin(an) * sz)
+                    cr.set_source_rgba(0.85, 0.95, 1, 0.9); cr.set_line_width(lw * 0.9); cr.stroke()
+            cr.restore()
+
+        elif k == 'icelid':   # ocean cut-away from y down: dark sky, ice sheet (kf freeze 0..1 grows thicker), liquid water below with drifting fish/bubbles
+            fz = R.clamp(kfv('freeze', 0.6)); top = y
+            g = cairo.LinearGradient(0, top, 0, H); g.add_color_stop_rgb(0, *R.hexc('#0077b6')[:3]); g.add_color_stop_rgb(1, *R.hexc('#03045e')[:3])
+            cr.rectangle(-W * 0.3, top, W * 1.6, H * 1.3); cr.set_source(g); cr.fill()
+            th = fz * L * 0.22
+            if th > 1:
+                cr.new_path(); cr.move_to(-W * 0.3, top)
+                for j in range(25): cr.line_to(-W * 0.3 + j * W * 0.068, top + th * (0.85 + 0.15 * math.sin(j * 1.7)))
+                cr.line_to(W * 1.3, top); cr.close_path(); col('#caf0f8'); cr.fill_preserve(); ink(lw * 1.2)
+                for j in range(6):   # cracks in the ice
+                    cx_ = W * (0.1 + j * 0.16); cr.move_to(cx_, top); cr.line_to(cx_ + W * 0.02, top + th * 0.5); cr.line_to(cx_ - W * 0.01, top + th * 0.8)
+                    cr.set_source_rgba(0.35, 0.6, 0.75, 0.8); cr.set_line_width(lw * 0.8); cr.stroke()
+            rs = np.random.RandomState(9)
+            for j in range(16):   # bubbles rising in the liquid water under the lid
+                ph = (tt * 0.2 + rs.rand()) % 1; bx = rs.rand() * W; by = H - ph * (H - top - th - L * 0.02)
+                cr.new_path(); cr.arc(bx + math.sin(t * 2 + j) * W * 0.01, by, L * 0.012, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.5 * (1 - ph)); cr.set_line_width(lw * 0.7); cr.stroke()
+            for j in range(3):   # small fish swimming
+                fx = ((tt * 0.06 * (1 + j * 0.4) + j * 0.37) % 1.2 - 0.1) * W; fy = top + th + (0.3 + j * 0.22) * (H - top - th) * 0.8
+                ellipse(fx, fy, L * 0.04, L * 0.018); col(['#ffb703', '#fb8500', '#8ecae6'][j]); cr.fill_preserve(); ink(lw * 0.7)
+                cr.move_to(fx - L * 0.035, fy); cr.line_to(fx - L * 0.065, fy - L * 0.02 * (1 + 0.3 * math.sin(t * 8 + j))); cr.line_to(fx - L * 0.065, fy + L * 0.02); cr.close_path(); cr.fill()
+
+        elif k == 'plant':   # potted flower; kf wilt 0..1 (stem droops, leaves turn brown, petals fall)
+            wl = R.clamp(kfv('wilt', 0.0)); h_ = L; sway = math.sin(t * 1.5) * 0.04 * (1 - wl)
+            cr.save(); cr.translate(x, y)   # (x, y) = pot bottom centre
+            cr.move_to(-L * 0.22, 0); cr.line_to(-L * 0.28, -L * 0.3); cr.line_to(L * 0.28, -L * 0.3); cr.line_to(L * 0.22, 0); cr.close_path(); col('#bc6c25'); cr.fill_preserve(); ink(lw * 1.3)
+            green = tuple(a_ + (b_ - a_) * wl for a_, b_ in zip(R.hexc('#52b788')[:3], R.hexc('#8d6e45')[:3]))
+            bend = wl * 1.3 + sway
+            ex, ey = math.sin(bend) * h_ * 0.6, -L * 0.3 - math.cos(bend) * h_ * 0.6
+            cr.move_to(0, -L * 0.3); cr.curve_to(0, -L * 0.3 - h_ * 0.35, ex * 0.4, ey + h_ * 0.1, ex, ey); cr.set_source_rgb(*green); cr.set_line_width(lw * 3); cr.stroke()
+            for q in (-1, 1):
+                cr.save(); cr.translate(0, -L * 0.3 - h_ * 0.25); cr.rotate(q * (0.9 + wl * 0.8)); ellipse(q * L * 0.0, -L * 0.12, L * 0.06, L * 0.14)
+                cr.set_source_rgb(*green); cr.fill_preserve(); ink(lw); cr.restore()
+            for j in range(6):
+                fall = R.clamp(wl * 1.5 - j * 0.12)
+                a = j * math.pi / 3 + bend; px = ex + math.sin(a) * L * 0.1; py = ey - math.cos(a) * L * 0.1 + fall * L * 0.6
+                ellipse(px, py, L * 0.07, L * 0.07); col('#ff70a6', 1 - fall * 0.6); cr.fill_preserve(); ink(lw * 0.8, 1 - fall * 0.6)
+            cr.new_path(); cr.arc(ex, ey, L * 0.06, 0, 2 * math.pi); col('#ffd166'); cr.fill_preserve(); ink(lw)
+            cr.restore()
+
+        elif k == 'lamp':   # street lamp, (x, y) = foot; light cone with a soft flicker; on 0..1
+            on = R.clamp(kfv('on', 1.0)); h_ = L
+            cr.save(); cr.translate(x, y)
+            if on > 0.02:
+                fl = on * (0.85 + 0.15 * math.sin(t * 13 + x))
+                cr.move_to(-L * 0.02, -h_ * 0.9); cr.line_to(-L * 0.35, 0); cr.line_to(L * 0.45, 0); cr.line_to(L * 0.18, -h_ * 0.9); cr.close_path()
+                g = cairo.LinearGradient(0, -h_ * 0.9, 0, 0); g.add_color_stop_rgba(0, 1, 0.9, 0.5, 0.45 * fl); g.add_color_stop_rgba(1, 1, 0.9, 0.5, 0.05); cr.set_source(g); cr.fill()
+            cr.rectangle(-L * 0.025, -h_, L * 0.05, h_); col('#343a40'); cr.fill_preserve(); ink(lw)
+            cr.move_to(0, -h_); cr.curve_to(L * 0.05, -h_ * 1.08, L * 0.15, -h_ * 1.06, L * 0.16, -h_ * 0.98); cr.set_source_rgba(0.2, 0.23, 0.25, 1); cr.set_line_width(L * 0.04); cr.stroke()
+            R.round_rect(cr, L * 0.04, -h_ * 0.98, L * 0.24, L * 0.08, L * 0.03); col('#495057'); cr.fill_preserve(); ink(lw)
+            ellipse(L * 0.16, -h_ * 0.9, L * 0.09, L * 0.03); col('#fff3b0' if on > 0.5 else '#6c757d'); cr.fill()
+            cr.restore()
+
+        elif k == 'microbes':   # rock cross-section from y down with tiny glowing microbes wiggling in cracks
+            g = cairo.LinearGradient(0, y, 0, H); g.add_color_stop_rgb(0, *R.hexc('#6c584c')[:3]); g.add_color_stop_rgb(1, *R.hexc('#3d2c23')[:3])
+            cr.rectangle(-W * 0.3, y, W * 1.6, H * 1.3); cr.set_source(g); cr.fill()
+            rs = np.random.RandomState(12)
+            for j in range(18):   # rock layers and cracks
+                cy_ = y + (j + 1) * (H - y) / 19
+                cr.move_to(-W * 0.1, cy_)
+                for m in range(8): cr.line_to(m * W / 7, cy_ + (rs.rand() - 0.5) * L * 0.05)
+                cr.set_source_rgba(0, 0, 0, 0.25); cr.set_line_width(lw * 0.8); cr.stroke()
+            for j in range(22):
+                mx = rs.rand() * W; my = y + (0.1 + 0.85 * rs.rand()) * (H - y); wig = math.sin(t * 4 + j) * L * 0.01
+                g2 = cairo.RadialGradient(mx, my, 0, mx, my, L * 0.06); g2.add_color_stop_rgba(0, 0.45, 1, 0.6, 0.55); g2.add_color_stop_rgba(1, 0.45, 1, 0.6, 0)
+                cr.set_source(g2); cr.arc(mx, my, L * 0.06, 0, 2 * math.pi); cr.fill()
+                cr.save(); cr.translate(mx + wig, my); cr.rotate(j + t * 0.5); ellipse(0, 0, L * 0.025, L * 0.011); col('#80ffdb'); cr.fill_preserve(); ink(lw * 0.6); cr.restore()

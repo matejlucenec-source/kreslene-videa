@@ -1,0 +1,1 @@
+[{"type":"space"},{"type":"sunout","x":0.36,"y":0.6,"s":0.5,"kf":{"dim":[[0,0.55]]}},{"type":"photons","x":0.58,"y":0.6,"x2":0.86,"s":0.6},{"type":"planet","kind":"earth","x":0.86,"y":0.6,"s":0.16},{"type":"stopwatch","x":0.5,"y":0.86,"s":0.22,"text":"8:20","kf":{"run":[[0,20]]}}]
