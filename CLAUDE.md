@@ -103,6 +103,7 @@ Ubuntu, AGENTS.md), started by the owner. Each makes only its own channels/serie
 - Renders: in the cloud (2 CPUs) one after the other. On the owner's PC (12 threads; 24.8 fps alone, 2 x 22.4 fps together)
   at most two renders at the same time in total, across both agents; never run voice.py (Whisper) during renders there.
 Keep a log in topics_done.md (date, channel/series, topic, who made it, where the topic came from); plan.md keeps the owner's decisions.
+PREHLAD.md (Slovak) is the owner's one-page overview of all of this; update it whenever the schedule, channels or hand-over change.
 
 ## Every video, no exceptions (owner, 2026-12-05: "the videos must be top viral")
 1. HOOK: the first spoken words and frame 0 are the strongest claim/picture of the video (see "Shorts, first second").

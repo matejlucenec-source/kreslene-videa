@@ -1,0 +1,61 @@
+# Prehľad: kto čo robí, kedy a kam sa čo ukladá
+Stav k 5. 12. 2026. Podrobné pravidlá: `CLAUDE.md` (pre všetkých) a `AGENTS.md` (pre ChatGPT/Codex). Ak sa niečo líši, platí CLAUDE.md.
+
+## 1. Kanály a série
+| Kanál / séria | Jazyk | Čo to je | Kto robí | Kedy |
+|---|---|---|---|---|
+| **Get New Infos** | EN | dlhé video 8–10 min + náhľad + vlastný Short | ChatGPT/Codex na PC | každý deň |
+| **Naučíme sa** | SK | to isté po slovensky (dlhé + náhľad + Short) | ChatGPT/Codex na PC | každý deň |
+| **Quietly Legendary** | EN | skutočné príbehy, hrdinovia, strašidelné skutočné udalosti | ChatGPT/Codex | každý deň |
+| **Príbehobox** („Čo ak…?“ / „What if…?“) | EN + SK | krátke 9:16 Shorty 40–60 s; EN ide na Get New Infos, SK na Naučíme sa (aj na druhý IG) | Claude | každý deň ráno |
+| **StoryBox** | EN | detské video so zvieratkami (Made for Kids) | Claude | každý druhý deň (5.12., 7.12., 9.12., …) |
+
+Výnimka 5. 12.: Príbehobox urobil Claude (oceľové kosti), StoryBox tiež Claude (káčatká).
+
+## 2. Denný časový plán (čas Bratislava)
+| Čas | Čo sa deje | Kde |
+|---|---|---|
+| **5:12** | Claude: ranný beh (naplánovaná úloha „Denne Pribehobox + StoryBox (Claude)“). Téma z vidIQ + webu → scenár EN + SK → nezávislá kontrola → hlas → kreslené scény → render → obaly → pošle do chatu | cloud Anthropicu |
+| počas dňa | ChatGPT/Codex: Get New Infos + Naučíme sa + Quietly Legendary. Spúšťa ho majiteľ príkazom v Ubuntu: `cd /mnt/c/Users/inzer/Documents/kreslene-videa && codex` | PC majiteľa (WSL Ubuntu) |
+| **17:47, 20:47, 23:47** | Claude: úloha „Odoslanie videi od ChatGPT do mobilu“ pozrie `odovzdanie/` na PC a nové hotové videá pošle do chatu | PC majiteľa (musí byť zapnuté, aplikácia Claude otvorená) |
+
+## 3. Kam sa čo ukladá
+| Čo | Kde | Poznámka |
+|---|---|---|
+| Videá od Claude | cloud → **chat v aplikácii Claude** (mobil) | na PC sa nič neukladá |
+| Videá od ChatGPT – pracovné súbory | PC: `Documents\kreslene-videa\videos\<názov>_<jazyk>\` | nekomitujú sa do gitu |
+| Videá od ChatGPT – hotový balík | PC: `Documents\kreslene-videa\odovzdanie\<RRRR-MM-DD>\<názov>_<jazyk>\` | mp4 + `thumbnail.png` / `cover_vertical.png` + `popisy.md` + prázdny súbor `HOTOVO` |
+| Označenie odoslaného balíka | ten istý priečinok, súbor `ODOSLANE` | zapíše ho Claude po odoslaní do mobilu |
+| Kód, pravidlá, scenáre, generátory scén | GitHub `matejlucenec-source/kreslene-videa` + kópia na PC | Claude mení cez pull request, majiteľ ho zlúči (Merge) |
+| Denník tém | `topics_done.md` | každé video: dátum, séria, téma, kto (Claude/Codex), odkiaľ téma |
+| Rozhodnutia majiteľa | `plan.md` | |
+| Google TTS kľúč | `~/.config/kreslene/google_tts_key` (v Ubuntu na PC aj v cloude) | **nikdy** do gitu, správy ani súboru |
+
+## 4. Čo musí mať KAŽDÉ video
+1. **Hook** v prvej sekunde: najsilnejší obraz + najsilnejšia veta (3 návrhy, skóre `hookscore.py`, vyberie sa najlepší).
+2. **Náhľad/obal**: dlhé video 16:9 náhľad (2–3 varianty), Short obal 1080×1920; kreslené, nie emoji.
+3. **V strede videa logo + výzva na odber** (tlačidlo SUBSCRIBE / ODBERAŤ). StoryBox: len logo, bez výzvy (detský obsah).
+4. **Kreslené scény** (Animation first): kulisa + pohyblivé rekvizity + Nori, ktorý hrá v scéne. Emoji len ako malý doplnok.
+5. **Fakty so 2–4 overenými zdrojmi** v popise. Nič nevymyslené.
+6. **Kontrola kvality**: nezávislá kontrola scenára, náhľad všetkých scén, titulky sedia so slovami, prezretie hotového videa.
+7. **Odovzdanie do mobilu**: súbory + pre KAŽDÉ video a KAŽDÚ platformu samostatná správa (YouTube / Shorts / Instagram / TikTok): názov, popis so zdrojmi a hashtagmi vnútri, tagy, ktorý obal, čas zverejnenia.
+
+## 5. Časy zverejnenia (zverejňuje majiteľ sám z mobilu)
+| Kanál | YouTube dlhé | YouTube Short | Instagram | TikTok |
+|---|---|---|---|---|
+| Naučíme sa (SK) | 15:00 | 17:00 | 18:00 | 20:00 |
+| Get New Infos (EN, US publikum) | 20:00 | 22:00 | 0:00 | 1:00 |
+| StoryBox | – | pracovné dni 17:00, víkend 9:00 („Made for kids“) | rovnako | rovnako |
+
+## 6. Čo nikto nesmie
+- Nič zverejniť ani nahrať na sociálne siete (majiteľ nahráva sám).
+- Renderovať videá bez príkazu (naplánované úlohy a „sprav to“ sú príkaz).
+- Opakovať tému z posledných ~4 týždňov (`topics_done.md`), robiť dve videá po sebe s rovnakou štruktúrou.
+- Robiť cudzie série: Claude nerobí GNI/Naučíme sa/Quietly Legendary, ChatGPT nerobí Príbehobox/StoryBox (ak majiteľ nepovie inak).
+- Dvaja naraz v jednom priečinku videa; viac ako 2 rendery naraz na PC; Whisper (voice.py) počas renderov.
+- Nebezpečné témy (aviváž, bielidlo, výzvy) inak než „prečo to nikdy nerob“ + číslo toxikologického centra (SK 02/54 77 41 66, US 1-800-222-1222).
+
+## 7. Keď niečo nejde
+- Video od ChatGPT neprišlo do mobilu → je PC zapnuté a aplikácia Claude otvorená? Je v balíku súbor `HOTOVO`? Alebo napíš Claudovi „pošli videá od ChatGPT“.
+- Ranné video od Claude neprišlo → push notifikácia povie prečo; v aplikácii Claude je beh medzi naplánovanými úlohami.
+- Zmena pravidiel → povedz Claudovi, upraví `CLAUDE.md`/`AGENTS.md` a pošle pull request na zlúčenie.

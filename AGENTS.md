@@ -2,6 +2,7 @@
 
 The rules for this repository live in **CLAUDE.md**. Read it completely before every task and follow it exactly: it is the
 owner's instruction file for every agent, not only for Claude. Reply to the owner in Slovak.
+PREHLAD.md is the short overview (who makes what, when, and where every file goes); read it at the start of every day.
 
 ## Your job (owner, 2026-12-05)
 - EVERY day: **Get New Infos** (EN) + **Naučíme sa** (SK): one topic, long video 8-10 min + 16:9 thumbnail + its own native
