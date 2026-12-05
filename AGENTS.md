@@ -21,7 +21,8 @@ explain it). Use it ONLY for **Quietly Legendary**, mainly its `documentary-mont
   ("Animation first"), so the channels keep their own recognisable look.
 - No paid providers: do not add or use paid API keys (Veo, Sora, Kling, Runway, ElevenLabs paid tiers, FAL, Replicate, ...) unless
   the owner says so in his own words for that video, with the price. Free sources only (Pexels, Pixabay, open archives, Piper or
-  Google TTS free tier).
+  Google TTS free tier). Working archives on this PC: Archive.org, Wikimedia Commons, NASA. The Library of Congress source (`loc`)
+  answers 403 here (its bot protection); skip it. Many LoC photos are also on Wikimedia Commons with the same public-domain status.
 - Footage must be reusable (public domain, CC with credit, Pexels/Pixabay licence); list credits in the description. Never present
   generated footage as real footage of a real event.
 - Finished Quietly Legendary videos go to `odovzdanie/<YYYY-MM-DD>/<slug>/` here (mp4, thumbnail, popisy.md, HOTOVO) like every other video.
@@ -29,8 +30,11 @@ explain it). Use it ONLY for **Quietly Legendary**, mainly its `documentary-mont
 ## Extra skills on this PC (owner, 2026-12-05)
 Installed in WSL under `~/skills/` by `_priprava/skilly-instalacia.sh`. Read a skill's SKILL.md before using it.
 - `~/skills/last30days-skill/skills/last30days/SKILL.md` (MIT): topic research by real engagement over the last 30 days.
-  FREE sources only (Reddit, Hacker News, Polymarket, GitHub, and YouTube if its free setup allows); never add paid keys
-  (ScrapeCreators, OpenAI, xAI, Perplexity, Apify, ...). Use it every day to rank GNI / Naučíme sa / Quietly Legendary topics,
+  FREE sources only; never add paid keys (ScrapeCreators, OpenAI, xAI, Perplexity, Apify, ...).
+  Checked on this PC 2026-12-05 (`_priprava/overenie2.sh`): YouTube (yt-dlp) and Hacker News work; Reddit is blocked from this
+  connection (reddit.com 403, the keyless search engines throttle), Polymarket is blocked by the internet provider (Slovak
+  gambling-site block). Run it as `last30days.py "<idea>" --search youtube,hackernews,reddit --quick`: Reddit is tried but a
+  run without it is fine. Do not use the logged-in Reddit session (Reddit's terms) and do not try to get around the blocks. Use it every day to rank GNI / Naučíme sa / Quietly Legendary topics,
   then verify every fact with real sources as CLAUDE.md says (engagement is not a source).
 - `~/skills/stickman-video-director/skills/directing-stickman-videos/SKILL.md` (MIT): only for the Stickman channel in the
   realistic-cartoon-video-studio repository, never for this repository's cartoon channels.

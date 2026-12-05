@@ -160,8 +160,9 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
   about 2.7 words a second (40-60 s = about 110-160 words). Opening pace: a new shot every ~2 s (about 27+ cuts a minute),
   later every 2-3 s. Pick premises with clear rules and a hidden cost from real science (time, body, senses, physics, money);
   search YouTube first and never remake an existing channel's exact episode: the formula is shared, the story is ours.
-- TOPIC RESEARCH also with last30days (free sources only: Reddit, Hacker News, Polymarket, GitHub; no paid keys) where the
-  network allows it (on the owner's PC; the cloud blocks those sites): `/last30days what if <idea>` or discovery mode
+- TOPIC RESEARCH also with last30days (free sources only, no paid keys) where the network allows it (on the owner's PC:
+  YouTube via yt-dlp and Hacker News work; Reddit and Polymarket are blocked there, so a run without them is fine; the cloud
+  blocks most of these sites): `/last30days what if <idea>` or discovery mode
   ("what's exploding in science / what if videos?"). Use it to rank ideas by real engagement, not as a source of facts.
 
 ### StoryBox (kids, Made for Kids)
