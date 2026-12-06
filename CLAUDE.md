@@ -5,7 +5,8 @@ Never render videos unless the owner explicitly says so (a scheduled run that th
 Owner, 2026-11-30: "Do not create any videos until I tell you." Choosing an idea, a style or a topic is NOT an order to make a video:
 propose, then wait for an explicit "make it" / "sprav to". No pilots, extra versions or re-renders on your own initiative.
 Reply to the owner in Slovak.
-Before every video read REPOZITARE.md (the owner's list of video repositories to build on; owner, 2026-12-06).
+Before every video read REPOZITARE.md (the owner's list of video repositories to build on; owner, 2026-12-06) and VIDEO_MAKER.md
+(video maker v2: the motion, camera, caption, sound and QA rules distilled from those repositories; motion.py, props2.py).
 
 ## Goal and strategy (read before every run)
 The goal is a channel that earns from YouTube ads: many views, distinct from other channels.
@@ -304,5 +305,6 @@ popular on their own (e.g. #space #aviation #humanbody #physics #animals), 1 for
 #vesmir #slovensko, without diacritics) + 2 global ones. Check each tag with a quick search (vidIQ/web) when unsure.
 
 ## Engine files
-voice.py (TTS + word timings, per-line pause), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
+voice.py (TTS + word timings, per-line pause), motion.py (v2 easing/spring/punch/shake), props2.py (v2 props: airliner, cabin,
+plugdoor, elephant, altimeter, pressbox, fridge, self-drawing 'draw' annotations), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).

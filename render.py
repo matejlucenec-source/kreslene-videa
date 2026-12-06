@@ -8,6 +8,8 @@ Needs <project>/audio/vo.wav and vo.words.json (voice.py). Scene format: SCENES.
 import json, math, os, re, subprocess, sys, wave, hashlib, time
 import numpy as np
 import props as PROPS
+import props2 as PROPS2
+import motion as M
 import cairo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -465,7 +467,7 @@ def draw_item(cr, it, t, ctx):
     t_in, t_out = it['_in'], it['_out']
     u = (t - t_in) / 0.38
     if u < 0 or t >= t_out + 0.25: return
-    anim = it.get('anim', 'fade' if it['type'] in PROPS.FULLFRAME else 'pop')
+    anim = it.get('anim', 'fade' if (it['type'] in PROPS.FULLFRAME or it['type'] in PROPS2.FULLFRAME or it['type'] == 'draw') else 'pop')
     pop = back_out(u, 2.4) if anim == 'pop' else elastic(u) if anim == 'bounce' else smooth(u)
     leave = smooth((t - t_out) / 0.25) if t > t_out else 0.0
     x, y = it.get('x', 0.5) * W, it.get('y', 0.5) * H
@@ -838,6 +840,8 @@ def draw_item(cr, it, t, ctx):
                 elif t >= tb: v = vb
             return v
         PROPS.draw(cr, it, t, x, y, s, W, H, kfv_p, t_in)
+    elif k in PROPS2.ITEMS:   # video maker v2 props (props2.py)
+        PROPS2.draw(cr, it, t, x, y, s, W, H, lambda key, d: M.kf_value(it.get('_kf', {}).get(key), t, it.get('ease', 'cubic_inout'), it.get(key, d)), t_in)
     elif k == 'confetti':
         d = t - t_in; rs = np.random.RandomState(int(t_in * 100) % 9999)
         if d < 3.0:
@@ -900,8 +904,27 @@ def draw_bg(cr, sc, W, H, t):
     rg = cairo.RadialGradient(W / 2, H * 0.45, min(W, H) * 0.3, W / 2, H * 0.45, max(W, H) * 0.75)
     rg.add_color_stop_rgba(0, 0, 0, 0, 0); rg.add_color_stop_rgba(1, 0, 0, 0, 0.22); cr.set_source(rg); cr.paint()
 
+_GRAIN = {}
+def grain_surface(W, H, k):
+    """precomputed paper-grain + soft vignette layer (4 variants that cycle on twos so the texture lives)"""
+    if (W, H, k) not in _GRAIN:
+        rs = np.random.RandomState(11 + k); n = rs.randint(0, 256, (H // 2, W // 2)).astype(np.uint8)
+        a = np.zeros((H // 2, W // 2, 4), np.uint8); a[..., 0] = a[..., 1] = a[..., 2] = (n.astype(np.uint16) * 10 // 255).astype(np.uint8); a[..., 3] = 10   # very light, premultiplied
+        small = cairo.ImageSurface.create_for_data(bytearray(a.tobytes()), cairo.FORMAT_ARGB32, W // 2, H // 2)
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(surf); c.scale(2, 2); c.set_source_surface(small, 0, 0); c.paint()
+        c.identity_matrix(); rg = cairo.RadialGradient(W / 2, H * 0.47, min(W, H) * 0.45, W / 2, H * 0.47, max(W, H) * 0.72)
+        rg.add_color_stop_rgba(0, 0, 0, 0, 0); rg.add_color_stop_rgba(1, 0, 0, 0, 0.16); c.set_source(rg); c.paint()
+        _GRAIN[(W, H, k)] = surf
+    return _GRAIN[(W, H, k)]
+
 # ---------------------------------------------------------------- captions
 def caption_chunks(words, max_words=3, max_chars=18):
+    merged = []   # v2: '2 400' / '10 700' spoken as one number stays one caption word
+    for w in words:
+        if merged and re.fullmatch(r'\d{1,3}', merged[-1]['w']) and re.fullmatch(r'\d{3}\W?', w['w']) and w['sent'] == merged[-1]['sent']:
+            merged[-1] = dict(merged[-1], w=merged[-1]['w'] + '\u00a0' + w['w'], e=w['e']); continue
+        merged.append(w)
+    words = merged
     chunks, cur = [], []
     for w in words:
         if cur and (len(cur) >= max_words or len(' '.join(x['w'] for x in cur + [w])) > max_chars or w['sent'] != cur[-1]['sent']):
@@ -1030,8 +1053,11 @@ def main():
             if it['type'] == 'confetti': events.append((it['_in'], 'cash_burst' if False else 'paper_burst'))
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
-            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it['type'] not in PROPS.ITEMS and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
+            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it['type'] not in PROPS.ITEMS and it['type'] not in PROPS2.ITEMS and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
             if it.get('sound'): events.append((max(sc['_t'], it['_in']), it['sound']))
+        sc['_punch'] = [(tm.resolve(a, sc['_t']), amt) for a, amt in sc.get('punch_at', [])]
+        sc['_shake'] = [tm.resolve(a, sc['_t']) for a in sc.get('shake_at', [])]
+        for tp in sc['_shake']: events.append((tp, 'thud'))
         if sc.get('cam'): sc['_cam'] = {k2: [(tm.resolve(a, sc['_t']) if a is not None else sc['_t'], v) for a, v in lst] for k2, lst in sc['cam'].items()}
     sent_bounds = sorted(tm.sent_start.items()) or [(0, 0.0)]
     def cur_sent(t):
@@ -1063,11 +1089,11 @@ def main():
             d = t - p
             if 0 <= d < 0.45:
                 k = math.exp(-d * 9); z += 0.07 * k; dx += math.sin(d * 70) * W * 0.012 * k; dy += math.cos(d * 63) * H * 0.008 * k; rot += math.sin(d * 50) * 0.02 * k
+        for tp, amt in sc.get('_punch', []): z += M.punch(t, tp - 0.12, amt)   # v2: word-anchored punch-in (lands just before the word)
+        for tp in sc.get('_shake', []):
+            a, b, c = M.shake(t, tp); dx += a * W * 0.02; dy += b * H * 0.014; rot += c * 0.02
         for key, kf in sc.get('_cam', {}).items():   # scene camera moves: x / y pan (fractions of the frame), z zoom factor
-            v = kf[0][1]
-            for (ta, va), (tb, vb) in zip(kf, kf[1:]):
-                if ta <= t < tb: v = va + (vb - va) * smooth((t - ta) / max(0.01, tb - ta))
-                elif t >= tb: v = vb
+            v = M.kf_value(kf, t, sc.get('cam_ease', 'cubic_inout'))
             if key == 'x': dx -= v * W * z
             elif key == 'y': dy -= v * H * z
             elif key == 'z': z *= v
@@ -1096,6 +1122,15 @@ def main():
                 draw_scene(cr, sc, t)   # new scene underneath, settling from 1.12 to 1
                 cr.save(); z = 1 + u * 0.35; cr.translate(W / 2, H * 0.45); cr.scale(z, z); cr.translate(-W / 2, -H * 0.45); cr.push_group(); draw_scene(cr, prev, t); cr.pop_group_to_source(); cr.paint_with_alpha(1 - u); cr.restore()
                 cr.set_source_rgba(1, 1, 1, 0.5 * math.sin(u * math.pi)); cr.paint()
+            elif tr in ('push_up', 'push_down', 'push_left'):   # v2: motivated push in the story's direction (expo)
+                e = M.expo_inout(lt / TR); dxv, dyv = {'push_up': (0, -H), 'push_down': (0, H), 'push_left': (W, 0)}[tr]
+                cr.save(); cr.translate(-dxv * e if tr == 'push_left' else 0, dyv * e if tr != 'push_left' else 0); draw_scene(cr, prev, t); cr.restore()
+                cr.save(); cr.translate(dxv * (1 - e) if tr == 'push_left' else 0, -dyv * (1 - e) if tr != 'push_left' else 0); draw_scene(cr, sc, t); cr.restore()
+            elif tr == 'iris':   # v2: clean circle reveal from a point (it 'iris_at': [x, y])
+                draw_scene(cr, prev, t); cx_, cy_ = [v * d for v, d in zip(sc.get('iris_at', [0.5, 0.45]), (W, H))]
+                r = M.cubic_out(lt / TR) * math.hypot(W, H); cr.save(); cr.arc(cx_, cy_, max(1, r), 0, 2 * math.pi); cr.clip(); draw_scene(cr, sc, t); cr.restore()
+            elif tr == 'flash':   # v2: hard cut with a white flash (for the turn)
+                draw_scene(cr, sc, t); cr.set_source_rgba(1, 1, 1, 0.85 * (1 - lt / TR)); cr.paint()
             elif tr == 'slice':
                 draw_scene(cr, prev, t); n = 6
                 for k in range(n):
@@ -1105,6 +1140,7 @@ def main():
         for p in punches:   # white flash on a punch
             d = t - p
             if 0 <= d < 0.12: cr.set_source_rgba(1, 1, 1, 0.35 * (1 - d / 0.12)); cr.paint()
+        if S.get('grain', True): cr.set_source_surface(grain_surface(W, H, int(t * 12) % 4), 0, 0); cr.paint()   # v2: paper grain on twos
         if S.get('captions', not silent): draw_caption(cr, chunks, t, W, H, cap_y, S.get('caption_color', '#ffbe0b'))
         if S.get('progress', fmt == 'short'):
             cr.rectangle(0, 0, W, H * 0.006); cr.set_source_rgba(0, 0, 0, 0.25); cr.fill()

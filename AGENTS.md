@@ -1,6 +1,6 @@
 # AGENTS.md (for OpenAI Codex / ChatGPT)
 
-The rules for this repository live in **CLAUDE.md**. Read it completely before every task and follow it exactly: it is the
+The rules for this repository live in **CLAUDE.md** (and VIDEO_MAKER.md for how videos must move and sound). Read it completely before every task and follow it exactly: it is the
 owner's instruction file for every agent, not only for Claude. Reply to the owner in Slovak.
 PREHLAD.md is the short overview (who makes what, when, and where every file goes); read it at the start of every day.
 

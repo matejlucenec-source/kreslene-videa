@@ -18,7 +18,7 @@ from collections import Counter
 
 # Item types that are not a story picture on their own (sets, plain shapes, text, the host, overlays).
 GENERIC = {'shape', 'mascot', 'text', 'emoji', 'img', 'punch', 'subbutton', 'caption', 'sky', 'room', 'hills', 'space',
-           'sea', 'city', 'road', 'desk', 'pine', 'house', 'arrow', 'label', 'title', 'countdown', 'bigtext', 'grass', 'building', 'tree'}
+           'sea', 'city', 'road', 'desk', 'pine', 'house', 'arrow', 'label', 'title', 'countdown', 'bigtext', 'grass', 'building', 'tree', 'cabin', 'draw'}
 MAX_WPS = {'en': 2.9, 'sk': 2.7}          # spoken words per second (CLAUDE.md: about 2.7 w/s)
 SHORT_WORDS = (90, 165)                    # 40-60 s Short
 
@@ -150,6 +150,31 @@ def main():
         info.append(f'opakovane obrazy vo videu: {rep}/{max(1, len(fr) - 2)} ({share:.0%})')
         if share > 0.35:
             fails.append(f'{share:.0%} zaberov je skoro rovnakych ako skorsie zabery (dookola tie iste obrazy); max 35 %')
+        # v2 (2026-12-06, idea from claude-video-2 scripts/pacing_check.py, MIT): pacing measured from the pixels, 0.1 s steps,
+        # captions masked out (they always change). A 'change' = more than 0.4 % of pixels move by more than 14 levels.
+        cw, ch = (54, 96) if short else (96, 54)
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', a.video, '-vf', f'fps=10,scale={cw}:{ch},format=gray', '-f', 'rawvideo', '-'], capture_output=True)
+        fb = r.stdout; n10 = len(fb) // (cw * ch); cap = (int(ch * 0.45), int(ch * 0.62)) if short else (int(ch * 0.8), ch)
+        def changed(i):
+            x0, x1 = fb[(i - 1) * cw * ch:i * cw * ch], fb[i * cw * ch:(i + 1) * cw * ch]; c = 0; tot = 0
+            for row in range(ch):
+                if cap[0] <= row < cap[1]: continue
+                for q in range(row * cw, (row + 1) * cw):
+                    tot += 1; c += abs(x0[q] - x1[q]) > 14
+            return c / max(1, tot) > 0.004
+        gap = best = 0; best_at = 0
+        for i in range(1, n10):
+            gap = 0 if changed(i) else gap + 1
+            if gap > best: best, best_at = gap, i
+        info.append(f'najdlhsie miesto bez pohybu: {best / 10:.1f} s (pri {best_at / 10:.1f} s)')
+        if best / 10 > 1.2:
+            fails.append(f'obraz stoji {best / 10:.1f} s (pri {best_at / 10:.1f} s); nieco sa ma hybat aspon kazdu 1 s (VIDEO_MAKER.md)')
+        if short and n10 > 3:   # loop seam: last -> first frame jump vs a normal step
+            def d(i, j): return sum(abs(fb[i * cw * ch + q] - fb[j * cw * ch + q]) for q in range(cw * ch)) / (cw * ch)
+            steps = sorted(d(i, i - 1) for i in range(1, n10, max(1, n10 // 40)))
+            seam = d(0, n10 - 1); med = steps[len(steps) // 2] or 1
+            info.append(f'slučka Shortu: skok koniec->zaciatok {seam:.1f} (bezny krok {med:.1f})')
+            if seam > med * 6: warns.append('koniec Shortu sa vizualne nenapaja na zaciatok (slučka je vidiet)')
         # contact sheet for the agent's own visual check
         os.makedirs(os.path.join(P, 'review'), exist_ok=True)
         sheet = os.path.join(P, 'review', 'kontrola.jpg')
