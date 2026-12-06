@@ -1,9 +1,11 @@
 """Quietly Legendary: 'Robert Smalls: the man who sailed a Confederate ship to freedom' (16:9 documentary from still pictures).
-Run from the repo root after voice.py:  python3 examples/ql_smalls_stills.py  -> videos/ql_smalls_en/stills.json
+Run from the repo root after voice.py:  python3 examples/ql_smalls_stills.py [en|sk]  -> videos/ql_smalls_<lang>/stills.json
+The Slovak version uses the same 84-sentence order and the same pictures (img/ is shared), with Slovak labels.
 Pictures (videos/ql_smalls_en/img/, downloaded from Wikimedia Commons; see the credits in the hand-over) are public domain
 except monument.jpg (Ken Lund, CC BY-SA 2.0). Shots are anchored on sentence numbers of script.json (0-based)."""
-import json, os
-P = 'videos/ql_smalls_en'
+import json, os, sys
+LANG = sys.argv[1] if len(sys.argv) > 1 else 'en'
+P = f'videos/ql_smalls_{LANG}'
 W = json.load(open(f'{P}/audio/vo.words.json'))
 start = {}
 for w in W: start[w['sent']] = min(start.get(w['sent'], 1e9), w['s'])
@@ -66,6 +68,7 @@ SHOTS = [
     (81, 'smalls_brady.jpg', 'in', [0.5, 0.22], 1.7, None),
     (83, 'smalls_harper.jpg', 'out', [0.5, 0.33], 1.3, None),
 ]
+SKL = {'Charleston Harbor, May 1862': 'Prístav Charleston, máj 1862', 'Beaufort, South Carolina': 'Beaufort, Južná Karolína', 'The Planter': 'Planter', '12 May 1862': '12. mája 1862', '3 a.m.': '3:00 ráno', 'North Atlantic Wharf': 'Severoatlantické mólo', 'Fort Sumter, 4:15 a.m.': 'Fort Sumter, 4:15 ráno', 'The Union blockade': 'Blokáda Únie', "Harper's Weekly, 14 June 1862": "Harper's Weekly, 14. júna 1862", 'Beaufort, January 1864': 'Beaufort, január 1864', 'South Carolina legislature': 'Zákonodarný zbor Južnej Karolíny', 'U.S. Congressman, 1875-1887': 'Kongresman USA, 1875 – 1887'}
 shots = []
 for i, (n, img, mv, foc, z, lab) in enumerate(SHOTS):
     t0 = 0.0 if i == 0 else start[n] - 0.25
@@ -73,7 +76,7 @@ for i, (n, img, mv, foc, z, lab) in enumerate(SHOTS):
     sh = {'img': f'img/{img}', 'dur': round(t1 - t0, 2), 'move': mv, 'focus': span_frac(img, foc, z), 'zoom': z}
     z0 = Z0.get(img) or (z * 0.9 if z >= 1.8 else None)   # strong crops start already pushed in
     if z0: sh['zoom0'] = round(z0, 2); sh['focus'] = span_frac(img, foc, z0)
-    if lab: sh['label'] = lab
+    if lab: sh['label'] = SKL.get(lab, lab) if LANG == 'sk' else lab
     shots.append(sh)
 json.dump({'format': 'long', 'grade': 'sepia', 'grain': 0.05, 'vignette': 0.55, 'flicker': 0.0, 'fade': 0.8,
            'audio': 'audio/vo.wav', 'music': 'audio/music.wav', 'music_level': 0.12, 'shots': shots},
