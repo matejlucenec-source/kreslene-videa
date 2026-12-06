@@ -48,6 +48,7 @@ def main():
         v = (s.get('voice') if isinstance(s, dict) else None) or voice
         part = os.path.join(proj, 'audio', 'parts', f'vo_{i + 1:02d}.wav')
         spoken = text.strip('"“”„')
+        if isinstance(s, dict) and s.get('say'): spoken = s['say']   # pronunciation override (captions keep 'text')
         if 'Chirp3' in v or 'Wavenet' in v or 'Neural2' in v:   # Google Cloud TTS (studio voices, key in ~/.config/kreslene)
             import urllib.request, base64
             key = open(GKEY).read().strip()

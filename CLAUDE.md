@@ -107,6 +107,12 @@ Ubuntu, AGENTS.md), started by the owner. Each makes only its own channels/serie
 - Topics for Príbehobox: research on the day (one vidIQ call after vidiq_balance + web search) for "what if / what happens if" ideas
   that are breaking out; take the first that fits the "What if" rules and was not made in the last ~4 weeks (topics_done.md).
   GNI long videos and Príbehobox must not use the same topic in the same week (check topics_done.md, Codex logs there too).
+- STRONGER Príbehobox topics (owner, 2026-12-06, after 'skin 100x thicker' was "weak"): do not just take the first fitting idea.
+  From the day's data shortlist 3 candidates, score each 1-5 on (a) personal stakes for the viewer (your body, your life, your
+  money, your safety), (b) danger / shock / "I need to know" pull (e.g. what if you stayed awake for a week, drank seawater,
+  were swallowed by a whale, fell into a black hole), (c) a real, checked number for the turn, (d) absolute views of the source
+  videos (not only the outlier ratio). Take the highest total and write the three scores into the hand-over. Avoid 'a body part
+  gets a superpower' (steel bones, thick skin) and any premise of the same family as the previous 3 episodes.
 - Renders: in the cloud (2 CPUs) one after the other. On the owner's PC (12 threads; 24.8 fps alone, 2 x 22.4 fps together)
   at most two renders at the same time in total, across both agents; never run voice.py (Whisper) during renders there.
 Keep a log in topics_done.md (date, channel/series, topic, who made it, where the topic came from); plan.md keeps the owner's decisions.
@@ -178,6 +184,14 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
 - YouTube kids quality principles: no heavily promotional content, no scary/peril-for-laughs, no loud repetitive shock,
   no characters crying or in danger as the hook. Every episode must be clearly different (new game, new place, new lesson);
   never the same template with only the animal swapped. Tick "Made for kids". Keep it light (low ad revenue).
+
+### Format idea for Naučíme sa long videos (owner, 2026-12-06): "Odkiaľ to je / Prečo je všade X?"
+The owner likes the Czech channel "Odkud to je" (cartoon host; 10-16 min; "Odkud bere Action tak levné zboží?", "Proč je na každém
+rohu Dr. Max?", "Kde bere Notino levné parfémy?", "Komu patří obchod ve tvé vesnici?"). Our own take for Naučíme sa (and GNI where
+it fits): everyday business mysteries of Slovak/Central European life (chains, prices, products, who owns what), explained by
+Nori with drawn scenes and checked sources (annual reports, company registers, news). It is an IDEA for topic research, not a
+schedule: Codex may pick it when the data supports it. Never copy that channel's episodes, look or titles; facts about real
+companies must be sourced and neutral (no defamation, no claims we cannot prove); no brand logos as the main thumbnail picture.
 
 ### Quietly Legendary (true stories: heroes, eerie real events)
 - Made from still pictures with stills.py (camera moves, colour grade, grain, vignette, flicker, place/date labels, voiceover +

@@ -13,7 +13,9 @@ Reads <project>/stills.json:
               "move": "in" | "out" | "left" | "right" | "up" | "down" | "still",
               "focus": [0.5, 0.4],             point the camera drifts toward / zooms on (fractions of the picture)
               "zoom": 1.15,                    how far it pushes (1.0 = none)
-              "label": "Pripjať, 1986"}]}      optional lower-left place/date label (one short line)
+              "label": "Pripjať, 1986",        optional lower-left place/date label (one short line)
+              "zoom0": 2.0,                    optional: start already zoomed (zoom0 -> zoom), camera fixed on focus
+              "pan": [[0.2, 0.5], [0.4, 0.5]]}]}  optional: pan between two focus points at zoom
 Pictures: JPG/PNG/WebP. Use only pictures you may reuse (public domain, CC with credit, own drawings, licensed stock),
 and list the credits in the description. Never present a made-up picture as a real photo of the event.
 """
@@ -71,6 +73,11 @@ def main():
         span_x, span_y = max(0.0, iw * sc - W), max(0.0, ih * sc - H)
         cx = {'left': 1 - u, 'right': u}.get(mv, 0.5 + (fx - 0.5) * (u if mv == 'in' else 1 - u if mv == 'out' else 0)) if mv in ('left', 'right', 'in', 'out') else fx
         cy = {'up': 1 - u, 'down': u}.get(mv, 0.5 + (fy - 0.5) * (u if mv == 'in' else 1 - u if mv == 'out' else 0)) if mv in ('up', 'down', 'in', 'out') else fy
+        if sh.get('zoom0') is not None:   # start already pushed in (crop of a stereo card / one figure): zoom0 -> zoom, camera stays on focus
+            zz = float(sh['zoom0']) + (z - float(sh['zoom0'])) * u; sc = base * zz
+            span_x, span_y = max(0.0, iw * sc - W), max(0.0, ih * sc - H); cx, cy = fx, fy
+        if sh.get('pan'):   # pan between two focus points: [[x0, y0], [x1, y1]] at zoom z
+            (x0, y0), (x1, y1) = sh['pan']; cx, cy = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
         ox, oy = -span_x * min(1, max(0, cx)), -span_y * min(1, max(0, cy))
         cr.save(); cr.translate(ox, oy); cr.scale(sc, sc); cr.set_source_surface(img, 0, 0); cr.get_source().set_filter(cairo.FILTER_GOOD); cr.paint_with_alpha(alpha); cr.restore()
 

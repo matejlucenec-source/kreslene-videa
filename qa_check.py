@@ -56,7 +56,18 @@ def main():
     lang = a.lang or ('sk' if P.endswith('_sk') else 'en')
     fails, warns, info = [], [], []
 
-    sc = json.load(open(os.path.join(P, 'scenes.json')))
+    stills_mode = not os.path.exists(os.path.join(P, 'scenes.json')) and os.path.exists(os.path.join(P, 'stills.json'))
+    if stills_mode:   # Quietly Legendary documentary from still pictures (stills.py): no drawn scenes; check pictures + output
+        st = json.load(open(os.path.join(P, 'stills.json')))
+        sc = {'format': st.get('format', 'long'), 'scenes': []}
+        imgs = Counter(x['img'] for x in st['shots'])
+        info.append(f'stills: {len(st["shots"])} zaberov, {len(imgs)} roznych obrazkov, najcastejsi {imgs.most_common(1)[0][1]}x')
+        if len(imgs) < 12:
+            fails.append(f'malo roznych obrazkov: {len(imgs)} (aspon 12 pre dokument)')
+        if max(x['dur'] for x in st['shots']) > 25:
+            fails.append('niektory zaber trva viac ako 25 s')
+    else:
+        sc = json.load(open(os.path.join(P, 'scenes.json')))
     fmt = sc.get('format', 'long')
     short = fmt == 'short'
     scenes = sc['scenes']
@@ -88,6 +99,7 @@ def main():
         fails.append('chyba audio/*words.json (hlas nebol zarovnany Whisperom)')
 
     # 2. + 3. scene variety and real drawn props
+    if stills_mode: scenes = [{'items': [{'type': f'photo{i}'}]} for i in range(5)]   # sets/props checks do not apply to photo documentaries
     sigs, bare = [], 0
     shape_items = all_items = 0
     for s in scenes:

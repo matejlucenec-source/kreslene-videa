@@ -47,3 +47,8 @@ real (43x), debunking myths with basic science (Zach Star 186K in a week), every
 and 'Why do we hate our own voice' (9.7x, confirms the 3.12 topic).
 Myth or Fact? episode 2 (4.12): the owner chose the trending 'Space sounds: real or fake?' instead of the goldfish teased in
 episode 1; goldfish can come later.
+
+## Owner, 2026-12-06 (live)
+- Long GNI / Naučíme sa videos stay with Codex. Quietly Legendary: Claude made one today on request (Robert Smalls); the split stays as it is unless the owner says otherwise.
+- Príbehobox stays EN + SK. The owner found 'skin 100x thicker' weak (topic, voice/tempo, hook); he chose only "stronger topics" as a rule change (CLAUDE.md: shortlist 3, score stakes/shock/number/views).
+- Format idea noted in CLAUDE.md: "Odkiaľ to je / Prečo je všade X?" (like the Czech channel "Odkud to je") for Naučíme sa long videos.
