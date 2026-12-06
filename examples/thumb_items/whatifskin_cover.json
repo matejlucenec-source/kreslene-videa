@@ -1,0 +1,3 @@
+[{"type":"bathscale","x":0.5,"y":0.88,"s":0.6,"load":1},
+ {"type":"mascot","who":"host","talk":false,"x":0.5,"y":0.88,"s":0.4,"expr":"wow","pose":"up","spec":{"shirt":"#06d6a0","hair":"#5a3825","skin":"#9c8f80","hands_skin":"#9c8f80"}},
+ {"type":"mosquito","x":0.8,"y":0.5,"s":0.3,"facing":-1,"bend":1,"land":1}]

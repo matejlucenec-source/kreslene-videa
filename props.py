@@ -68,6 +68,15 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   marrow    bone cross-section, red marrow makes red cells that drift out   steel (bool: solid metal, no cells); kf flow 0..1
   stairs    staircase rising to the right, (x, y) = bottom centre   steps, rise, color
   detector  airport walk-through metal detector             kf alarm 0..1 (red light flashes, beep zigzags)
+  (added for Príbehobox 'What if your skin were 100x thicker?', 2026-12-06)
+  arm       forearm from the left edge, hand at (x, y), length s   skin; kf thick 0..1 (wrinkled hide layer grows round it), poke 0..1 with tool paper / thorn
+            (falls onto the arm; on thick skin the paper folds, the thorn snaps, a spark flashes)
+  cactus    saguaro with two arms, spines, flower; (x, y) = bottom centre, height s   color; kf squish 0..1 (wobbles)
+  mosquito  side-view mosquito with buzzing wings           facing; kf bend 0..1 (needle bends into a zigzag), land 0..1 (stops bobbing)
+  skinlayers skin cross-section: fat, dermis (nerve endings, sweat gland + duct, hair), epidermis   kf thick 0..1 (hide layer on top),
+            touch 0..1 (fingertip presses; signals run down the nerves unless the hide is thick), sweat 0..1 (drops rise; trapped under hide)
+  rhino     side-view rhino, length s                       facing, color; kf walk 0..1, mud 0..1 (mud coat), bugs (bool: flies circle it)
+  bathscale bathroom scale, (x, y) = top surface centre     kf load 0..1 (needle swings to the end, shakes, cracks)
   (added for StoryBox, 2026-12-05: a recurring animal cast for the kids channel)
   duck      duck side view, orange beak + feet            baby (bool: yellow duckling, fluffy tuft), color; kf talk (beak quacks), hop, happy, wave (wing flap)
   kitten    orange kitten, pointy ears, whiskers, curly tail   color, color2 (tummy/muzzle); kf talk, hop, happy (smiling eyes), wave (paw)
@@ -88,7 +97,8 @@ ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', '
          'blackhole', 'voyager', 'rover', 'scope',
          'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope',
          'duck', 'kitten', 'bunny', 'puppy',
-         'bone', 'skeleton', 'marrow', 'stairs', 'detector'}
+         'bone', 'skeleton', 'marrow', 'stairs', 'detector',
+         'arm', 'cactus', 'mosquito', 'skinlayers', 'rhino', 'bathscale'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -1434,3 +1444,212 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                         for m in range(4): cr.line_to(ox + q * L * 0.03 * (m % 2), oy - L * 0.05 + m * L * 0.03)
                         cr.set_source_rgba(1, 0.04, 0.33, al * (1 - ph)); cr.set_line_width(lw * 1.4); cr.stroke()
             cr.restore()
+
+    elif k in ('arm', 'cactus', 'mosquito', 'skinlayers', 'rhino', 'bathscale'):   # Príbehobox 'What if your skin were 100x thicker?' (2026-12-06)
+        L = s; tt = t - t_in; HIDE, HIDE2 = '#9c8f80', '#7d7166'
+        cr.save()
+        if k == 'arm':   # forearm from the left edge, hand at (x, y); kf thick 0..1 (a wrinkled hide layer grows round it), poke 0..1 + tool paper/thorn
+            thick = R.clamp(kfv('thick', 0.0)); poke = R.clamp(kfv('poke', 0.0)); tool = it.get('tool'); skin = it.get('skin', '#f4c7a1')
+            ah = L * 0.17; th = ah * 0.85 * thick; bob = math.sin(tt * 2.2) * L * 0.006
+            cr.translate(x, y + bob)
+            def armpath():
+                cr.new_path(); R.round_rect(cr, -L * 1.6, -ah / 2, L * 1.6 + ah * 0.2, ah, ah * 0.3)
+                cr.new_sub_path(); ellipse(ah * 0.45, -ah * 0.02, ah * 0.72, ah * 0.62)
+                cr.new_sub_path(); ellipse(ah * 0.05, -ah * 0.55, ah * 0.32, ah * 0.2)   # thumb
+                for j in range(4):   # finger tips
+                    cr.new_sub_path(); ellipse(ah * 1.05, -ah * 0.42 + j * ah * 0.28, ah * 0.24, ah * 0.15)
+            armpath()
+            if th > 0.5:
+                cr.set_source_rgba(*R.INK, 1); cr.set_line_width(2 * th + lw * 2.2); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
+                col(HIDE); cr.set_line_width(2 * th); cr.stroke_preserve()
+                col(skin); cr.fill()
+                for j in range(14):   # wrinkles and plates in the hide
+                    px = -L * 1.0 + j * L * 0.075
+                    for q in (-1, 1):
+                        cr.new_path(); cr.arc(px, q * (ah / 2 + th * 0.5), th * 0.35, 0.3 if q < 0 else math.pi + 0.3, (math.pi - 0.3) if q < 0 else 2 * math.pi - 0.3)
+                        col(HIDE2, min(1, thick * 1.5)); cr.set_line_width(max(1.5, th * 0.08)); cr.stroke()
+            else:
+                col(skin); cr.fill_preserve(); ink(lw * 1.6)
+            top = -ah / 2 - th; cx_ = -L * 0.4
+            if tool and poke > 0.01:
+                hit = R.clamp((poke - 0.55) / 0.45); fall = R.clamp(poke / 0.55)
+                cr.save(); cr.translate(cx_, top - (1 - fall) * L * 0.45)
+                if tool == 'paper':
+                    hh, w2 = L * 0.34, L * 0.14; b = hit * hh * 0.55
+                    cr.new_path(); cr.move_to(-w2, 0); cr.curve_to(-w2 + b * 0.3, -hh * 0.4, -w2 + b * 1.4, -hh * 0.7, -w2 + b * 1.1, -hh)
+                    cr.line_to(w2 + b * 1.1, -hh); cr.curve_to(w2 + b * 1.4, -hh * 0.7, w2 + b * 0.3, -hh * 0.4, w2, 0); cr.close_path()
+                    col('#ffffff'); cr.fill_preserve(); ink(lw * 1.4)
+                    for j in range(4):
+                        yy = -hh * (0.3 + j * 0.15); cr.new_path(); cr.move_to(-w2 * 0.7 + b * (0.3 + j * 0.25), yy); cr.line_to(w2 * 0.7 + b * (0.3 + j * 0.25), yy)
+                        cr.set_source_rgba(0.6, 0.7, 0.9, 0.8); cr.set_line_width(lw * 0.7); cr.stroke()
+                else:   # thorn: a brown spike that snaps in two
+                    hh = L * 0.2; cr.save()
+                    if hit > 0.3:
+                        cr.translate(L * 0.08 * hit, -L * 0.1 * hit); cr.rotate(2.5 * hit)
+                    cr.new_path(); cr.move_to(-hh * 0.12, -hh * 0.45); cr.line_to(hh * 0.12, -hh * 0.45); cr.line_to(0, 0); cr.close_path(); col('#8d5524'); cr.fill_preserve(); ink(lw); cr.restore()
+                    off = -hh * 0.45 if hit <= 0.3 else -hh * 0.45 - L * 0.02
+                    cr.new_path(); cr.move_to(-hh * 0.2, off - hh * 0.6); cr.line_to(hh * 0.2, off - hh * 0.6); cr.line_to(hh * 0.12, off); cr.line_to(-hh * 0.12, off); cr.close_path(); col('#a0522d'); cr.fill_preserve(); ink(lw)
+                cr.restore()
+                if hit > 0.05 and thick > 0.4:   # 'tink' spark at the contact point
+                    a_ = 1 - R.clamp((hit - 0.05) / 0.9)
+                    for j in range(8):
+                        ang = j * math.pi / 4; r0, r1 = L * 0.03, L * (0.06 + 0.06 * hit)
+                        cr.new_path(); cr.move_to(cx_ + math.cos(ang) * r0, top + math.sin(ang) * r0); cr.line_to(cx_ + math.cos(ang) * r1, top + math.sin(ang) * r1)
+                        cr.set_source_rgba(1, 0.85, 0.1, a_); cr.set_line_width(lw * 1.4); cr.stroke()
+
+        elif k == 'cactus':   # saguaro with two arms, spines and a pink flower; (x, y) = bottom centre, height s; kf squish 0..1 (wobbles)
+            sq = R.clamp(kfv('squish', 0.0)); c = it.get('color', '#2d6a4f')
+            cr.translate(x, y); cr.scale(1 + 0.06 * sq * math.sin(tt * 14), 1 - 0.04 * sq * math.sin(tt * 14))
+            bw = L * 0.2
+            def column(x0, y0, w_, h_):
+                R.round_rect(cr, x0 - w_ / 2, y0 - h_, w_, h_, w_ / 2)
+            cr.new_path(); column(0, 0, bw, L)
+            cr.move_to(0, 0)
+            cr.new_sub_path(); R.round_rect(cr, -bw * 1.6, -L * 0.42, bw * 1.2, bw * 0.55, bw * 0.27); cr.new_sub_path(); column(-bw * 1.3, -L * 0.42 + bw * 0.5, bw * 0.55, L * 0.32)
+            cr.new_sub_path(); R.round_rect(cr, bw * 0.4, -L * 0.55, bw * 1.2, bw * 0.55, bw * 0.27); cr.new_sub_path(); column(bw * 1.3, -L * 0.55 + bw * 0.5, bw * 0.55, L * 0.28)
+            col(c); cr.fill_preserve(); ink(lw * 1.4)
+            for j in range(3):   # ribs
+                cr.new_path(); cr.move_to(-bw * 0.25 + j * bw * 0.25, -L * 0.05); cr.line_to(-bw * 0.25 + j * bw * 0.25, -L * 0.92); cr.set_source_rgba(0, 0.2, 0.1, 0.35); cr.set_line_width(lw); cr.stroke()
+            for j in range(26):   # spines
+                px = ((j * 37) % 100) / 100 * bw * 0.9 - bw * 0.45; py = -L * (0.08 + 0.85 * ((j * 53) % 100) / 100)
+                cr.new_path(); cr.move_to(px, py); cr.line_to(px + (lw * 3 if j % 2 else -lw * 3), py - lw * 2.5); cr.set_source_rgba(1, 0.97, 0.85, 1); cr.set_line_width(lw * 0.6); cr.stroke()
+            for j in range(5):
+                a = j * 2 * math.pi / 5 + tt * 0.5; cr.new_path(); ellipse(math.cos(a) * bw * 0.16, -L - bw * 0.05 + math.sin(a) * bw * 0.12, bw * 0.13, bw * 0.09); col('#ff70a6'); cr.fill_preserve(); ink(lw * 0.6)
+            cr.new_path(); cr.arc(0, -L - bw * 0.05, bw * 0.08, 0, 2 * math.pi); col('#ffd60a'); cr.fill()
+
+        elif k == 'mosquito':   # cartoon mosquito, side view, centre (x, y), size s; buzzing wings; kf bend 0..1 (the needle bends into a zigzag), land 0..1 (stops bobbing)
+            bend = R.clamp(kfv('bend', 0.0)); land = R.clamp(kfv('land', 0.0)); face = it.get('facing', 1)
+            cr.translate(x, y + math.sin(tt * 5) * L * 0.06 * (1 - land)); cr.scale(face, 1)
+            for q in (-1, 1):   # legs
+                for j in range(3):
+                    cr.new_path(); cr.move_to(-L * 0.05 + j * L * 0.08, L * 0.05); cr.line_to(-L * 0.15 + j * L * 0.1 + q * L * 0.04, L * 0.22); cr.line_to(-L * 0.2 + j * L * 0.12 + q * L * 0.06, L * 0.32)
+                    cr.set_source_rgba(*R.INK, 0.9); cr.set_line_width(lw * 0.8); cr.stroke()
+            fl = 0.35 + 0.65 * abs(math.sin(tt * 55))
+            for q in (0, 1):   # wings
+                cr.save(); cr.translate(-L * 0.02, -L * 0.06); cr.rotate(-0.5 - q * 0.35); ellipse(-L * 0.12, 0, L * 0.2, L * 0.07 * fl)
+                cr.set_source_rgba(0.85, 0.95, 1, 0.55); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.5); cr.set_line_width(lw * 0.6); cr.stroke(); cr.restore()
+            ellipse(-L * 0.18, L * 0.02, L * 0.2, L * 0.07); col('#6c584c'); cr.fill_preserve(); ink(lw)   # abdomen
+            for j in range(3):
+                cr.new_path(); cr.move_to(-L * 0.28 + j * L * 0.08, -L * 0.04); cr.line_to(-L * 0.28 + j * L * 0.08, L * 0.08); cr.set_source_rgba(1, 1, 1, 0.5); cr.set_line_width(lw * 0.9); cr.stroke()
+            ellipse(L * 0.04, 0, L * 0.08, L * 0.07); col('#7f5539'); cr.fill_preserve(); ink(lw)   # thorax
+            cr.new_path(); cr.arc(L * 0.14, L * 0.02, L * 0.055, 0, 2 * math.pi); col('#7f5539'); cr.fill_preserve(); ink(lw)   # head
+            cr.new_path(); cr.arc(L * 0.16, L * 0.0, L * 0.03, 0, 2 * math.pi); col('#d00000'); cr.fill()
+            cr.new_path(); cr.arc(L * 0.17, -L * 0.008, L * 0.01, 0, 2 * math.pi); col('#ffffff'); cr.fill()
+            # the needle (proboscis): straight down-forward, or bent in a zigzag
+            x0, y0 = L * 0.18, L * 0.05; ln = L * 0.3
+            cr.new_path(); cr.move_to(x0, y0)
+            if bend < 0.05: cr.line_to(x0 + ln * 0.35, y0 + ln * 0.94)
+            else:
+                for m in range(1, 7):
+                    u = m / 6; zz = (L * 0.04 * bend) * (1 if m % 2 else -1)
+                    cr.line_to(x0 + ln * 0.35 * u * (1 - 0.5 * bend) + zz, y0 + ln * 0.94 * u * (1 - 0.45 * bend))
+            cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.1); cr.stroke()
+
+        elif k == 'skinlayers':   # skin cross-section block: fat, dermis (nerve endings, sweat gland + duct, hair), epidermis; kf thick 0..1 (hide layer on top), touch 0..1, sweat 0..1
+            thick = R.clamp(kfv('thick', 0.0)); touch = R.clamp(kfv('touch', 0.0)); sweat = R.clamp(kfv('sweat', 0.0))
+            w_ = L; hb = L * 0.6; hid = L * 0.4 * thick; bot = hb / 2
+            cr.translate(x, y)
+            x0 = -w_ / 2; yf, yd, ye = bot - hb * 0.22, bot - hb * 0.8, bot - hb   # tops of fat, dermis, epidermis
+            topy = ye - hid
+            cr.new_path(); cr.rectangle(x0, topy, w_, bot - topy); cr.save(); cr.clip()
+            col('#ffe8a3'); cr.rectangle(x0, yf, w_, bot - yf); cr.fill()
+            for j in range(9): cr.new_path(); ellipse(x0 + w_ * (0.06 + j * 0.11), yf + hb * 0.11 + (j % 2) * hb * 0.04, w_ * 0.05, hb * 0.07); cr.set_source_rgba(0.85, 0.7, 0.3, 0.6); cr.set_line_width(lw * 0.7); cr.stroke()
+            col('#f7a9a8'); cr.rectangle(x0, yd, w_, yf - yd); cr.fill()
+            cr.new_path(); cr.move_to(x0, ye)   # epidermis with a wavy bottom edge
+            cr.line_to(x0 + w_, ye); cr.line_to(x0 + w_, yd)
+            for j in range(13): cr.line_to(x0 + w_ * (1 - j / 12), yd + math.sin(j * 1.6) * hb * 0.03)
+            cr.close_path(); col('#f4c7a1'); cr.fill()
+            if hid > 1:   # the hide: plates and wrinkles
+                col(HIDE); cr.rectangle(x0, topy, w_, hid + 1); cr.fill()
+                for j in range(int(3 + 5 * thick)):
+                    yy = topy + hid * (j + 0.5) / (3 + 5 * thick); cr.new_path(); cr.move_to(x0, yy)
+                    for m in range(9): cr.line_to(x0 + w_ * m / 8, yy + math.sin(m * 1.9 + j) * L * 0.008)
+                    col(HIDE2, 0.9); cr.set_line_width(lw * 0.9); cr.stroke()
+            # hair from a follicle
+            cr.new_path(); ellipse(x0 + w_ * 0.82, yf - hb * 0.08, w_ * 0.025, hb * 0.07); col('#c9184a', 0.7); cr.fill()
+            cr.new_path(); cr.move_to(x0 + w_ * 0.82, yf - hb * 0.1); cr.curve_to(x0 + w_ * 0.81, ye, x0 + w_ * 0.84, topy - L * 0.05, x0 + w_ * 0.88, topy - L * 0.1)
+            cr.set_source_rgba(0.17, 0.1, 0.07, 1); cr.set_line_width(lw * 1.2); cr.stroke()
+            # sweat gland coil + duct
+            gx = x0 + w_ * 0.62
+            cr.new_path()
+            for m in range(30): a = m * 0.7; cr.line_to(gx + math.cos(a) * w_ * 0.035 + m * 0.0, yf - hb * 0.05 + math.sin(a) * hb * 0.035)
+            cr.set_source_rgba(0.2, 0.45, 0.8, 0.9); cr.set_line_width(lw * 1.2); cr.stroke()
+            cr.new_path(); cr.move_to(gx, yf - hb * 0.08); cr.curve_to(gx - w_ * 0.03, yd, gx + w_ * 0.02, ye + hb * 0.05, gx, ye); cr.line_to(gx, topy)
+            cr.set_source_rgba(0.2, 0.45, 0.8, 0.7); cr.set_line_width(lw * 1.3); cr.stroke()
+            if sweat > 0.02:
+                for j in range(4):
+                    ph = (tt * 0.8 + j / 4) % 1; yy = yf - hb * 0.08 + (topy - (yf - hb * 0.08)) * ph
+                    if hid > L * 0.05 and yy < ye - hid * 0.15: continue   # trapped under the hide
+                    cr.new_path(); cr.arc(gx, yy, L * 0.012, 0, 2 * math.pi); col('#4cc9f0', sweat); cr.fill()
+            # nerve endings: yellow fibres from the bottom with bulbs just under the epidermis
+            nx = [x0 + w_ * f for f in (0.15, 0.32, 0.46)]
+            lit = touch * (1 - R.clamp((thick - 0.3) / 0.4))
+            for j, xx in enumerate(nx):
+                cr.new_path(); cr.move_to(xx - w_ * 0.03, bot); cr.curve_to(xx + w_ * 0.03, yf, xx - w_ * 0.02, yd + hb * 0.15, xx, yd + hb * 0.02)
+                cr.set_source_rgba(0.95, 0.75, 0.1, 1); cr.set_line_width(lw * 1.4); cr.stroke()
+                cr.new_path(); ellipse(xx, yd + hb * 0.0, w_ * 0.022, hb * 0.04); col('#ffd60a' if lit < 0.3 else '#fff3b0'); cr.fill_preserve(); ink(lw * 0.6)
+                if lit > 0.05:   # signals run down to the brain
+                    for m in range(3):
+                        ph = (tt * 1.5 + m / 3 + j * 0.2) % 1; yy = yd + (bot - yd) * ph
+                        cr.new_path(); cr.arc(xx + math.sin(ph * 6) * w_ * 0.01, yy, L * 0.014, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 0.6, lit * (1 - ph)); cr.fill()
+            cr.restore()
+            cr.new_path(); cr.rectangle(x0, topy, w_, bot - topy); ink(lw * 1.6)
+            if touch > 0.02:   # a fingertip presses the surface; dent rings
+                fx = x0 + w_ * 0.32; dent = touch * L * 0.02
+                cr.new_path(); ellipse(fx, topy - L * 0.08 + dent, L * 0.09, L * 0.1); col('#f4c7a1'); cr.fill_preserve(); ink(lw * 1.3)
+                for m in range(2):
+                    ph = (tt * 1.2 + m / 2) % 1; depth = (hid + hb * 0.25) * ph if thick < 0.4 else hid * 0.6 * ph
+                    cr.new_path(); ellipse(fx, topy + depth, L * 0.06 * (0.5 + ph), L * 0.015); cr.set_source_rgba(1, 1, 1, touch * (1 - ph) * 0.8); cr.set_line_width(lw); cr.stroke()
+
+        elif k == 'rhino':   # side view rhino, centre (x, y), length s; facing 1/-1; kf walk 0..1, mud 0..1 (brown mud coat), bugs (bool: flies circle it)
+            wk = R.clamp(kfv('walk', 0.0)); mud = R.clamp(kfv('mud', 0.0)); face = it.get('facing', 1); c = it.get('color', '#a5a5a5'); c2 = '#7a7a7a'
+            cr.translate(x, y + math.sin(tt * 7) * L * 0.006 * wk); cr.scale(face, 1)
+            breathe = 1 + 0.012 * math.sin(tt * 2)
+            sw = math.sin(tt * 7) * 0.25 * wk
+            for j, lx in enumerate((-0.28, 0.18, -0.2, 0.26)):   # legs (back pair darker)
+                cr.save(); cr.translate(L * lx, L * 0.08); cr.rotate(sw * (1 if j % 2 else -1))
+                R.round_rect(cr, -L * 0.065, 0, L * 0.13, L * 0.24, L * 0.04); col(c2 if j < 2 else c); cr.fill_preserve(); ink(lw * 1.2); cr.restore()
+            cr.save(); cr.scale(1, breathe); ellipse(0, 0, L * 0.4, L * 0.2); cr.restore(); col(c); cr.fill_preserve(); ink(lw * 1.5)   # body
+            cr.new_path(); cr.move_to(-L * 0.4, -L * 0.02); cr.curve_to(-L * 0.5, L * 0.02 + math.sin(tt * 4) * L * 0.02, -L * 0.48, L * 0.1, -L * 0.47, L * 0.12); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.4); cr.stroke()
+            # head
+            cr.save(); cr.translate(L * 0.36, -L * 0.02); cr.rotate(0.25 + math.sin(tt * 1.5) * 0.04)
+            cr.new_path(); cr.move_to(-L * 0.04, -L * 0.13); cr.curve_to(L * 0.12, -L * 0.14, L * 0.26, -L * 0.04, L * 0.27, L * 0.06); cr.curve_to(L * 0.26, L * 0.13, L * 0.1, L * 0.14, -L * 0.04, L * 0.1); cr.close_path()
+            col(c); cr.fill_preserve(); ink(lw * 1.4)
+            for (hx, hy, hl, hw) in ((L * 0.23, -L * 0.02, L * 0.16, L * 0.045), (L * 0.13, -L * 0.07, L * 0.08, L * 0.03)):   # horns
+                cr.new_path(); cr.move_to(hx - hw, hy); cr.curve_to(hx - hw * 0.5, hy - hl * 0.6, hx + hw * 0.3, hy - hl * 0.9, hx + hw * 0.6, hy - hl); cr.line_to(hx + hw, hy); cr.close_path(); col('#e9dcc9'); cr.fill_preserve(); ink(lw)
+            ellipse(-L * 0.02, -L * 0.15, L * 0.03, L * 0.06); col(c); cr.fill_preserve(); ink(lw)   # ear
+            blink = 1 if (tt % 3.3) > 0.12 else 0.15
+            cr.new_path(); ellipse(L * 0.08, -L * 0.04, L * 0.018, L * 0.018 * blink); col('#1b1712'); cr.fill()
+            cr.new_path(); cr.arc(L * 0.24, L * 0.07, L * 0.008, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+            cr.restore()
+            for (fx, fy) in ((-0.15, -0.18), (0.15, -0.17), (-0.32, -0.1)):   # skin folds
+                cr.new_path(); cr.move_to(L * fx, L * fy); cr.curve_to(L * (fx + 0.03), L * (fy + 0.12), L * (fx - 0.02), L * (fy + 0.25), L * (fx + 0.01), L * (fy + 0.36))
+                cr.set_source_rgba(*R.INK, 0.45); cr.set_line_width(lw * 1.1); cr.stroke()
+            if mud > 0.02:   # brown mud coat on the lower body and legs
+                for j in range(16):
+                    bx = -L * 0.42 + j * L * 0.055; by = L * (0.05 + 0.06 * math.sin(j * 1.7)) - mud * L * 0.08
+                    cr.new_path(); ellipse(bx, by + L * 0.08, L * 0.05, L * 0.08 * mud); col('#6f4518', 0.85 * mud); cr.fill()
+                for j in range(5):
+                    ph = (tt * 0.5 + j / 5) % 1; cr.new_path(); cr.arc(-L * 0.3 + j * L * 0.14, L * 0.15 + ph * L * 0.15, L * 0.012, 0, 2 * math.pi); col('#6f4518', mud * (1 - ph)); cr.fill()
+            if it.get('bugs'):
+                for j in range(4):
+                    a = tt * (3 + j) + j * 1.6; bx = math.cos(a) * L * (0.3 + 0.08 * j); by = -L * 0.25 + math.sin(a * 1.3) * L * 0.08
+                    cr.new_path(); cr.arc(bx, by, L * 0.012, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+                    for q in (-1, 1): cr.new_path(); ellipse(bx + q * L * 0.01, by - L * 0.012, L * 0.012, L * 0.006 * abs(math.sin(tt * 40))); cr.set_source_rgba(1, 1, 1, 0.8); cr.fill()
+
+        elif k == 'bathscale':   # bathroom scale, front view; (x, y) = top surface centre, width s; kf load 0..1 (needle swings to the end, shakes, cracks)
+            ld = R.clamp(kfv('load', 0.0)); w_ = L; h_ = L * 0.16
+            cr.translate(x, y)
+            R.round_rect(cr, -w_ / 2, 0, w_, h_, h_ * 0.35); col('#e9ecef'); cr.fill_preserve(); ink(lw * 1.5)
+            cr.new_path(); cr.rectangle(-w_ / 2 + h_ * 0.2, -h_ * 0.08, w_ - h_ * 0.4, h_ * 0.1); col('#ced4da'); cr.fill_preserve(); ink(lw)
+            dr = h_ * 0.33; cr.new_path(); cr.arc(0, h_ * 0.52, dr * 1.5, math.pi, 2 * math.pi); cr.close_path(); col('#fff3b0'); cr.fill_preserve(); ink(lw)
+            for j in range(9):
+                a = math.pi + j * math.pi / 8; cr.new_path(); cr.move_to(math.cos(a) * dr * 1.2, h_ * 0.52 + math.sin(a) * dr * 1.2); cr.line_to(math.cos(a) * dr * 1.45, h_ * 0.52 + math.sin(a) * dr * 1.45)
+                cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(lw * 0.7); cr.stroke()
+            a = math.pi + math.pi * min(1, ld * 1.05) + (math.sin(tt * 30) * 0.06 if ld > 0.9 else 0)
+            cr.new_path(); cr.move_to(0, h_ * 0.52); cr.line_to(math.cos(a) * dr * 1.35, h_ * 0.52 + math.sin(a) * dr * 1.35); cr.set_source_rgba(0.85, 0.1, 0.2, 1); cr.set_line_width(lw * 1.3); cr.stroke()
+            if ld > 0.95:   # cracks
+                for q in (-1, 1):
+                    cr.new_path(); cr.move_to(q * w_ * 0.2, 0); cr.line_to(q * w_ * 0.25, h_ * 0.35); cr.line_to(q * w_ * 0.22, h_ * 0.55); cr.line_to(q * w_ * 0.3, h_ * 0.9)
+                    cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.2); cr.stroke()
+        cr.restore()
