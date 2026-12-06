@@ -467,7 +467,7 @@ def draw_item(cr, it, t, ctx):
     t_in, t_out = it['_in'], it['_out']
     u = (t - t_in) / 0.38
     if u < 0 or t >= t_out + 0.25: return
-    anim = it.get('anim', 'fade' if (it['type'] in PROPS.FULLFRAME or it['type'] in PROPS2.FULLFRAME or it['type'] == 'draw') else 'pop')
+    anim = it.get('anim', 'fade' if (it['type'] in PROPS.FULLFRAME or it['type'] in PROPS2.FULLFRAME or it['type'] in ('draw', 'clip')) else 'pop')
     pop = back_out(u, 2.4) if anim == 'pop' else elastic(u) if anim == 'bounce' else smooth(u)
     leave = smooth((t - t_out) / 0.25) if t > t_out else 0.0
     x, y = it.get('x', 0.5) * W, it.get('y', 0.5) * H
@@ -840,6 +840,14 @@ def draw_item(cr, it, t, ctx):
                 elif t >= tb: v = vb
             return v
         PROPS.draw(cr, it, t, x, y, s, W, H, kfv_p, t_in)
+    elif k == 'clip':   # v2: a pre-rendered PNG sequence (blender3d.py 3D inserts); covers the frame (or width s), holds the last frame
+        d = os.path.join(HERE, it['dir']); files = _clip_files(d)
+        if files:
+            idx = min(len(files) - 1, max(0, int((t - t_in) * it.get('fps', 30) * it.get('speed', 1.0))))
+            surf = _clip_frame(files[idx]); sw, sh = surf.get_width(), surf.get_height()
+            k_ = max(W / sw, H / sh) if it.get('cover', True) else s / sw
+            cr.save(); cr.translate(x, y); cr.scale(k_, k_); cr.set_source_surface(surf, -sw / 2, -sh / 2)
+            cr.get_source().set_filter(cairo.FILTER_GOOD); cr.paint(); cr.restore()
     elif k in PROPS2.ITEMS:   # video maker v2 props (props2.py)
         PROPS2.draw(cr, it, t, x, y, s, W, H, lambda key, d: M.kf_value(it.get('_kf', {}).get(key), t, it.get('ease', 'cubic_inout'), it.get(key, d)), t_in)
     elif k == 'confetti':
@@ -903,6 +911,16 @@ def draw_bg(cr, sc, W, H, t):
     # vignette
     rg = cairo.RadialGradient(W / 2, H * 0.45, min(W, H) * 0.3, W / 2, H * 0.45, max(W, H) * 0.75)
     rg.add_color_stop_rgba(0, 0, 0, 0, 0); rg.add_color_stop_rgba(1, 0, 0, 0, 0.22); cr.set_source(rg); cr.paint()
+
+_CLIPF, _CLIPS = {}, {}
+def _clip_files(d):
+    if d not in _CLIPF: _CLIPF[d] = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith('.png')) if os.path.isdir(d) else []
+    return _CLIPF[d]
+def _clip_frame(path):
+    if path not in _CLIPS:
+        if len(_CLIPS) > 6: _CLIPS.pop(next(iter(_CLIPS)))
+        _CLIPS[path] = cairo.ImageSurface.create_from_png(path)
+    return _CLIPS[path]
 
 _GRAIN = {}
 def grain_surface(W, H, k):
@@ -1053,7 +1071,7 @@ def main():
             if it['type'] == 'confetti': events.append((it['_in'], 'cash_burst' if False else 'paper_burst'))
             if it['type'] == 'punch': punches.append(it['_in']); events.append((it['_in'], 'thud'))
             elif it['type'] == 'counter': events.append((it['_in'] + it.get('dur', 1.2), 'ding'))
-            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it['type'] not in PROPS.ITEMS and it['type'] not in PROPS2.ITEMS and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
+            elif it['type'] not in ('mascot', 'list', 'critter', 'newsmic', 'car', 'block', 'shape', 'steamburst', 'halo', 'policecap', 'tumbleweed', 'bottle', 'cateye', 'beam', 'waves', 'sky', 'cloud', 'skyring') and it['type'] not in PROPS.ITEMS and it['type'] not in PROPS2.ITEMS and it['type'] != 'clip' and it.get('sfx', True) and it['_in'] > sc['_t'] + 0.05: events.append((it['_in'], 'pop'))
             if it.get('sound'): events.append((max(sc['_t'], it['_in']), it['sound']))
         sc['_punch'] = [(tm.resolve(a, sc['_t']), amt) for a, amt in sc.get('punch_at', [])]
         sc['_shake'] = [tm.resolve(a, sc['_t']) for a in sc.get('shake_at', [])]

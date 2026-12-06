@@ -10,6 +10,14 @@ Item types (scenes.json; x, y = centre unless noted, s = size as a fraction of t
   altimeter round cockpit gauge, radius s/2              kf alt 0..1 (needle sweeps 0 -> 40,000 ft scale), danger 0..1 (red arc glows)
   pressbox  'air in a box' cross-section: a cabin-shaped box packed with air dots and thin air outside   kf squeeze 0..1, leak 0..1
   fridge    kitchen fridge, (x, y) = centre, height s  kf open 0..1 (door swings, light + cold mist inside), color
+  (added for 'What if a whale swallowed you?', 2026-12-06)
+  humpback  side-view humpback, length s                 facing; kf gulp 0..1 (jaw drops, throat pleats balloon out, water rushes in), swim 0..1 (fluke beat)
+  spermwhale side-view sperm whale (box head, narrow toothed jaw)   facing; kf swim 0..1, gulp 0..1
+  diver     scuba diver swimming, length s               facing; kf swim 0..1 (fins kick), panic 0..1 (arms flail, big eyes, fast bubbles)
+  fishschool a school of small fish swirling round (x, y), radius s   n, color; kf suck 0..1 (all fish stream into to: [x, y] and vanish)
+  underwater full-frame sea: light from above, sun shafts, drifting specks   surface (y of the surface or null), floor (y of the sand or null), deep (colour)
+  boat      small fishing boat bobbing on a wave line, length s   color, facing
+  hud       technical UI badge like '[ 38 CM ] THROAT' that types itself in   value, label, color
   draw      self-drawing annotation (arrow / circle / underline / path) that draws on over `dur` s, line boils a little
             kind, pts [[x, y], ...] in frame fractions (arrow: from -> to; circle: centre + [rx, ry]), color, width (fraction of W), dur
 """
@@ -17,8 +25,8 @@ import math
 import cairo
 import numpy as np
 
-ITEMS = {'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw'}
-FULLFRAME = {'cabin'}
+ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw'}
+FULLFRAME = {'cabin', 'underwater'}
 
 
 def _R():
@@ -83,6 +91,159 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
         cr.new_path(); cr.move_to(L * 0.05, L * 0.03); cr.line_to(-L * 0.16, L * 0.2); cr.line_to(-L * 0.22, L * 0.2); cr.line_to(-L * 0.08, L * 0.035); cr.close_path(); col('#ced4da'); cr.fill_preserve(); ink(lw * 1.2)
         R.round_rect(cr, -L * 0.1, L * 0.065, L * 0.12, L * 0.05, L * 0.022); col('#e9ecef'); cr.fill_preserve(); ink(lw * 1.2)
         cr.new_path(); ellipse(L * 0.02, L * 0.09, L * 0.008, L * 0.022); col('#495057'); cr.fill()
+
+    elif k == 'underwater':
+        top = it.get('top', '#48cae4'); deep = it.get('deep', '#03045e')
+        g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgba(0, *R.hexc(top)); g.add_color_stop_rgba(1, *R.hexc(deep))
+        cr.rectangle(-W, -H, W * 3, H * 3); cr.set_source(g); cr.fill()
+        sy = it.get('surface'); fy = it.get('floor')
+        for j in range(6):   # sun shafts swaying from the surface
+            x0 = W * (0.1 + j * 0.17) + math.sin(tt * 0.5 + j) * W * 0.04; w0 = W * (0.04 + 0.02 * (j % 3))
+            cr.new_path(); cr.move_to(x0 - w0, (sy or 0) * H); cr.line_to(x0 + w0, (sy or 0) * H); cr.line_to(x0 + w0 * 3 + W * 0.15, H); cr.line_to(x0 - w0 + W * 0.15, H); cr.close_path()
+            gg = cairo.LinearGradient(0, (sy or 0) * H, 0, H); gg.add_color_stop_rgba(0, 1, 1, 1, 0.22 + 0.06 * math.sin(tt * 1.3 + j)); gg.add_color_stop_rgba(1, 1, 1, 1, 0)
+            cr.set_source(gg); cr.fill()
+        if sy is not None:
+            cr.new_path(); cr.move_to(-W * 0.2, sy * H)
+            for j in range(41): cr.line_to(-W * 0.2 + j * W * 1.4 / 40, sy * H + math.sin(j * 0.9 + tt * 2.2) * H * 0.006)
+            cr.line_to(W * 1.2, -H); cr.line_to(-W * 0.2, -H); cr.close_path(); col(it.get('sky', '#bde0fe')); cr.fill_preserve(); cr.set_source_rgba(1, 1, 1, 0.9); cr.set_line_width(W * 0.006); cr.stroke()
+        if fy is not None:
+            cr.new_path(); cr.move_to(-W * 0.2, fy * H)
+            for j in range(21): cr.line_to(-W * 0.2 + j * W * 1.4 / 20, fy * H + math.sin(j * 1.7) * H * 0.012)
+            cr.line_to(W * 1.2, H * 2); cr.line_to(-W * 0.2, H * 2); cr.close_path(); col('#e9c46a'); cr.fill_preserve(); ink(lw)
+            for j in range(5):   # seaweed
+                bx = W * (0.08 + j * 0.21); cr.new_path(); cr.move_to(bx, fy * H)
+                for q in range(1, 9): cr.line_to(bx + math.sin(tt * 1.5 + q * 0.6 + j) * W * 0.015 * q / 4, fy * H - q * H * 0.02)
+                cr.set_source_rgba(*R.hexc('#2d6a4f')); cr.set_line_width(W * 0.012); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        rs = np.random.RandomState(4)
+        for j in range(40):   # drifting specks
+            px = (rs.rand() * W + tt * W * 0.01 * (0.5 + rs.rand())) % W; py = (rs.rand() * H - tt * H * 0.006 * (0.5 + rs.rand())) % H
+            cr.new_path(); cr.arc(px, py, W * 0.002 * (1 + rs.rand() * 2), 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.35); cr.fill()
+
+    elif k == 'humpback':
+        face = it.get('facing', 1); gp = R.clamp(kfv('gulp', 0.0)); sw_ = R.clamp(kfv('swim', 1.0))
+        cr.translate(x, y + math.sin(tt * 1.1) * L * 0.01); cr.scale(face, 1); cr.rotate(math.radians(it.get('tilt', 0)) + math.sin(tt * 0.9) * 0.02)
+        dark, light = it.get('color', '#34495e'), '#e9ecef'
+        jaw = 0.55 * R.smooth(min(1, gp * 1.6)) * (1 - R.smooth(max(0, (gp - 0.75) / 0.25)))   # opens, then snaps shut at the end
+        bulge = L * 0.16 * R.smooth(max(0, (gp - 0.2) / 0.5))
+        fl = math.sin(tt * 2.4) * 0.35 * sw_
+        cr.save(); cr.translate(-L * 0.46, -L * 0.01); cr.rotate(fl)   # flukes
+        cr.new_path(); cr.move_to(0, 0); cr.curve_to(-L * 0.05, -L * 0.02, -L * 0.1, -L * 0.1, -L * 0.13, -L * 0.13); cr.curve_to(-L * 0.08, -L * 0.07, -L * 0.07, -L * 0.03, -L * 0.04, 0)
+        cr.curve_to(-L * 0.07, L * 0.03, -L * 0.08, L * 0.07, -L * 0.13, L * 0.13); cr.curve_to(-L * 0.1, L * 0.1, -L * 0.05, L * 0.02, 0, 0); cr.close_path()
+        col(dark); cr.fill_preserve(); ink(lw * 1.3); cr.restore()
+        hx, hy = L * 0.18, L * 0.035   # jaw hinge
+        if jaw > 0.02:   # mouth inside + water rushing in
+            cr.new_path(); cr.move_to(hx, hy); cr.line_to(L * 0.52, -L * 0.01); cr.line_to(hx + math.cos(jaw) * L * 0.34, hy + math.sin(jaw) * L * 0.34); cr.close_path()
+            col('#9d0208'); cr.fill_preserve(); ink(lw * 1.2)
+            for j in range(7):   # baleen comb
+                bx = L * (0.22 + j * 0.04); cr.new_path(); cr.move_to(bx, -L * 0.0 + (bx - hx) * -0.1); cr.line_to(bx, L * 0.04); cr.set_source_rgba(0.95, 0.85, 0.6, 1); cr.set_line_width(lw); cr.stroke()
+            for j in range(10):
+                ph = (tt * 1.8 + j / 10) % 1; wx = L * (0.62 - ph * 0.4); wy = hy + math.sin(jaw * 0.5) * L * 0.15 * (0.2 + 0.8 * (j % 3) / 2)
+                cr.new_path(); cr.arc(wx, wy, L * 0.012, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.7 * (1 - ph)); cr.fill()
+        # lower jaw + throat pleats (rotates open, balloons out)
+        cr.save(); cr.translate(hx, hy); cr.rotate(jaw)
+        cr.new_path(); cr.move_to(0, 0); cr.line_to(L * 0.33, -L * 0.035); cr.curve_to(L * 0.3, L * 0.03, L * 0.15, L * 0.08 + bulge * 0.6, -L * 0.05, L * 0.08 + bulge)
+        cr.curve_to(-L * 0.2, L * 0.08 + bulge * 0.7, -L * 0.3, L * 0.05, -L * 0.32, L * 0.0); cr.close_path()
+        col(light); cr.fill_preserve(); ink(lw * 1.4)
+        for j in range(6):   # pleats
+            yy = L * 0.02 + j * (L * 0.013 + bulge * 0.12)
+            cr.new_path(); cr.move_to(-L * 0.26, yy * 0.6); cr.curve_to(-L * 0.05, yy + bulge * 0.3, L * 0.15, yy * 0.8, L * 0.28, -L * 0.01 + j * L * 0.006)
+            cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(lw * 0.8); cr.stroke()
+        cr.restore()
+        # upper body
+        cr.new_path(); cr.move_to(-L * 0.46, -L * 0.01); cr.curve_to(-L * 0.3, -L * 0.06, -L * 0.1, -L * 0.13, L * 0.12, -L * 0.11)
+        cr.curve_to(L * 0.32, -L * 0.09, L * 0.48, -L * 0.06, L * 0.53, -L * 0.012); cr.line_to(hx, hy)
+        cr.curve_to(-L * 0.05, L * 0.06, -L * 0.3, L * 0.04, -L * 0.46, L * 0.015); cr.close_path()
+        col(dark); cr.fill_preserve(); ink(lw * 1.5)
+        for j in range(5):   # knobs (tubercles) on the head
+            cr.new_path(); cr.arc(L * (0.28 + j * 0.045), -L * (0.085 - j * 0.012), L * 0.008, 0, 2 * math.pi); col(R.hexc(dark) and '#2c3e50'); cr.fill()
+        cr.new_path(); cr.move_to(-L * 0.18, -L * 0.1); cr.line_to(-L * 0.22, -L * 0.14); cr.line_to(-L * 0.25, -L * 0.095); cr.close_path(); col(dark); cr.fill_preserve(); ink(lw)   # dorsal fin
+        blink = 1 if (tt % 4.1) > 0.15 else 0.2
+        cr.new_path(); ellipse(L * 0.17, -L * 0.005, L * 0.012, L * 0.012 * blink); col('#1b1712'); cr.fill()
+        cr.save(); cr.translate(L * 0.08, L * 0.05); cr.rotate(0.5 + math.sin(tt * 1.3) * 0.12)   # long white pectoral fin
+        cr.new_path(); cr.move_to(0, 0); cr.curve_to(L * 0.03, L * 0.08, L * 0.02, L * 0.2, -L * 0.02, L * 0.26); cr.curve_to(-L * 0.05, L * 0.18, -L * 0.05, L * 0.06, 0, 0); cr.close_path()
+        col(light); cr.fill_preserve(); ink(lw * 1.2); cr.restore()
+
+    elif k == 'spermwhale':
+        face = it.get('facing', 1); sw_ = R.clamp(kfv('swim', 1.0)); gp = R.clamp(kfv('gulp', 0.0)); c = it.get('color', '#5c677d')
+        cr.translate(x, y + math.sin(tt * 1.0) * L * 0.01); cr.scale(face, 1)
+        cr.save(); cr.translate(-L * 0.47, 0); cr.rotate(math.sin(tt * 2.2) * 0.3 * sw_)
+        cr.new_path(); cr.move_to(0, 0); cr.line_to(-L * 0.12, -L * 0.1); cr.line_to(-L * 0.06, 0); cr.line_to(-L * 0.12, L * 0.1); cr.close_path(); col(c); cr.fill_preserve(); ink(lw * 1.3); cr.restore()
+        jaw = 0.4 * gp
+        cr.save(); cr.translate(L * 0.05, L * 0.07); cr.rotate(jaw)   # long narrow lower jaw with teeth
+        cr.new_path(); cr.move_to(0, 0); cr.line_to(L * 0.38, -L * 0.01); cr.line_to(L * 0.38, L * 0.025); cr.line_to(0, L * 0.04); cr.close_path(); col('#e9ecef'); cr.fill_preserve(); ink(lw * 1.2)
+        for j in range(9):
+            tx_ = L * (0.08 + j * 0.034); cr.new_path(); cr.move_to(tx_, -L * 0.005); cr.line_to(tx_ + L * 0.008, -L * 0.03); cr.line_to(tx_ + L * 0.016, -L * 0.005); cr.close_path(); col('#fffcf2'); cr.fill_preserve(); ink(lw * 0.6)
+        cr.restore()
+        cr.new_path(); cr.move_to(-L * 0.47, 0); cr.curve_to(-L * 0.3, -L * 0.06, -L * 0.15, -L * 0.1, L * 0.0, -L * 0.11)
+        cr.line_to(L * 0.38, -L * 0.11); cr.curve_to(L * 0.46, -L * 0.11, L * 0.46, L * 0.06, L * 0.4, L * 0.07); cr.line_to(L * 0.05, L * 0.07)
+        cr.curve_to(-L * 0.15, L * 0.08, -L * 0.3, L * 0.05, -L * 0.47, L * 0.01); cr.close_path(); col(c); cr.fill_preserve(); ink(lw * 1.5)
+        for j in range(4):   # wrinkles
+            cr.new_path(); cr.move_to(-L * (0.05 + j * 0.08), -L * 0.08); cr.curve_to(-L * (0.03 + j * 0.08), -L * 0.02, -L * (0.06 + j * 0.08), L * 0.02, -L * (0.04 + j * 0.08), L * 0.05)
+            cr.set_source_rgba(*R.INK, 0.3); cr.set_line_width(lw); cr.stroke()
+        blink = 1 if (tt % 3.9) > 0.15 else 0.2
+        cr.new_path(); ellipse(L * 0.05, L * 0.03, L * 0.01, L * 0.01 * blink); col('#1b1712'); cr.fill()
+
+    elif k == 'diver':
+        face = it.get('facing', 1); sw_ = R.clamp(kfv('swim', 1.0)); pn = R.clamp(kfv('panic', 0.0))
+        cr.translate(x, y + math.sin(tt * 2) * L * 0.02); cr.scale(face, 1); cr.rotate(math.radians(it.get('angle', 0)) + pn * math.sin(tt * 14) * 0.08)
+        kick = math.sin(tt * (5 + 8 * pn)) * 0.35 * max(sw_, pn)
+        for q, ph in ((-1, 0), (1, math.pi)):   # legs + fins
+            cr.save(); cr.translate(-L * 0.2, L * 0.02 * q); cr.rotate(math.pi + kick * math.cos(ph))
+            R.round_rect(cr, 0, -L * 0.035, L * 0.28, L * 0.07, L * 0.03); col('#1b1712'); cr.fill_preserve(); ink(lw)
+            cr.new_path(); cr.move_to(L * 0.26, -L * 0.04); cr.line_to(L * 0.42, -L * 0.08); cr.line_to(L * 0.42, L * 0.06); cr.line_to(L * 0.26, L * 0.04); cr.close_path(); col('#ffbe0b'); cr.fill_preserve(); ink(lw)
+            cr.restore()
+        R.round_rect(cr, -L * 0.18, -L * 0.17, L * 0.3, L * 0.09, L * 0.04); col('#adb5bd'); cr.fill_preserve(); ink(lw * 1.2)   # tank
+        R.round_rect(cr, -L * 0.22, -L * 0.08, L * 0.42, L * 0.16, L * 0.07); col('#1b1712'); cr.fill_preserve(); ink(lw * 1.2)   # body
+        cr.new_path(); cr.move_to(-L * 0.18, -L * 0.03); cr.line_to(L * 0.16, -L * 0.03); cr.set_source_rgba(*R.hexc('#3a86ff')); cr.set_line_width(L * 0.02); cr.stroke()
+        for q in (-1, 1):   # arms (flail when panicking)
+            a = 0.3 + q * 0.2 + pn * math.sin(tt * 16 + q) * 0.9
+            cr.save(); cr.translate(L * 0.12, 0); cr.rotate(a); R.round_rect(cr, 0, -L * 0.025, L * 0.2, L * 0.05, L * 0.025); col('#1b1712'); cr.fill_preserve(); ink(lw); cr.restore()
+        cr.new_path(); cr.arc(L * 0.28, -L * 0.01, L * 0.085, 0, 2 * math.pi); col('#f4a261'); cr.fill_preserve(); ink(lw * 1.2)   # head
+        R.round_rect(cr, L * 0.27, -L * 0.07, L * 0.12, L * 0.075, L * 0.025); col('#8ecae6', 0.9); cr.fill_preserve(); col('#ffbe0b'); cr.set_line_width(lw * 1.6); cr.stroke()   # mask
+        er = L * (0.012 + 0.01 * pn); cr.new_path(); cr.arc(L * 0.34, -L * 0.035, er, 0, 2 * math.pi); col('#1b1712'); cr.fill()
+        for j in range(4):   # bubbles from the regulator
+            ph = (tt * (0.8 + 1.5 * pn) + j / 4) % 1; cr.new_path(); cr.arc(L * (0.38 + math.sin(j * 2 + tt * 3) * 0.02), -L * (0.05 + ph * 0.5), L * (0.015 + 0.01 * j % 2), 0, 2 * math.pi)
+            cr.set_source_rgba(1, 1, 1, 0.8 * (1 - ph)); cr.set_line_width(lw * 0.8); cr.stroke()
+
+    elif k == 'fishschool':
+        n = it.get('n', 26); sk = R.clamp(kfv('suck', 0.0)); to = it.get('to', [0.8, 0.5]); c = it.get('color', '#ffd166')
+        rs = np.random.RandomState(7)
+        for j in range(n):
+            a = rs.rand() * 2 * math.pi + tt * (0.6 + rs.rand() * 0.3); r = L * (0.3 + 0.7 * rs.rand())
+            fx, fy = x + math.cos(a) * r, y + math.sin(a) * r * 0.55
+            d = R.clamp(sk * 1.4 - rs.rand() * 0.4)   # each fish gets pulled in a bit after the one before
+            fx, fy = fx + (to[0] * W - fx) * d * d, fy + (to[1] * H - fy) * d * d
+            if d >= 0.98: continue
+            ang = (a + math.pi / 2) if d < 0.2 else math.atan2(to[1] * H - fy, to[0] * W - fx)
+            sz = L * 0.07 * (1 - d * 0.6)
+            cr.save(); cr.translate(fx, fy); cr.rotate(ang)
+            cr.new_path(); ellipse(0, 0, sz, sz * 0.45); col(c); cr.fill_preserve(); ink(lw * 0.7)
+            cr.new_path(); cr.move_to(-sz * 0.9, 0); cr.line_to(-sz * 1.5, -sz * 0.45); cr.line_to(-sz * 1.5, sz * 0.45); cr.close_path(); col(c); cr.fill_preserve(); ink(lw * 0.7)
+            cr.new_path(); cr.arc(sz * 0.5, -sz * 0.1, sz * 0.12, 0, 2 * math.pi); col('#1b1712'); cr.fill(); cr.restore()
+
+    elif k == 'boat':
+        face = it.get('facing', 1); bob = math.sin(tt * 1.6) * L * 0.03; rock = math.sin(tt * 1.2) * 0.04
+        cr.translate(x, y + bob); cr.rotate(rock); cr.scale(face, 1)
+        R.round_rect(cr, -L * 0.1, -L * 0.3, L * 0.26, L * 0.22, L * 0.03); col('#f8f9fa'); cr.fill_preserve(); ink(lw * 1.3)   # cabin
+        cr.new_path(); cr.rectangle(-L * 0.04, -L * 0.25, L * 0.14, L * 0.08); col('#8ecae6'); cr.fill_preserve(); ink(lw)
+        cr.new_path(); cr.move_to(-L * 0.5, -L * 0.1); cr.line_to(L * 0.5, -L * 0.14); cr.line_to(L * 0.38, L * 0.08); cr.line_to(-L * 0.42, L * 0.08); cr.close_path()
+        col(it.get('color', '#e63946')); cr.fill_preserve(); ink(lw * 1.5)
+        cr.new_path(); cr.move_to(-L * 0.47, -L * 0.04); cr.line_to(L * 0.46, -L * 0.07); cr.set_source_rgba(1, 1, 1, 0.9); cr.set_line_width(lw * 1.5); cr.stroke()
+        cr.new_path(); cr.move_to(-L * 0.3, -L * 0.1); cr.line_to(-L * 0.3, -L * 0.45); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.4); cr.stroke()
+
+    elif k == 'hud':
+        u = R.clamp((t - t_in) / 0.45); val = it.get('value', ''); lab = it.get('label', ''); c = it.get('color', '#ffbe0b')
+        txt = '[ ' + val + ' ]'; size = it.get('size', 0.06) * W
+        R.set_font(cr, size); w1 = cr.text_extents(txt).x_advance; R.set_font(cr, size * 0.62); w2 = cr.text_extents(lab).x_advance if lab else 0
+        bw = (w1 + w2 + size * (1.4 if lab else 0.9)) * (0.3 + 0.7 * min(1, u * 2)); bh = size * 1.5
+        cr.translate(x, y)
+        R.round_rect(cr, -bw / 2, -bh / 2, bw, bh, size * 0.25); cr.set_source_rgba(0.04, 0.07, 0.15, 0.82); cr.fill_preserve()
+        col(c); cr.set_line_width(size * 0.07); cr.stroke()
+        n1 = int(len(txt) * R.clamp(u * 1.6)); x0 = -bw / 2 + size * 0.45
+        R.set_font(cr, size); cr.move_to(x0, size * 0.35); cr.text_path(txt[:n1]); col(c); cr.fill()
+        if lab and u > 0.5:
+            n2 = int(len(lab) * R.clamp((u - 0.5) * 2.2)); R.set_font(cr, size * 0.62); cr.move_to(x0 + w1 + size * 0.45, size * 0.3); cr.text_path(lab[:n2]); cr.set_source_rgba(1, 1, 1, 0.95); cr.fill()
+        if (tt * 2) % 1 < 0.5 and u < 1: cr.new_path(); cr.rectangle(x0 + w1 * u, -size * 0.45, size * 0.08, size * 0.85); col(c); cr.fill()
 
     elif k == 'fridge':
         op = R.clamp(kfv('open', 0.0)); c = it.get('color', '#e9ecef'); fw, fh = L * 0.5, L

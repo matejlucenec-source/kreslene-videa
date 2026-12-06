@@ -51,3 +51,25 @@ claude-video, product-launch-video, editly, revideo, manim, moviepy) may be reus
 - bradautomates/claude-video (MIT): "watch" a reference video (frames on scene changes + transcript) to study what the top
   Shorts do; never copy their episode.
 - last30days, vidIQ (one call a day), paper-lookup for sources (see AGENTS.md).
+
+## Owner's style references for Čo ak / What if (2026-12-06, analysed with vidIQ watch)
+The owner: "our What-if / bizarre-explainer videos must look like these" (Nori long videos stay as they are).
+1. youtube.com/shorts/hPNpjXvzJv0 (E-6B wire plane, 76 s): semi-realistic 3D, clay/CAD shading, no outlines, real sky/haze;
+   physics-simulated cable, x-ray/wireframe cutaways, HUD badges ("[ 4.5 MI ] ALONG THE WIRE"), continuous camera through scales,
+   shots 1.5-3.5 s, change every 1-2 s, radar-sweep wipes, whip pans; engineering puzzle -> step-by-step solution; loops.
+2. youtube.com/shorts/xAojVWydccM (SK "Čo sa stane, keď zomrieš... tvoj telefón", 46 s): flat 2D vector, thick black outlines,
+   stick bodies with big oval heads, saturated colours, checkered floors, detailed simple interiors; puppet/cut-out rig,
+   pose-to-pose snaps, sweat drops, pixel-dissolve FX; FULL-SCREEN UI MOCKUPS (phone lock screen, calendar, bank vault) between
+   cartoon shots; hard cuts every 1.5-3.5 s; 1-3 word captions; real case study (QuadrigaCX) + practical tip + follow CTA.
+3. instagram.com/reel/DgmXRfJtyZK (SK "Predstav si, že by všetky zvieratá...", 53 s): same flat 2D look; frame 0 = shocked
+   character in a busy scene with bubbles popping; 18+ hard cuts in 52 s; punch zoom-ins on punchlines; vignette darkening for the
+   dark twist; red word-highlight box on captions; SFX on EVERY pop (whoosh, ding, alert, slide whistle, applause); escalating
+   scenarios -> dark twist -> comment question.
+4. youtube.com/shorts/JhbE8_nvLs4 (PL well, 97 s): 3D cross-section of ground + house, things fall in and snap together,
+   particles/fluids (dirt, water, gravel), arrows for pressure/flow, constant vertical camera travel and macro zooms,
+   a failure -> fix micro-loop every ~3 s, frame 0 = mid-action (excavator bucket throws dirt at the camera).
+Common rules we adopt: frame 0 is MID-ACTION (never a still picture), the hook sentence is spoken over movement; a new shot or
+transformation every 1.5-2.5 s; mix cartoon acting with full-screen diagrams/UI/cross-sections; every pop has a sound; captions
+1-3 words with the spoken word highlighted; micro-loops problem -> fix; end on a question for comments.
+Engine notes: Blender (bpy 5.3) runs in the cloud: Cycles 16 samples 1080x1920 ~18 s/frame on 2 CPUs (540x960 ~4-5 s),
+Workbench ~1.5 s/frame (flat clay), EEVEE unusable without a GPU (~106 s/frame).

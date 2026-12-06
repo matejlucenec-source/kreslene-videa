@@ -1,0 +1,3 @@
+[{"type":"underwater","surface":0.04},
+ {"type":"humpback","x":0.36,"y":0.74,"s":1.45,"tilt":-35,"kf":{"gulp":[[null,0.5]]}},
+ {"type":"diver","x":0.74,"y":0.5,"s":0.42,"facing":-1,"angle":20,"kf":{"panic":[[null,1]]}}]

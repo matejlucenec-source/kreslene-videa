@@ -6,3 +6,6 @@ pip install --break-system-packages -q pycairo cairosvg piper-tts kokoro-onnx so
 mkdir -p models && for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s models/$f ] || curl -fsSL -o models/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
 [ -f assets/brand/music_loop.wav ] || python3 brand.py
 echo "ready. Keys: put the Google TTS key in ~/.config/kreslene/google_tts_key and the Upload-Post key in ~/.config/kreslene/uploadpost_key"
+
+# 3D inserts for the What-if Shorts (blender3d.py): Blender as a Python module (~300 MB), CPU Cycles
+python3 -c 'import bpy' 2>/dev/null || pip install --break-system-packages -q bpy || echo 'bpy install failed: 3D inserts unavailable'

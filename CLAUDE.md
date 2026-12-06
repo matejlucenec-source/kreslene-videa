@@ -145,6 +145,11 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
 - Bizarre hook, real science answer: "What if I drank 10 Red Bulls?", "What if the person next to me on a plane died?".
   The drawn scenes show the situation itself, step by step, and explain what really happens (body, rules, physics), with 2-4
   checked sources.
+- LOOK (owner, 2026-12-06: "make them look like my reference Shorts"): MIX of 2D cartoon story scenes and 3D inserts (blender3d.py,
+  Cycles, rendered once and shared by EN + SK) for the explanation (cross-sections, scale comparisons, physics); frame 0 is
+  MID-ACTION (never a still picture), a new shot or transformation every 1.5-2.5 s, HUD badges ('[ 50+ TONS ] ONE GULP'),
+  red word-highlight captions, a sound on every pop, 1-2 new drawn props per episode. Details and the 4 reference Shorts:
+  VIDEO_MAKER.md "Owner's style references". First episode in this style: examples/whatifwhale_scenes.py.
 - NO NORI and no host/main character in Príbehobox (owner, 2026-12-05): "just a video about something, what if..., shown
   normally". A calm narrator voice (second person, "you") over drawn scenes of the thing itself: the hole, the water, the
   body, the plane. People appear only when the story needs them (a person digging, a flight attendant), each scene with its
