@@ -5,6 +5,7 @@ Never render videos unless the owner explicitly says so (a scheduled run that th
 Owner, 2026-11-30: "Do not create any videos until I tell you." Choosing an idea, a style or a topic is NOT an order to make a video:
 propose, then wait for an explicit "make it" / "sprav to". No pilots, extra versions or re-renders on your own initiative.
 Reply to the owner in Slovak.
+Before every video read REPOZITARE.md (the owner's list of video repositories to build on; owner, 2026-12-06).
 
 ## Goal and strategy (read before every run)
 The goal is a channel that earns from YouTube ads: many views, distinct from other channels.
