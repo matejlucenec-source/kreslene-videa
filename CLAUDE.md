@@ -145,7 +145,7 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
 - Bizarre hook, real science answer: "What if I drank 10 Red Bulls?", "What if the person next to me on a plane died?".
   The drawn scenes show the situation itself, step by step, and explain what really happens (body, rules, physics), with 2-4
   checked sources.
-- LOOK (owner, 2026-12-06: "make them look like my reference Shorts"): MIX of 2D cartoon story scenes and 3D inserts (blender3d.py,
+- LOOK (owner, 2026-12-06; NO MIXING since the evening: the whole video is either 2D or 3D, see "How the owner orders a video"): 2D cartoon story scenes or 3D (blender3d.py,
   Cycles, rendered once and shared by EN + SK) for the explanation (cross-sections, scale comparisons, physics); frame 0 is
   MID-ACTION (never a still picture), a new shot or transformation every 1.5-2.5 s, HUD badges ('[ 50+ TONS ] ONE GULP'),
   red word-highlight captions, a sound on every pop, 1-2 new drawn props per episode. Details and the 4 reference Shorts:
@@ -313,3 +313,21 @@ popular on their own (e.g. #space #aviation #humanbody #physics #animals), 1 for
 voice.py (TTS + word timings, per-line pause), motion.py (v2 easing/spring/punch/shake), props2.py (v2 props: airliner, cabin,
 plugdoor, elephant, altimeter, pressbox, fridge, self-drawing 'draw' annotations), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).
+
+## How the owner orders a video (owner, 2026-12-06 evening; overrides the daily schedule)
+- NO videos until the owner writes "chcem video". The daily Claude run (Príbehobox/StoryBox, 5:12) is switched OFF.
+- NEVER mix 2D and 3D in one video: a video is either fully 2D or fully 3D (replaces the "mix" line in the What-if LOOK rule).
+- When he writes "chcem video", ask in this order, one step at a time:
+  1. Which channel? List all of them:
+     - **StoryBox**: kids' 2D animated Shorts (drawn animal cast, Made for Kids).
+     - **Get New Infos** (EN) / **Naučíme sa** (SK): educational videos, 2D or 3D, NO bizarre topics (long 8-10 min + Short).
+     - **Quietly Legendary**: true stories of heroes and eerie real events, made from archive stills with camera moves, grade and
+       narration (stills.py). Made on 2026-12-06: "The enslaved pilot who stole a Confederate ship and sailed his family to
+       freedom" (Robert Smalls, EN + SK, 16:9, ~7.5 min, 84 archive pictures).
+     - **Príbehobox**: the bizarre "Čo ak...? / What if...?" Shorts (EN on Get New Infos, SK on Naučíme sa).
+  2. 2D or 3D? (StoryBox is always 2D.)
+  3. Then propose 3-4 topics from data (vidIQ + web), each with source views and the hidden twist, and wait for his pick.
+- TOPIC FAMILY the owner wants added (Get New Infos / Naučíme sa, 2D or 3D): business stories of everyday brands, e.g.
+  "Prečo je Lidl taký úspešný?", "Kto vlastní Alzu?", "Kto vlastní Kaufland?" (and similar: Tesco, dm, Action, Temu, Shein...).
+  Facts only from annual reports, company registers and reputable news; neutral wording, no claims we cannot prove, no brand logo
+  as the main thumbnail picture (see "Odkiaľ to je" above).

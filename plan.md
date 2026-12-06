@@ -52,3 +52,5 @@ episode 1; goldfish can come later.
 - Long GNI / Naučíme sa videos stay with Codex. Quietly Legendary: Claude made one today on request (Robert Smalls); the split stays as it is unless the owner says otherwise.
 - Príbehobox stays EN + SK. The owner found 'skin 100x thicker' weak (topic, voice/tempo, hook); he chose only "stronger topics" as a rule change (CLAUDE.md: shortlist 3, score stakes/shock/number/views).
 - Format idea noted in CLAUDE.md: "Odkiaľ to je / Prečo je všade X?" (like the Czech channel "Odkud to je") for Naučíme sa long videos.
+
+- 6.12 evening: no videos until "chcem video"; daily Claude run OFF; never mix 2D and 3D; order flow + business topics (Lidl, Alza, Kaufland) in CLAUDE.md "How the owner orders a video".
