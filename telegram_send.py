@@ -6,7 +6,7 @@
     python3 telegram_send.py error "Render zlyhal: ..."      # a message starting with a warning sign
     python3 telegram_send.py video short.mp4 [--caption "..."] [--thumb cover.png]
     python3 telegram_send.py photo cover.png [--caption "..."]
-    python3 telegram_send.py blocks popisy.md               # every '## ' block of a markdown file as its own message
+    python3 telegram_send.py blocks popisy.md               # every '### ' piece (title, description, tags) as its own message
     python3 telegram_send.py package odovzdanie/2026-12-06/foo_en   # all mp4/png/jpg + popisy.md of a hand-over folder
 
 Credentials: env TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, else ~/.config/kreslene/telegram_token and telegram_chat_id.
@@ -103,13 +103,41 @@ def make_thumb(video, cover=None):
     return None
 
 
+def copybox(label, body):
+    """one message: a bold header line + the text in a <pre> box (tap to copy in Telegram)"""
+    import html
+    body = body.strip()
+    if not body: return
+    if len(body) > 3800: text(label); text(body); return
+    call('sendMessage', {'chat_id': CHAT, 'parse_mode': 'HTML', 'disable_web_page_preview': 'true',
+                         'text': f'<b>{html.escape(label)}</b>\n<pre>{html.escape(body)}</pre>'})
+
+
 def blocks(md_path):
-    cur = []
-    for line in open(md_path, encoding='utf8'):
-        if line.startswith('## ') and cur:
-            text(''.join(cur)); cur = []
-        cur.append(line.replace('## ', '', 1) if line.startswith('## ') else line)
-    if ''.join(cur).strip(): text(''.join(cur))
+    """owner, 2026-12-06: every piece is its own message. '## Platform' + '### Info|Názov|Popis|Tagy' sub-blocks:
+    Info goes as a normal message, every other sub-block as a copy box with only the text to paste.
+    Files without '### ' fall back to one message per '## ' block."""
+    src = open(md_path, encoding='utf8').read()
+    if '\n### ' not in src:
+        cur = []
+        for line in src.splitlines(True):
+            if line.startswith('## ') and cur: text(''.join(cur)); cur = []
+            cur.append(line.replace('## ', '', 1) if line.startswith('## ') else line)
+        if ''.join(cur).strip(): text(''.join(cur))
+        return
+    plat, sub, cur = '', None, []
+    def flush():
+        body = ''.join(cur).strip()
+        if sub is None or not body: return
+        if sub.lower().startswith('info'): text(f'📌 {plat}\n{body}')
+        else: copybox(f'{plat} · {sub.upper()}', body)
+    for line in src.splitlines(True):
+        if line.startswith('## '):
+            flush(); plat, sub, cur = line[3:].strip(), None, []
+        elif line.startswith('### '):
+            flush(); sub, cur = line[4:].strip(), []
+        elif not line.startswith('# '): cur.append(line)
+    flush()
 
 
 def package(folder):

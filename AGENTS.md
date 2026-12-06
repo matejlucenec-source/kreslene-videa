@@ -53,9 +53,12 @@ or write it into the repository.
 ## Hand-over (the owner uploads from his phone)
 When a video package is finished, put it in `odovzdanie/<YYYY-MM-DD>/<slug>_<lang>/`:
 - the final mp4(s), thumbnail.png (long) and cover_vertical.png (Short)
-- `popisy.md` in Slovak with SEPARATE blocks per platform: `## YouTube (dlhé video)`, `## YouTube Shorts`, `## Instagram`,
-  `## TikTok`; each block has title (where the platform has one), description with sources and hashtags inside, tags (YouTube),
-  which cover/frame to pick, posting time.
+- `popisy.md` with SEPARATE blocks per platform (`## YouTube (dlhé video)`, `## YouTube Shorts`, `## Instagram`, `## TikTok`)
+  and INSIDE each platform separate `### ` sub-blocks, each sent as its own message (owner, 2026-12-06):
+  `### Info` (Slovak: file, cover/frame to pick, posting time, how to schedule), `### Názov`, `### Popis` (with hashtags at the
+  end), `### Tagy` (YouTube long only; Shorts have no tags). Instagram and TikTok: `### Info` + `### Popis` only.
+  The `### Názov/Popis/Tagy` blocks contain ONLY the text to paste, nothing else. Hashtags: max 5, only big popular ones,
+  rules in CLAUDE.md "Hand-over format". Template: `examples/popisy_vzor.md`.
 - BEFORE anything else: the hard check (CLAUDE.md "Quality gate", step 0):
   `python3 qa_check.py videos/<slug>_<lang> --video <final.mp4> --deliver odovzdanie/<YYYY-MM-DD>/<slug>_<lang>`
   must print `KONTROLA: PRESLA`; then open `videos/<slug>_<lang>/review/kontrola.jpg` and look at every frame (is it a real

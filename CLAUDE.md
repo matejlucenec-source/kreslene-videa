@@ -74,7 +74,7 @@ like the ship sailing on the sea. From now on:
 - Thumbnails and covers are drawn too: thumb.py / cover.py `--items items.json` (props + mascots) as the picture, not emoji.
 - The long video's thumbnail and the Short's cover are ALWAYS different: different picture/moment, different words, different
   colours (e.g. long: the pirate ship in the storm; Short: the probe burning above Mars).
-- Hashtags always go INSIDE the description/caption text block for every platform (so the owner can paste one block), not as a
+- Hashtags always go INSIDE the description/caption text (end of the same message), max 5, see "Hand-over format"; not as a
   separate line.
 
 ## Shorts, first second and thumbnails (owner, 2026-12-02; overrides older lines below where they differ)
@@ -279,14 +279,28 @@ The owner found logic and translation errors in the first cats video. Nothing is
 If the owner reports a mistake in a finished video, fix the cause (script, engine, this file) for the next videos; do not re-render
 finished videos unless he asks.
 
-## Hand-over format (owner, 2026-11-30; 2026-12-05: one SEPARATE message per video and platform, easy to copy on the phone)
-Files first (SendUserFile), then one message per platform per video, each block with its own file, posting time, title (where the platform has one), description,
-hashtags (and tags for YouTube long) and cover:
-- YouTube long: 16:9 thumbnail (thumb.py), title, description with chapters + sources + "Icons: Twemoji (CC-BY 4.0)" + hashtags at the end of the same block, tags.
-- YouTube Shorts: the looping Short; say which second to pick as the cover frame (a strong frame, usually the hook at 0-1 s).
-- Instagram Reels: vertical cover 1080x1920 (cover.py), its own caption with a question for comments and its own hashtags.
-- TikTok: the Short + the cover image (upload it, or pick the hook frame), its own short caption and hashtags.
-Instagram/TikTok/Shorts captions are different texts, not copies. Hashtags are part of each description block.
+## Hand-over format (owner, 2026-12-06; replaces the older versions: EVERY piece of text is its OWN message)
+The owner copies on his phone with one tap. So in the Claude chat AND in Telegram every copyable piece is a SEPARATE message,
+never two pieces in one message. Order per video: files first (mp4, thumbnail/cover), then per platform:
+- **YouTube long:** 1) info (file, thumbnail to pick, posting time, how to schedule) 2) TITLE alone 3) DESCRIPTION alone
+  (text, chapters, sources, "Icons: Twemoji (CC-BY 4.0)" if Twemoji was used, and 3-5 hashtags at the end of the same text)
+  4) TAGS alone (comma-separated, ~10-15, under 500 characters).
+- **YouTube Shorts:** 1) info (file, which second to pick as cover, posting time) 2) TITLE alone 3) DESCRIPTION alone with
+  hashtags inside (#shorts + 2-3 popular ones). NO tags block: the phone app has no tags field for Shorts and tags hardly
+  matter for Shorts.
+- **Instagram:** 1) info (file, upload cover_vertical.png, posting time) 2) CAPTION alone: text + comment question + EXACTLY
+  up to 5 hashtags at the end.
+- **TikTok:** 1) info (file, cover, posting time) 2) CAPTION alone: short text + up to 5 hashtags at the end.
+The info message may have labels; the title/description/tags/caption messages contain ONLY the text to paste (no "Title:" label
+inside; the label goes in a one-line header above a copy box, see telegram_send.py / the Claude chat code block).
+Captions for Shorts, Instagram and TikTok are different texts, not copies.
+
+HASHTAGS (owner, 2026-12-06: "only viral ones, max 5, no nonsense"): Instagram max 5, TikTok max 5, YouTube 3-5.
+Only big, widely used, relevant tags that people actually search; never invented compound tags (#ScienceReels, #VesmírReels,
+#Groundwater-style niche words, #VesmírNaTikToku). Mix: 2 broad (e.g. #science #facts / #didyouknow), 2 topic tags that are
+popular on their own (e.g. #space #aviation #humanbody #physics #animals), 1 format tag (#whatif, #learnontiktok on TikTok,
+#shorts on YouTube Shorts). SK videos: 2-3 Slovak/Czech tags that really exist and are used (#zaujimavosti #fakty #veda
+#vesmir #slovensko, without diacritics) + 2 global ones. Check each tag with a quick search (vidIQ/web) when unsure.
 
 ## Engine files
 voice.py (TTS + word timings, per-line pause), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
