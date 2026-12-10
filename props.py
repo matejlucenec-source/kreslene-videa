@@ -83,6 +83,12 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   bunny     white bunny, long ears, buck tooth, puff tail   color, color2, floppy (bool: one ear flops); kf talk, hop, happy, wave
   puppy     brown puppy, floppy ears, eye patch, wagging tail   color, color2, ear; kf talk (tongue shows), hop, happy, wave
             all four: facing 1/-1, phase (offset hop/blink so a group does not move in sync); (x, y) = centre, feet at y + s/2
+  (added for 'Why can't you lift your ring finger?', 2026-12-10)
+  hand      right hand palm down from above + forearm: xray, forearm, hl bridges/extra/shared/muscle; kf lift_t/i/m/r/p, fold_m, strain, pull
+  ropes     three hanging ropes with sewn bridges; kf pull (neighbours dragged), labels, which
+  puppet    marionette under a control cross; kf pull (arm up), wave
+  piano     keyboard; kf play (keys press, notes float)
+  violin    violin with bow; kf play, angle
   mascot spec 'helmet' (render.py): astronaut glass bubble helmet + suit collar ring; helmet colour = collar colour
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
@@ -98,7 +104,8 @@ ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', '
          'gut', 'balloon', 'waterbottle', 'broom', 'sandwich', 'toothpaste', 'stethoscope',
          'duck', 'kitten', 'bunny', 'puppy',
          'bone', 'skeleton', 'marrow', 'stairs', 'detector',
-         'arm', 'cactus', 'mosquito', 'skinlayers', 'rhino', 'bathscale'}
+         'arm', 'cactus', 'mosquito', 'skinlayers', 'rhino', 'bathscale',
+         'hand', 'ropes', 'puppet', 'piano', 'violin'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -1652,4 +1659,181 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                 for q in (-1, 1):
                     cr.new_path(); cr.move_to(q * w_ * 0.2, 0); cr.line_to(q * w_ * 0.25, h_ * 0.35); cr.line_to(q * w_ * 0.22, h_ * 0.55); cr.line_to(q * w_ * 0.3, h_ * 0.9)
                     cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.2); cr.stroke()
+        cr.restore()
+
+    elif k in ('hand', 'ropes', 'puppet', 'piano', 'violin'):   # Nori 'Why can't you lift your ring finger?' (2026-12-10)
+        L = s; tt = t - t_in; lw = max(2.0, L * 0.008)
+        cr.save()
+        if k == 'hand':   # right hand palm down seen from above, fingers up, forearm below. (x, y) = middle of the palm, size s.
+            # xray 0..1 (skin fades, tendons show), forearm (bool), hl 'bridges'/'extra'/'shared'/'muscle'; kf: lift_t/lift_i/lift_m/lift_r/lift_p 0..1,
+            # fold_m 0..1 (middle finger folded under), strain 0..1 (ring finger fights, shakes, bands glow red), pull 0..1 (muscle bulges, dashes run up the tendons)
+            xr = R.clamp(kfv('xray', it.get('xray', 0.0))); hl = it.get('hl', ''); skin = it.get('skin', '#f4c7a1'); st = R.clamp(kfv('strain', 0.0))
+            pull = R.clamp(kfv('pull', 0.0)); fold = R.clamp(kfv('fold_m', 0.0))
+            lift = {n: R.clamp(kfv('lift_' + n, 0.0)) for n in ('t', 'i', 'm', 'r', 'p')}
+            cr.translate(x, y + math.sin(tt * 1.7) * L * 0.004)
+            F = [('i', -0.15, 0.36), ('m', -0.05, 0.40), ('r', 0.05, 0.37), ('p', 0.15, 0.29)]
+            top = -L * 0.17; fw = L * 0.085
+            def skincol(a=1.0): col(skin, a)
+            if it.get('forearm', True):   # forearm + muscle belly
+                R.round_rect(cr, -L * 0.15, L * 0.2, L * 0.3, L * 0.75, L * 0.1); skincol(1 - 0.55 * xr); cr.fill_preserve(); ink(lw)
+                if xr > 0.05:
+                    bul = 1 + 0.18 * pull + 0.05 * pull * math.sin(tt * 8)
+                    cr.save(); cr.translate(0, L * 0.55); cr.scale(bul, 1)
+                    ellipse(0, 0, L * 0.1, L * 0.24); col('#e5383b', xr); cr.fill_preserve(); cr.set_source_rgba(*R.INK, xr); cr.set_line_width(lw); cr.stroke()
+                    for j in range(5):
+                        cr.move_to(-L * 0.06 + j * L * 0.03, -L * 0.18); cr.curve_to(-L * 0.07 + j * L * 0.03, -L * 0.05, -L * 0.05 + j * L * 0.03, L * 0.05, -L * 0.06 + j * L * 0.03, L * 0.18)
+                    cr.set_source_rgba(1, 0.75, 0.75, 0.6 * xr); cr.set_line_width(lw * 0.6); cr.stroke()
+                    cr.restore()
+                    if hl == 'muscle':
+                        cr.new_path(); ellipse(0, L * 0.55, L * 0.14, L * 0.28); cr.set_source_rgba(1, 0.85, 0.2, 0.35 + 0.2 * math.sin(tt * 5)); cr.set_line_width(lw * 3); cr.stroke()
+            # palm
+            R.round_rect(cr, -L * 0.21, top, L * 0.42, L * 0.42, L * 0.08); skincol(1 - 0.55 * xr); cr.fill_preserve(); ink(lw)
+            # thumb (from the lower left of the palm)
+            cr.save(); cr.translate(-L * 0.2, L * 0.1); cr.rotate(-0.9 - 0.35 * lift['t'])
+            if lift['t'] > 0.02: R.round_rect(cr, -fw / 2 + L * 0.02 * lift['t'], -L * 0.27 + L * 0.02 * lift['t'], fw * 1.05, L * 0.27, fw / 2); cr.set_source_rgba(0, 0, 0, 0.18 * lift['t']); cr.fill()
+            R.round_rect(cr, -fw / 2, -L * 0.27, fw * 1.05, L * 0.27, fw / 2); skincol(1 - 0.5 * xr); cr.fill_preserve(); ink(lw); cr.restore()
+            tips = {}
+            for n, fx, fl in F:   # fingers
+                fx *= L; ln = fl * L * (1 - 0.78 * (fold if n == 'm' else 0)); lf = lift[n]
+                sh = (math.sin(tt * 38) * L * 0.006 * st) if n == 'r' else 0
+                if lf > 0.02:
+                    R.round_rect(cr, fx - fw / 2 + L * 0.025 * lf, top - ln + L * 0.03 * lf, fw, ln + fw / 2, fw / 2); cr.set_source_rgba(0, 0, 0, 0.2 * lf); cr.fill()
+                w2 = fw * (1 + 0.15 * lf)
+                R.round_rect(cr, fx - w2 / 2 + sh - L * 0.01 * lf, top - ln - L * 0.02 * lf, w2, ln + fw / 2, w2 / 2)
+                skincol(1 - 0.5 * xr); cr.fill_preserve(); ink(lw)
+                if xr < 0.6 and ln > fw * 1.5:   # nail + knuckle lines
+                    R.round_rect(cr, fx - w2 * 0.3 + sh - L * 0.01 * lf, top - ln - L * 0.02 * lf + fw * 0.15, w2 * 0.6, fw * 0.55, fw * 0.25); col('#ffe5d9', 1 - xr); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.4 * (1 - xr)); cr.set_line_width(lw * 0.5); cr.stroke()
+                    for q in (0.35, 0.65):
+                        cr.move_to(fx - w2 * 0.25 + sh, top - ln * q); cr.line_to(fx + w2 * 0.25 + sh, top - ln * q)
+                    cr.set_source_rgba(*R.INK, 0.25 * (1 - xr)); cr.set_line_width(lw * 0.5); cr.stroke()
+                if n == 'm' and fold > 0.3:   # folded knuckle bump
+                    ellipse(fx, top - ln * 0.6, fw * 0.62, fw * 0.5); skincol(); cr.fill_preserve(); ink(lw)
+                tips[n] = (fx + sh, top - ln - L * 0.02 * lf)
+                if lf > 0.3:   # motion lines: the finger comes up toward you
+                    for q in (-1, 1):
+                        cr.new_path(); cr.move_to(fx + q * (w2 * 0.8), top - ln * 0.9); cr.line_to(fx + q * (w2 * 1.1), top - ln * 1.05)
+                        cr.set_source_rgba(1, 1, 1, 0.9 * lf); cr.set_line_width(lw * 1.4); cr.stroke()
+                    cr.new_path(); cr.move_to(fx, top - ln - fw * 1.2); cr.line_to(fx - fw * 0.25, top - ln - fw * 0.85); cr.move_to(fx, top - ln - fw * 1.2); cr.line_to(fx + fw * 0.25, top - ln - fw * 0.85)
+                    cr.set_source_rgba(0.02, 0.84, 0.63, lf); cr.set_line_width(lw * 1.5); cr.stroke()
+            if xr > 0.05:   # tendons (extensor digitorum) + extra tendons + juncturae bridges
+                base = (0, L * 0.38)
+                for n, fx, fl in F:
+                    tx, ty = tips[n]; cr.new_path(); cr.move_to(base[0] + fx * L * 0.25, base[1]); cr.curve_to(fx * L * 0.7, L * 0.1, tx, top, tx, ty + fw * 0.6)
+                    gl = hl == 'shared'
+                    cr.set_source_rgba(1, 0.97, 0.8, xr); cr.set_line_width(lw * (2.2 if gl else 1.6)); cr.stroke_preserve()
+                    if gl: cr.set_source_rgba(1, 0.85, 0.2, 0.4 * xr); cr.set_line_width(lw * 5); cr.stroke()
+                    cr.new_path()
+                    if pull > 0.05:   # dashes travelling up the tendons
+                        for j in range(3):
+                            u = (tt * 0.8 + j / 3) % 1.0; py = base[1] + (ty - base[1]) * u; px = base[0] + fx * L * 0.25 + (tx - base[0] - fx * L * 0.25) * u
+                            cr.new_path(); cr.arc(px, py, lw * 1.2, 0, 2 * math.pi); cr.set_source_rgba(1, 0.8, 0.1, pull * xr); cr.fill()
+                for n in ('i', 'p'):   # extra own extensor (indicis, digiti minimi)
+                    tx, ty = tips[n]; off = -L * 0.02 if n == 'i' else L * 0.02
+                    cr.new_path(); cr.move_to(off * 3, L * 0.4); cr.curve_to(tx + off, L * 0.1, tx + off, top, tx + off * 0.5, ty + fw)
+                    a = xr * (1 if hl == 'extra' else 0.6); cr.set_source_rgba(0.3, 0.9, 1, a); cr.set_line_width(lw * (2.4 if hl == 'extra' else 1.4)); cr.stroke()
+                    if hl == 'extra':
+                        cr.new_path(); cr.move_to(off * 3, L * 0.4); cr.curve_to(tx + off, L * 0.1, tx + off, top, tx + off * 0.5, ty + fw); cr.set_source_rgba(0.3, 0.9, 1, 0.3 + 0.2 * math.sin(tt * 5)); cr.set_line_width(lw * 6); cr.stroke()
+                by = top + L * 0.12   # bridges near the knuckles
+                pts = {n: (fx * L * 0.85, by) for n, fx, fl in F}
+                for a_, b_ in (('m', 'r'), ('r', 'p')):
+                    (ax, ay), (bx, by_) = pts[a_], pts[b_]
+                    cr.new_path(); cr.move_to(ax, ay - L * 0.015); cr.line_to(bx, by_ + L * 0.025); cr.line_to(bx, by_ + L * 0.005); cr.line_to(ax, ay - L * 0.035); cr.close_path()
+                    red = st
+                    cr.set_source_rgba(1 * (0.95) , 0.85 - 0.7 * red, 0.5 - 0.4 * red, xr); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.7 * xr); cr.set_line_width(lw * 0.6); cr.stroke()
+                    if hl == 'bridges' or st > 0.05:
+                        cr.new_path(); ellipse((ax + bx) / 2, (ay + by_) / 2 - L * 0.005, L * 0.07, L * 0.04)
+                        cr.set_source_rgba(1, 0.75 - 0.6 * st, 0.1, (0.35 + 0.25 * math.sin(tt * 6)) * xr); cr.set_line_width(lw * 2.5); cr.stroke()
+            if st > 0.05:   # effort lines over the ring finger
+                tx, ty = tips['r']
+                for j in range(3):
+                    a = -math.pi / 2 + (j - 1) * 0.5; r0 = fw * (1.0 + 0.2 * math.sin(tt * 12 + j))
+                    cr.new_path(); cr.move_to(tx + math.cos(a) * r0, ty + math.sin(a) * r0); cr.line_to(tx + math.cos(a) * r0 * 1.8, ty + math.sin(a) * r0 * 1.8)
+                    cr.set_source_rgba(0.9, 0.1, 0.2, st); cr.set_line_width(lw * 1.2); cr.stroke()
+
+        elif k == 'ropes':   # three ropes hanging side by side with small sewn bridges; kf pull 0..1 pulls the middle rope down -> neighbours dragged
+            pl = R.clamp(kfv('pull', 0.0)); labels = it.get('labels', ['', '', '']); cr.translate(x, y)
+            dx = L * 0.18; hgt = L * 0.8; drag = [0.55 * pl, pl, 0.55 * pl] if it.get('which', 'mid') == 'mid' else [pl, 0.55 * pl, 0.3 * pl]
+            R.round_rect(cr, -L * 0.42, -hgt / 2 - L * 0.06, L * 0.84, L * 0.06, L * 0.02); col('#7f5539'); cr.fill_preserve(); ink(lw)
+            for j in range(3):
+                rx = (j - 1) * dx; yb = hgt / 2 + drag[j] * L * 0.18
+                cr.new_path(); cr.move_to(rx, -hgt / 2); cr.line_to(rx + math.sin(tt * 1.5 + j) * L * 0.005, yb)
+                cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.045); cr.stroke_preserve(); col(['#e9c46a', '#f4a261', '#e9c46a'][j]); cr.set_line_width(L * 0.03); cr.stroke()
+                for q in range(9):
+                    yy = -hgt / 2 + q * hgt / 9 + drag[j] * L * 0.02; cr.move_to(rx - L * 0.013, yy); cr.line_to(rx + L * 0.013, yy + L * 0.025)
+                cr.set_source_rgba(0.5, 0.3, 0.1, 0.6); cr.set_line_width(lw * 0.6); cr.stroke()
+                cr.new_path(); cr.arc(rx, yb + L * 0.02, L * 0.035, 0, 2 * math.pi); col('#d62828'); cr.fill_preserve(); ink(lw)
+                if labels[j]: R.draw_text(cr, labels[j], rx, yb + L * 0.1, L * 0.05, '#ffffff', maxw=dx * 0.95)
+            for j in range(2):   # bridges
+                ax, bx = (j - 1) * dx, j * dx; yy = hgt * 0.1 + (drag[j] + drag[j + 1]) / 2 * L * 0.18 * 0.6
+                cr.new_path(); cr.move_to(ax, yy - L * 0.03); cr.line_to(bx, yy); cr.line_to(bx, yy + L * 0.04); cr.line_to(ax, yy + L * 0.01); cr.close_path()
+                col('#fefae0'); cr.fill_preserve(); ink(lw)
+                for q in range(4):
+                    sx_ = ax + (bx - ax) * (q + 0.5) / 4; cr.move_to(sx_, yy - L * 0.02 + q * L * 0.006); cr.line_to(sx_, yy + L * 0.025 + q * L * 0.006)
+                cr.set_source_rgba(0.8, 0.1, 0.2, 0.9); cr.set_line_width(lw * 0.7); cr.set_dash([lw * 1.5, lw]); cr.stroke(); cr.set_dash([])
+            if pl > 0.05:   # hand pulling the middle rope
+                yb = hgt / 2 + drag[1] * L * 0.18
+                ellipse(0, yb + L * 0.06, L * 0.06, L * 0.045); col(it.get('hand', '#f4c7a1')); cr.fill_preserve(); ink(lw)
+
+        elif k == 'puppet':   # wooden marionette under a control cross; kf pull 0..1 raises the right arm, wave 0..1 swings both arms
+            pl = R.clamp(kfv('pull', 0.0)); wv = R.clamp(kfv('wave', 0.0)); cr.translate(x, y)
+            sw = math.sin(tt * 1.4) * L * 0.01
+            cr.save(); cr.translate(sw, -L * 0.5); cr.rotate(math.sin(tt * 1.4) * 0.05)
+            cr.rectangle(-L * 0.22, -L * 0.02, L * 0.44, L * 0.04); cr.rectangle(-L * 0.02, -L * 0.12, L * 0.04, L * 0.24); col('#9c6644'); cr.fill_preserve(); ink(lw); cr.restore()
+            body_y = L * 0.05
+            ra = -0.4 - 1.4 * pl - 0.5 * wv * (0.5 + 0.5 * math.sin(tt * 6)); la = 0.4 + 0.5 * wv * (0.5 + 0.5 * math.sin(tt * 6 + 2))
+            sh = (L * 0.12, body_y - L * 0.12); hand_r = (sh[0] + math.sin(-ra) * -L * 0.2 * -1, sh[1] + math.cos(ra) * L * 0.2)
+            hand_r = (sh[0] + L * 0.2 * math.sin(-ra) * -1, sh[1] + L * 0.2 * math.cos(ra)); hand_l = (-sh[0] - L * 0.2 * math.sin(la), sh[1] + L * 0.2 * math.cos(la))
+            for (ax, ay), tgt in (((sw - L * 0.2, -L * 0.5), hand_l), ((sw + L * 0.2, -L * 0.5), hand_r), ((sw, -L * 0.6), (0, body_y - L * 0.3))):
+                cr.move_to(ax, ay); cr.line_to(*tgt)
+            cr.set_source_rgba(0.2, 0.2, 0.2, 0.8); cr.set_line_width(max(1, lw * 0.4)); cr.stroke()
+            for (sx_, sy_), (hx, hy) in (((-sh[0], sh[1]), hand_l), (sh, hand_r)):
+                cr.move_to(sx_, sy_); cr.line_to(hx, hy); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.05); cr.stroke_preserve(); col('#dda15e'); cr.set_line_width(L * 0.035); cr.stroke()
+                cr.new_path(); cr.arc(hx, hy, L * 0.03, 0, 2 * math.pi); col('#dda15e'); cr.fill_preserve(); ink(lw)
+            for q in (-1, 1):
+                cr.move_to(q * L * 0.05, body_y + L * 0.1); cr.line_to(q * L * 0.07, body_y + L * 0.35); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.055); cr.stroke_preserve(); col('#bc6c25'); cr.set_line_width(L * 0.04); cr.stroke()
+            R.round_rect(cr, -L * 0.12, body_y - L * 0.15, L * 0.24, L * 0.27, L * 0.05); col(it.get('color', '#e63946')); cr.fill_preserve(); ink(lw)
+            cr.new_path(); cr.arc(0, body_y - L * 0.25, L * 0.09, 0, 2 * math.pi); col('#dda15e'); cr.fill_preserve(); ink(lw)
+            for q in (-1, 1):
+                cr.new_path(); cr.arc(q * L * 0.03, body_y - L * 0.26, L * 0.012, 0, 2 * math.pi); cr.set_source_rgba(*R.INK, 1); cr.fill()
+            cr.new_path(); cr.arc(0, body_y - L * 0.23, L * 0.035, 0.3, math.pi - 0.3); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 0.7); cr.stroke()
+
+        elif k == 'piano':   # piano keyboard seen from the front-top, 15 white keys; kf play 0..1 presses keys in a running pattern, notes float up
+            pk = R.clamp(kfv('play', 0.0)); cr.translate(x, y); nw = 15; kw = L / nw; kh = L * 0.32
+            R.round_rect(cr, -L * 0.54, -kh * 0.55, L * 1.08, kh * 1.25, L * 0.02); col('#1b1712'); cr.fill()
+            down = set()
+            if pk > 0.01:
+                for j in range(3): down.add(int((tt * 6 + j * 5) % nw))
+            for j in range(nw):
+                kx = -L / 2 + j * kw; d = (kh * 0.04 if j in down else 0)
+                cr.rectangle(kx, -kh / 2 + d, kw, kh); col('#e9ecef' if j in down else '#ffffff'); cr.fill_preserve(); ink(lw * 0.6)
+            for j in range(nw - 1):
+                if j % 7 in (2, 6): continue
+                kx = -L / 2 + (j + 1) * kw - kw * 0.3; cr.rectangle(kx, -kh / 2, kw * 0.6, kh * 0.6); col('#22223b'); cr.fill()
+            if pk > 0.01:
+                for j in range(4):
+                    u = (tt * 0.7 + j / 4) % 1.0; nx = -L * 0.3 + j * L * 0.2 + math.sin(u * 6 + j) * L * 0.03; ny = -kh * 0.6 - u * L * 0.35
+                    cr.new_path(); ellipse(nx, ny, L * 0.018, L * 0.013); cr.set_source_rgba(*R.INK, pk * (1 - u)); cr.fill()
+                    cr.move_to(nx + L * 0.016, ny); cr.line_to(nx + L * 0.016, ny - L * 0.06); cr.set_line_width(lw * 0.8); cr.stroke()
+
+        elif k == 'violin':   # violin lying at an angle with a bow; kf play 0..1 moves the bow back and forth, notes float
+            pk = R.clamp(kfv('play', 0.0)); cr.translate(x, y); cr.rotate(math.radians(it.get('angle', -25)))
+            def body():
+                cr.new_path(); cr.move_to(0, -L * 0.32)
+                cr.curve_to(L * 0.17, -L * 0.32, L * 0.17, -L * 0.12, L * 0.1, -L * 0.06); cr.curve_to(L * 0.08, 0, L * 0.08, 0.02 * L, L * 0.11, L * 0.06)
+                cr.curve_to(L * 0.2, L * 0.14, L * 0.18, L * 0.34, 0, L * 0.34)
+                cr.curve_to(-L * 0.18, L * 0.34, -L * 0.2, L * 0.14, -L * 0.11, L * 0.06); cr.curve_to(-L * 0.08, 0.02 * L, -L * 0.08, 0, -L * 0.1, -L * 0.06)
+                cr.curve_to(-L * 0.17, -L * 0.12, -L * 0.17, -L * 0.32, 0, -L * 0.32); cr.close_path()
+            body(); col('#bc6c25'); cr.fill_preserve(); ink(lw)
+            R.round_rect(cr, -L * 0.025, -L * 0.62, L * 0.05, L * 0.6, L * 0.02); col('#1b1712'); cr.fill()
+            cr.new_path(); cr.arc(0, -L * 0.65, L * 0.04, 0, 2 * math.pi); col('#7f5539'); cr.fill_preserve(); ink(lw)
+            for q in (-1, 1):
+                cr.move_to(q * L * 0.06, -L * 0.02); cr.curve_to(q * L * 0.03, L * 0.02, q * L * 0.07, L * 0.06, q * L * 0.04, L * 0.1); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 0.8); cr.stroke()
+            for j in range(4):
+                sx_ = -L * 0.015 + j * L * 0.01; cr.move_to(sx_, -L * 0.62); cr.line_to(sx_, L * 0.24)
+            cr.set_source_rgba(0.95, 0.95, 0.9, 0.9); cr.set_line_width(max(1, lw * 0.3)); cr.stroke()
+            bo = math.sin(tt * 4) * L * 0.15 * pk
+            cr.save(); cr.translate(bo, L * 0.12); cr.rotate(1.3)
+            cr.move_to(-L * 0.45, 0); cr.line_to(L * 0.45, 0); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.6); cr.stroke()
+            cr.move_to(-L * 0.43, L * 0.02); cr.line_to(L * 0.43, L * 0.02); cr.set_source_rgba(1, 1, 0.95, 1); cr.set_line_width(lw * 0.8); cr.stroke()
+            cr.restore()
         cr.restore()
