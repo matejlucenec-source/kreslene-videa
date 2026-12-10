@@ -95,6 +95,23 @@ the viewer in the first second. From now on:
 - Hand-over for Shorts: YouTube Shorts -> pick a strong frame from the video as cover (say which second); Instagram -> upload
   cover_vertical.png; TikTok -> upload cover_vertical.png or pick a frame.
 
+## Daily schedule (owner, 2026-12-10; REPLACES "Who makes what, every day" and "How the owner orders a video" below)
+Claude's scheduled run every day at 5:12 Bratislava time, from 2026-12-12:
+- **Saturday: StoryBox** = one LONG video (kids, Made for Kids, about 5-8 min, a small story/game with a learning goal) + one
+  native vertical Short, drawn animal cast, no subscribe ask (see "StoryBox").
+- **Sunday to Friday, alternating by date** (days since 2026-12-13: even = Nori day, odd = Quietly Legendary day):
+  - **Nori day**: Get New Infos EN long (8-10 min) + EN native Short, AND Naučíme sa SK long + SK native Short, same topic,
+    picked on the day from data (no bizarre "what if" topics here: curious science / body / animals / space / everyday mysteries).
+  - **Quietly Legendary day**: ENGLISH ONLY, one long (16:9, ~6-8 min) + one native 9:16 Short (own script, 40-60 s),
+    made like Robert Smalls (stills.py, public-domain archive pictures, credits, 2-4 sources, known vs legend).
+- **ChatGPT/Codex every day** (not Claude): the bizarre "what happens if I eat X" Shorts and the business/explainer videos
+  (Alza, Lidl, Action, Temu, Černák, the Slovak mafia...) EN + SK, in their OWN 2D look that must NOT look like Nori.
+  Real people/crime topics: only documented facts (court rulings, reputable news), neutral wording, no claims we cannot prove.
+- The Stickman GitHub automation no longer writes scripts with Llama: its daily run only uses reviewed scripts in
+  realistic-cartoon-video-studio/stickman/queue (empty queue = no video + a Telegram note).
+- The daily run is the owner's explicit order for that day's videos only (no extra versions). Hand-over as in "Hand-over format"
+  + Telegram. Log every video in topics_done.md.
+
 ## Who makes what, every day (owner, 2026-12-05 evening; replaces the old weekly rhythm)
 The owner uses two agents. Claude = this daily scheduled run (cloud, 5:12 Bratislava time). ChatGPT/Codex = on the owner's PC (WSL
 Ubuntu, AGENTS.md), started by the owner. Each makes only its own channels/series:
@@ -314,8 +331,8 @@ voice.py (TTS + word timings, per-line pause), motion.py (v2 easing/spring/punch
 plugdoor, elephant, altimeter, pressbox, fridge, self-drawing 'draw' annotations), telegram_send.py (Telegram hand-over), props.py (drawn animated props and sets), stills.py (documentary video from still pictures), cover.py (vertical Short covers), render.py (cairo renderer, scenes.json format), assemble.py (end cards, Shorts), thumb.py (thumbnails),
 endcard.py, brand.py (channel music and sting), dereverb.py (Piper fallback), audio/ (synth, MIT), examples/ (scene generators).
 
-## How the owner orders a video (owner, 2026-12-06 evening; overrides the daily schedule)
-- NO videos until the owner writes "chcem video". The daily Claude run (Príbehobox/StoryBox, 5:12) is switched OFF.
+## How the owner orders a video (owner, 2026-12-06 evening; for EXTRA videos he orders in chat; the daily schedule above wins)
+- Extra videos (outside the daily schedule) only when the owner writes "chcem video".
 - NEVER mix 2D and 3D in one video: a video is either fully 2D or fully 3D (replaces the "mix" line in the What-if LOOK rule).
 - When he writes "chcem video", ask in this order, one step at a time:
   1. Which channel? List all of them:

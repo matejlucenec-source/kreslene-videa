@@ -1,21 +1,19 @@
 # Prehľad: kto čo robí, kedy a kam sa čo ukladá
-Stav k 5. 12. 2026. Podrobné pravidlá: `CLAUDE.md` (pre všetkých) a `AGENTS.md` (pre ChatGPT/Codex). Ak sa niečo líši, platí CLAUDE.md.
+Stav k 10. 12. 2026. Podrobné pravidlá: `CLAUDE.md` (pre všetkých) a `AGENTS.md` (pre ChatGPT/Codex). Ak sa niečo líši, platí CLAUDE.md.
 
-## 1. Kanály a série
+## 1. Kanály a série (platí od 12. 12. 2026, rozhodnutie majiteľa 10. 12.)
 | Kanál / séria | Jazyk | Čo to je | Kto robí | Kedy |
 |---|---|---|---|---|
-| **Get New Infos** | EN | dlhé video 8–10 min + náhľad + vlastný Short | ChatGPT/Codex na PC | každý deň |
-| **Naučíme sa** | SK | to isté po slovensky (dlhé + náhľad + Short) | ChatGPT/Codex na PC | každý deň |
-| **Quietly Legendary** | EN | skutočné príbehy, hrdinovia, strašidelné skutočné udalosti | ChatGPT/Codex | každý deň |
-| **Príbehobox** („Čo ak…?“ / „What if…?“) | EN + SK | krátke 9:16 Shorty 40–60 s; EN ide na Get New Infos, SK na Naučíme sa (aj na druhý IG) | Claude | každý deň ráno |
-| **StoryBox** | EN | detské video so zvieratkami (Made for Kids) | Claude | každý druhý deň (5.12., 7.12., 9.12., …) |
-
-Výnimka 5. 12.: Príbehobox urobil Claude (oceľové kosti), StoryBox tiež Claude (káčatká).
+| **Get New Infos + Naučíme sa s Norim** | EN + SK | dlhé video 8–10 min + vlastný Short v každom jazyku (spolu 4 videá) | Claude | každý druhý deň (13. 12., 15. 12., …, okrem sobôt) |
+| **Quietly Legendary** | len EN | skutočné príbehy z archívnych fotiek: dlhé + Short | Claude | v ostatné dni (14. 12., 16. 12., …, okrem sobôt) |
+| **StoryBox** | EN | detské video so zvieratkami (Made for Kids): dlhé + Short | Claude | každú sobotu |
+| **Bizarné „Čo sa stane, keď…“ + firemné videá** (Alza, Lidl, Action, Temu, Černák, mafia…) | EN + SK | vlastný 2D vzhľad, iný ako Nori | ChatGPT/Codex | každý deň |
+| **Stickman automatika** (GitHub) | EN + SK | Llama už nepíše scenáre; video vznikne len zo skontrolovaného scenára v `stickman/queue` | — | keď je scenár v zásobníku |
 
 ## 2. Denný časový plán (čas Bratislava)
 | Čas | Čo sa deje | Kde |
 |---|---|---|
-| **5:12** | Claude: ranný beh (naplánovaná úloha „Denne Pribehobox + StoryBox (Claude)“). Téma z vidIQ + webu → scenár EN + SK → nezávislá kontrola → hlas → kreslené scény → render → obaly → pošle do chatu | cloud Anthropicu |
+| **5:12** | Claude: ranný beh (naplánovaná úloha „Denne Nori / Quietly Legendary / StoryBox (Claude)“): podľa dňa Nori EN+SK, Quietly Legendary EN alebo StoryBox → kontrola → render → pošle do chatu a do Telegramu | cloud Anthropicu |
 | počas dňa | ChatGPT/Codex: Get New Infos + Naučíme sa + Quietly Legendary. Spúšťa ho majiteľ príkazom v Ubuntu: `cd /mnt/c/Users/inzer/Documents/kreslene-videa && codex` | PC majiteľa (WSL Ubuntu) |
 | **17:47, 20:47, 23:47** | Claude: úloha „Odoslanie videi od ChatGPT do mobilu“ pozrie `odovzdanie/` na PC a nové hotové videá pošle do chatu | PC majiteľa (musí byť zapnuté, aplikácia Claude otvorená) |
 
