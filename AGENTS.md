@@ -4,14 +4,19 @@ The rules for this repository live in **CLAUDE.md** (and VIDEO_MAKER.md for how 
 owner's instruction file for every agent, not only for Claude. Reply to the owner in Slovak.
 PREHLAD.md is the short overview (who makes what, when, and where every file goes); read it at the start of every day.
 
-## Your job (owner, 2026-12-05)
-- EVERY day: **Get New Infos** (EN) + **Naučíme sa** (SK): one topic, long video 8-10 min + 16:9 thumbnail + its own native
-  9:16 Short + cover, in both languages (CLAUDE.md: "Topics come from data", "Animation first", "Shorts, first second",
-  "Every video, no exceptions", "Quality gate"). Use web search for topic research (no vidIQ here).
-- EVERY day: **Quietly Legendary** (true stories, heroes, eerie real events). If it is already made in the
-  realistic-cartoon-video-studio repository (DAILY_CHATGPT.md), keep making it there; stills.py here is an extra option.
-- 2026-12-05 only: today's **Príbehobox** ("Čo ak...?" / "What if...?" Shorts, SK + EN). From 2026-12-06 Claude makes Príbehobox
-  and StoryBox; do not make those.
+## Your job (owner, 2026-12-10; replaces the 2026-12-05 version)
+Claude now makes Nori (Get New Infos + Naučíme sa), Quietly Legendary and StoryBox. Do NOT make those.
+YOU make one video package EVERY day, alternating:
+- **Day A: BIZARRE "Čo sa stane, keď… / What happens if…"** (eating/drinking/doing something weird), EN + SK, native 9:16 Shorts
+  (long version optional). Dangerous things only as "never do this" (CLAUDE.md rules + poison-centre line).
+- **Day B: BUSINESS / SLOVAK STORIES**, SLOVAK ONLY, long video (8-12 min) + its own Short: who owns Alza, why Lidl is the biggest,
+  how Action / Temu / Shein / dm / Kaufland work, Mikuláš Černák, the Slovak mafia of the 1990s... Facts only from annual reports,
+  company registers, court rulings and reputable news (SME, Denník N, Aktuality, TASR, Forbes); neutral wording; say what is
+  proven (court verdicts) vs. alleged; no gore; no brand logo as the main thumbnail picture.
+- LOOK: your OWN 2D style that must NOT look like Nori (no Nori, no Nori-style mascots or sets). Until the new engine is ready,
+  use clean flat infographic / documentary 2D (maps, timelines, buildings, money flows, newspaper clippings, archive photos
+  with credits) with a calm narrator.
+- Topic pool approved by the owner on 2026-12-10: see plan.md "Topic pool (2026-12-10)". Take the next one that fits the day.
 - The owner starting you with a daily prompt counts as his order to render that day's videos. Never publish or upload anything.
 
 ## OpenMontage (owner, 2026-12-05)

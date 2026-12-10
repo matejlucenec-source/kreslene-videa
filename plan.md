@@ -54,3 +54,13 @@ episode 1; goldfish can come later.
 - Format idea noted in CLAUDE.md: "Odkiaľ to je / Prečo je všade X?" (like the Czech channel "Odkud to je") for Naučíme sa long videos.
 
 - 6.12 evening: no videos until "chcem video"; daily Claude run OFF; never mix 2D and 3D; order flow + business topics (Lidl, Alza, Kaufland) in CLAUDE.md "How the owner orders a video".
+
+## Topic pool (2026-12-10, owner approved the split; final pick on the day from data)
+Nori (Claude, EN+SK): contagious yawning; onions and tears; wrinkly fingers after a bath; goosebumps; ice-cream headache;
+why we don't remember being babies; hiccups; why cats land on their feet; blue sky / orange sunset; dizziness when looking down.
+ChatGPT day A, bizarre EN+SK: a whole pack of chewing gum; 10 energy drinks a day (never do this); 30 days without sugar;
+only bananas for a week; swallowing a cherry stone; only water for 30 days; the hottest pepper (never do this); 30 days without a phone.
+ChatGPT day B, SK only: Kto vlastní Alzu?; Prečo je Lidl najväčší predajca?; Odkiaľ berie Action také lacné veci?; Ako funguje Temu?
+(research + EN draft: research/temu_facts.md, examples/temu_en_script.json); Kto vlastní Kaufland?; Prečo je dm všade?;
+Ako zbohatol Shein?; Mikuláš Černák (only court-proven facts); slovenská mafia 90. rokov; kto vlastní čerpacie stanice.
+Owner 2026-12-10: today (10.12.) extra: Nori EN+SK by Claude now; an SK Černák video by ChatGPT.

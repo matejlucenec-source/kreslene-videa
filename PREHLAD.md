@@ -7,7 +7,8 @@ Stav k 10. 12. 2026. Podrobné pravidlá: `CLAUDE.md` (pre všetkých) a `AGENTS
 | **Get New Infos + Naučíme sa s Norim** | EN + SK | dlhé video 8–10 min + vlastný Short v každom jazyku (spolu 4 videá) | Claude | každý druhý deň (13. 12., 15. 12., …, okrem sobôt) |
 | **Quietly Legendary** | len EN | skutočné príbehy z archívnych fotiek: dlhé + Short | Claude | v ostatné dni (14. 12., 16. 12., …, okrem sobôt) |
 | **StoryBox** | EN | detské video so zvieratkami (Made for Kids): dlhé + Short | Claude | každú sobotu |
-| **Bizarné „Čo sa stane, keď…“ + firemné videá** (Alza, Lidl, Action, Temu, Černák, mafia…) | EN + SK | vlastný 2D vzhľad, iný ako Nori | ChatGPT/Codex | každý deň |
+| **Bizarné „Čo sa stane, keď…“** | EN + SK | Shorty, vlastný 2D vzhľad, iný ako Nori | ChatGPT/Codex | každý druhý deň |
+| **Firemné a slovenské príbehy** (Alza, Lidl, Action, Temu, Černák, mafia…) | len SK | dlhé + Short, vlastný 2D vzhľad | ChatGPT/Codex | každý druhý deň (striedavo s bizarnými) |
 | **Stickman automatika** (GitHub) | EN + SK | Llama už nepíše scenáre; video vznikne len zo skontrolovaného scenára v `stickman/queue` | — | keď je scenár v zásobníku |
 
 ## 2. Denný časový plán (čas Bratislava)

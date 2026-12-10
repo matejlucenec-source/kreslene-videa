@@ -104,8 +104,9 @@ Claude's scheduled run every day at 5:12 Bratislava time, from 2026-12-12:
     picked on the day from data (no bizarre "what if" topics here: curious science / body / animals / space / everyday mysteries).
   - **Quietly Legendary day**: ENGLISH ONLY, one long (16:9, ~6-8 min) + one native 9:16 Short (own script, 40-60 s),
     made like Robert Smalls (stills.py, public-domain archive pictures, credits, 2-4 sources, known vs legend).
-- **ChatGPT/Codex every day** (not Claude): the bizarre "what happens if I eat X" Shorts and the business/explainer videos
-  (Alza, Lidl, Action, Temu, Černák, the Slovak mafia...) EN + SK, in their OWN 2D look that must NOT look like Nori.
+- **ChatGPT/Codex every day** (not Claude), alternating: day A the bizarre "what happens if I eat X" Shorts EN + SK, day B the
+  business / Slovak stories (Alza, Lidl, Action, Temu, Černák, the Slovak mafia...) SLOVAK ONLY, in their OWN 2D look that must NOT
+  look like Nori (details in AGENTS.md "Your job (owner, 2026-12-10)").
   Real people/crime topics: only documented facts (court rulings, reputable news), neutral wording, no claims we cannot prove.
 - The Stickman GitHub automation no longer writes scripts with Llama: its daily run only uses reviewed scripts in
   realistic-cartoon-video-studio/stickman/queue (empty queue = no video + a Telegram note).
