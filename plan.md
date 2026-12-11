@@ -64,3 +64,20 @@ ChatGPT day B, SK only: Kto vlastní Alzu?; Prečo je Lidl najväčší predajca
 (research + EN draft: research/temu_facts.md, examples/temu_en_script.json); Kto vlastní Kaufland?; Prečo je dm všade?;
 Ako zbohatol Shein?; Mikuláš Černák (only court-proven facts); slovenská mafia 90. rokov; kto vlastní čerpacie stanice.
 Owner 2026-12-10: today (10.12.) extra: Nori EN+SK by Claude now; an SK Černák video by ChatGPT.
+
+## Week plan 12-18 Dec 2026 and the rhythm after it (owner asked 2026-12-11 for the full plan)
+Topics are CANDIDATES; the run picks the final one on the day from data (CLAUDE.md), skipping anything in topics_done.md.
+| Date | Claude 5:12 (cloud) | ChatGPT/Codex (owner's PC) |
+|---|---|---|
+| Fri 11 | (done: ring finger EN+SK; Burj 3D rejected by the owner) | Quietly Legendary EN long + Short (owner's order today) |
+| Sat 12 | StoryBox long + Short (e.g. kitten mixes colours) | 2-3 STILL samples of its new non-Nori look for the owner's approval (no video) |
+| Sun 13 | Nori EN+SK long + Short (e.g. goosebumps) | after approval: bizarre EN+SK Shorts (e.g. a whole pack of chewing gum) |
+| Mon 14 | Quietly Legendary EN long + Short (e.g. Apollo 13, NASA public-domain photos) | business SK long + Short (e.g. Kto vlastní Alzu?) |
+| Tue 15 | Nori EN+SK (e.g. ice-cream headache) | bizarre EN+SK (e.g. 30 days without sugar) |
+| Wed 16 | Quietly Legendary EN (e.g. Matthew Henson, North Pole 1909) | business SK (e.g. Prečo je Lidl najväčší?) |
+| Thu 17 | Nori EN+SK (e.g. contagious yawning) | bizarre EN+SK (e.g. only bananas for a week) |
+| Fri 18 | Quietly Legendary EN (e.g. Vince Coleman, Halifax 1917) | business SK (e.g. Ako funguje Temu? research ready) |
+After that the same rhythm repeats every week: Saturday StoryBox; Sun-Fri Claude alternates Nori / Quietly Legendary
+(days since 13 Dec even = Nori, odd = QL); ChatGPT alternates bizarre (Sun, Tue, Thu) / business SK (Mon, Wed, Fri, Sat).
+Sunday evening: weekly check of what worked (views per video) and the next week's candidate list.
+ChatGPT's series start only after the owner approves its new look (CLAUDE.md "LOOK FIRST, THEN VIDEO").
