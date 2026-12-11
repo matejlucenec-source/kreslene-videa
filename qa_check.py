@@ -20,7 +20,7 @@ from collections import Counter
 GENERIC = {'shape', 'mascot', 'text', 'emoji', 'img', 'punch', 'subbutton', 'caption', 'sky', 'room', 'hills', 'space',
            'sea', 'city', 'road', 'desk', 'pine', 'house', 'arrow', 'label', 'title', 'countdown', 'bigtext', 'grass', 'building', 'tree', 'cabin', 'draw'}
 MAX_WPS = {'en': 2.9, 'sk': 2.7}          # spoken words per second (CLAUDE.md: about 2.7 w/s)
-SHORT_WORDS = (50, 100)                    # 20-35 s Short (owner, 2026-12-11)
+SHORT_WORDS = (65, 125)                    # 25-45 s Short, target 30-40 s (CLAUDE.md VIRAL RULES A)
 
 
 def ffprobe(path):
@@ -94,11 +94,24 @@ def main():
             fails.append(f'hlas je prirychly: {wps:.2f} slov/s > {MAX_WPS[lang]}. Skrat text (nie zrychlit hlas), '
                          f'--grate max 1.05 EN / 1.0 SK')
         if short and not (SHORT_WORDS[0] <= n <= SHORT_WORDS[1]):
-            fails.append(f'Short ma {n} slov, ma mat {SHORT_WORDS[0]}-{SHORT_WORDS[1]} (20-35 s pri 2.7 slov/s)')
+            fails.append(f'Short ma {n} slov, ma mat {SHORT_WORDS[0]}-{SHORT_WORDS[1]} (25-45 s, cieľ 30-40 s)')
+        # VIRAL RULES (CLAUDE.md, owner 2026-12-11): hook on the first word, no intro, no subscribe ask in Shorts, one CTA
+        text = ' '.join(w.get('w', w.get('word', '')) for w in words).lower()
+        if n and words[0]['s'] > 0.6:
+            fails.append(f'prve slovo zacina az v {words[0]["s"]:.1f} s: hook musi zacat hned (max 0.6 s)')
+        for bad in ('welcome back', 'thanks for watching', 'vitajte spat', 'vitaj spat', 'dakujem za pozretie', 'hi, i', 'ahoj, som'):
+            if bad in text:
+                fails.append(f'zakazana fraza "{bad}" (intro/outro bez hodnoty, VIRAL RULES B/D)')
+        if short:
+            for bad in ('subscribe', 'follow for', 'follow us', 'daj odber', 'odoberaj', 'sleduj nas', 'like and share', 'tag a friend'):
+                if bad in text:
+                    fails.append(f'Short obsahuje "{bad}": v Shorte ziadna vyzva na odber (VIRAL RULES D: most na dlhe video, send/save alebo slucka)')
     else:
         fails.append('chyba audio/*words.json (hlas nebol zarovnany Whisperom)')
 
     # 2. + 3. scene variety and real drawn props
+    if short and any(i.get('type') == 'subbutton' for s_ in scenes for i in s_.get('items', [])):
+        fails.append('Short ma subbutton gag: v Shortoch ziadna vyzva na odber (VIRAL RULES D)')
     if stills_mode: scenes = [{'items': [{'type': f'photo{i}'}]} for i in range(5)]   # sets/props checks do not apply to photo documentaries
     sigs, bare = [], 0
     shape_items = all_items = 0
@@ -138,8 +151,8 @@ def main():
         info.append(f'video: {w}x{h}, {dur:.1f} s')
         if short and (w, h) != (1080, 1920):
             fails.append(f'Short ma byt 1080x1920, je {w}x{h}')
-        if short and not (18 <= dur <= 38):
-            fails.append(f'Short ma {dur:.1f} s, ma mat 20-35 s')
+        if short and not (24 <= dur <= 46):
+            fails.append(f'Short ma {dur:.1f} s, ma mat 25-45 s (ciel 30-40 s)')
         if not short and dur < 300:
             warns.append(f'dlhe video ma len {dur/60:.1f} min')
         # repeated pictures in the real output: a frame every 2 s compared with all non-neighbouring earlier frames

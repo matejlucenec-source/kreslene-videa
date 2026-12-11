@@ -85,8 +85,9 @@ def main():
             fs = H * (0.043 if W < H else 0.05); cr.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(fs)
             words = [c[0].upper() for c in ch]; sp = cr.text_extents(' ').x_advance
             wid = sum(cr.text_extents(x).x_advance for x in words) + sp * (len(words) - 1)
-            if wid > W * 0.9: fs *= W * 0.9 / wid; cr.set_font_size(fs); sp = cr.text_extents(' ').x_advance; wid = sum(cr.text_extents(x).x_advance for x in words) + sp * (len(words) - 1)
-            x = (W - wid) / 2; y = H * (0.66 if W < H else 0.83)
+            mw = W * (0.78 if W < H else 0.9)
+            if wid > mw: fs *= mw / wid; cr.set_font_size(fs); sp = cr.text_extents(' ').x_advance; wid = sum(cr.text_extents(x).x_advance for x in words) + sp * (len(words) - 1)
+            x = (W * (0.94 if W < H else 1.0) - wid) / 2; y = H * (0.66 if W < H else 0.83)
             for (txt, ws, we), up in zip(ch, words):
                 cr.move_to(x, y); cr.text_path(up); cr.set_source_rgba(0, 0, 0, 0.9); cr.set_line_width(fs * 0.16); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
                 cr.set_source_rgb(*((0.93, 0.25, 0.2) if ws <= t < we + 0.05 else (1, 1, 1))); cr.fill()
@@ -131,9 +132,25 @@ def main():
             if lab and sh['_t'] + 0.6 <= t < sh['_t'] + sh['dur']:
                 a = min(1.0, (t - sh['_t'] - 0.6) / 0.5, (sh['_t'] + sh['dur'] - t) / 0.5)
                 fs = H * (0.032 if W > H else 0.024); cr.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(fs)
-                x0, y0 = W * 0.05, H * (0.9 if W > H else 0.78)
+                x0, y0 = W * 0.06, H * (0.9 if W > H else 0.585)   # 9:16: above the captions, out of the app UI (VIRAL RULES C)
                 cr.rectangle(x0 - fs * 0.5, y0 - fs * 1.15, cr.text_extents(lab).x_advance + fs, fs * 1.6); cr.set_source_rgba(0, 0, 0, 0.55 * a); cr.fill()
                 cr.move_to(x0, y0); cr.set_source_rgba(1, 1, 1, 0.95 * a); cr.show_text(lab)
+        hk = S.get('hook')   # VIRAL RULES B: big on-screen hook text from frame 0 until hook_until
+        if hk and t < float(S.get('hook_until', 3.0)):
+            a = min(1.0, (float(S.get('hook_until', 3.0)) - t) / 0.3)
+            cr.select_font_face('Abril Fatface', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+            fs = W * (0.1 if W < H else 0.07); words = hk.split(); lines = [hk]
+            cr.set_font_size(fs)
+            if cr.text_extents(hk).x_advance > W * 0.82 and len(words) > 1:
+                best = min(range(1, len(words)), key=lambda k: max(cr.text_extents(' '.join(words[:k])).x_advance, cr.text_extents(' '.join(words[k:])).x_advance))
+                lines = [' '.join(words[:best]), ' '.join(words[best:])]
+            widest = max(cr.text_extents(l).x_advance for l in lines)
+            if widest > W * 0.82: fs *= W * 0.82 / widest; cr.set_font_size(fs)
+            y = H * (0.25 if W < H else 0.2)
+            for k, l in enumerate(lines):
+                e = cr.text_extents(l); x = (W * (0.94 if W < H else 1.0) - e.x_advance) / 2
+                cr.move_to(x, y); cr.text_path(l); cr.set_source_rgba(0, 0, 0, 0.9 * a); cr.set_line_width(fs * 0.12); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
+                cr.set_source_rgba(*((0.97, 0.93, 0.84) if k == 0 else (0.93, 0.25, 0.2)), a); cr.fill(); y += fs * 1.1
         if chunks: draw_caps(cr, t)
         surf.flush(); return surf
 

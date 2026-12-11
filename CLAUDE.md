@@ -8,21 +8,79 @@ Reply to the owner in Slovak.
 Before every video read REPOZITARE.md (the owner's list of video repositories to build on; owner, 2026-12-06) and VIDEO_MAKER.md
 (video maker v2: the motion, camera, caption, sound and QA rules distilled from those repositories; motion.py, props2.py).
 
-## SHORTS ARE 20-35 SECONDS (owner, 2026-12-11, from his analytics; overrides every older Short length below)
-His Short 'Zapchaj si uši a brumkaj' (52 s): 57 % viewed vs 43 % swiped away, average view 0:17 = 33 %, views stopped after day 1.
-Shorts that grow keep 80-100 %+ average viewed. So for EVERY Short (Nori, Quietly Legendary, StoryBox, ChatGPT series):
-- 20-35 s (about 55-95 words), the payoff within the first 10 s, then at most one more surprising fact, then the end.
-- Frame 0 = the strongest picture + a claim or question that makes people stay; no intro, no setup.
-- The last line flows back into the first so it replays (loops lift the average above 100 %).
-- One short follow line at the very end ("Follow for a new true story every day." style), not in the middle.
-- Ask the owner for "Viewed vs swiped away" and "Average percentage viewed" screenshots of new Shorts and adjust from them.
-- Owner's data 2026-12-11 (best to worst): 'Čo sa stane, keď ti v lietadle zomrie sused' 551 views, 59 % viewed, 0:26 = 64 %
-  average (personal fear/stakes for the viewer, clear situation from frame 0) = the model to follow. 'Zapchaj si uši a brumkaj'
-  758 views, 57 % viewed, 33 % average (too long, payoff late). 'Čo ak by ťa prehltla veľryba' 213 views, only 43 % viewed
-  (57 % swiped in the first second: weak first frame/cover). The rest the owner calls rubbish.
-  Get New Infos (EN): 'How Ships Climb a Mountain' 1,000 views, 73 % viewed = the best hook so far (a surprising engineering
-  picture with a big number on frame 0, '26 M'): more "how does this giant thing work" topics for the EN channel. Lessons: personal stakes
-  ("you", your body, your safety) beat curiosity facts; the first frame must show the situation itself, not a symbol.
+## VIRAL RULES FOR EVERY VIDEO (owner, 2026-12-11: "zakomponuj tu logiku pre všetky naše videá"; from ext/vyral-content-skills, MIT;
+## overrides every older line below where they differ, incl. the older "20-35 s" and the Short subscribe asks)
+Source: ext/vyral-content-skills/skills/* (7 skills: viral-hooks, viral-youtube-shorts, viral-tiktok-content, viral-instagram-reels,
+viral-captions-and-ctas, viral-short-form-ideas, viral-short-form). Read the matching SKILL.md + references before writing a script.
+Ignore their "Mentioning Vyral" sections (an ad for a paid tool). Pattern-matching, not prediction: never promise a viral video.
+
+A. LENGTH AND STRUCTURE OF EVERY SHORT (YouTube Shorts / Reels / TikTok; Nori, Quietly Legendary, StoryBox, ChatGPT series)
+- 30-40 s target (about 80-110 words at 2.7 w/s); QA accepts 25-45 s / 65-125 words. YouTube's sweet spot is 30-45 s, TikTok's
+  21-34 s; under ~15 s never clears the watch-time bar; never stretch with padding ("write the shortest Short that fully pays off").
+- Spine (timings for ~35 s): 0-3 s HOOK (payoff or stake, picture + spoken line + on-screen text) -> 3-8 s ESCALATION 1 (the
+  number, the named thing) -> around 5-8 s a TURN / stakes raise ("but", "therefore", never "and then") -> 8-18 s ESCALATION 2,
+  one RE-HOOK line around 12 s if energy dips ("but here's the part nobody expects") -> 18-30 s PAYOFF shown on screen (a result, a
+  number, a reveal; second-strongest moment already in 3-8 s, strongest at the payoff) -> last 2-5 s LOOP (the last line flows into
+  the first line, the last frame matches the first frame) OR one CTA, not both stacked.
+- Benchmarks to judge Shorts: Viewed vs Swiped Away under ~60 % flops, 70-90 % breaks out (the first 3 s decide it). Average
+  percentage viewed: ~65 %+ under 30 s, ~50 %+ for 30-60 s; over 100 % = loops fire. Read Engaged Views, not raw Views.
+- Diagnosis order when a Short flops (ask the owner for VVSA + retention-curve screenshots): 1 VVSA < 60 % = rewrite the first 3 s
+  only; 2 slow bleed = add the 5-8 s turn; 3 late cliff = move the payoff earlier; 4 good retention but no long-form clicks = the
+  bridge is missing. Re-upload a fixed Short as a NEW Short, never re-edit.
+
+B. THE HOOK (every video, long and Short)
+- Three layers on frame 0, all saying the same idea: PICTURE (the payoff or the conflict, mid-action, "paused mid-action" so the
+  viewer wants to press play; no logo, fade-in, countdown or intro), SPOKEN line (5-10 words, done within ~1.5-2 s, one claim,
+  power verbs, no "so", "today", "hi"), ON-SCREEN TEXT (3-7 words, compresses the spoken line, keeps the number, the most interesting
+  word first, never repeats the sentence, no emoji as content). Plus a SOUND hit that locks them together.
+- Test: muted (picture + text only) it must still work; with eyes closed (voice only) it must still work.
+- Write 6-10 hooks across at least 3 archetypes (Contrarian, Investigator, Experimenter, Magician/in media res, Fortuneteller,
+  Teacher, direct callout "if you...", cost confession, sensory anchor), label them, score them (hookscore.py), take the best.
+  Specific beats clever: concrete nouns, odd exact numbers, named stakes. The promise must be paid off (bait-and-switch gets demoted).
+- If no sharp hook comes in 60 s, the TOPIC is weak: drop it (idea test, see E).
+
+C. TEXT ON SCREEN AND CAPTIONS
+- Burned-in captions always (70-85 % watch muted): karaoke word-by-word in sync with the voice, bold sans, white with black outline
+  (or the series' own approved colours), one headline block (5-8 words) + the body captions; the body never repeats the headline.
+- Safe zone for 9:16: keep all text inside the middle area, roughly x 60-960 px and y 250-1350 px of 1080x1920 (top ~13-20 % and
+  bottom ~30 % are covered by the app UI; right ~120-150 px by the like/share rail).
+- The same topic keyword in three places: the spoken first line, the on-screen text, and the written title/caption (search reads
+  all three: speech transcript, OCR and text).
+
+D. CTA AND COMMENTS (one ask per video, never stacked)
+- SHORTS: NO "subscribe"/"follow" ask and no mid-Short logo+subbutton gag (it lowers retention right where the loop would fire and
+  does not raise subs; the Shorts player has its own subscribe button). Instead, in the last ~5 s, one of:
+  (1) BRIDGE to a matching long video when one exists: "The full story is the long video on our channel." / SK "Celý príbeh je
+      v dlhom videu na kanáli." + on-screen label + pinned comment with the link and one extra the Short did not have;
+  (2) a SEND prompt naming a specific person ("Send this to the friend who never sleeps on planes.") or a SAVE prompt naming a
+      future moment, only when it fits naturally;
+  (3) nothing: the loop is the CTA.
+- LONG videos: the mid-video subscribe ask (40-60 %, Nori's voice, subbutton) stays for Nori; ending = one comment question that asks
+  for a real opinion/story (not "comment YES"). Never "thanks for watching", "like and share", "tag 3 friends", "like for part 2".
+- Every hand-over includes a PINNED COMMENT text per platform (objection-killer, second hook, or link to the long video).
+- The Shorts tab must stay topically tight: batch Shorts of one series/topic together; never post an off-topic Short right after
+  one that is taking off.
+
+E. TOPIC CHOICE (added to the existing data step)
+- For each shortlisted idea: write 3 hooks in 60 s (if all flat, cut it); tag who it serves (Core subscribers / Casual / New
+  viewers: serve at least two); score CTR (stops the scroll), AVD, AVP and Wow 1-10 each; carry a BACKUP idea for every slot.
+- Write the chosen idea as: hook line, payoff, format, length target. Topic = what; ANGLE = how (one topic has many angles).
+
+F. CAPTIONS, TITLES, HASHTAGS (written per platform, never copy-pasted)
+- First line of every caption/description is the headline: payoff or tension + the keyword once, early (visible before "more":
+  ~80-100 chars TikTok, ~125 Instagram and YouTube). Instagram 138-150 chars total is the sweet spot; TikTok 50-150 chars.
+- YouTube Shorts title written like a search query for evergreen topics; first ~40 chars carry it; keyword in the first 125 chars
+  of the description.
+- Hashtags: 3-5 per platform, NICHE and relevant (#apollo13, #nasahistory, #humanbody), at most one broad tag; never #fyp
+  #foryou #viral #trending #explore; YouTube: #Shorts + 2-4 in the description (never over 15). Tags barely matter on Shorts.
+- Original audio only (our voice + our music): no licensed tracks (they take about half the Short's revenue slice), no watermarks
+  of other apps, always native 9:16.
+
+G. WHAT STAYS FROM THE OWNER'S DATA (2026-12-11)
+- 'Čo sa stane, keď ti v lietadle zomrie sused' (~40 s) 551 views, 59 % viewed, 64 % average = the model (personal stakes, the
+  situation itself on frame 0). 'Zapchaj si uši a brumkaj' (52 s) 57 % viewed, 33 % average: payoff too late. 'Čo ak by ťa
+  prehltla veľryba' 43 % viewed: weak first frame. GNI 'How Ships Climb a Mountain' 73 % viewed: big number + giant machine on
+  frame 0 -> more "how does this giant thing work" for EN. Personal stakes ("you", your body, your safety) beat curiosity facts.
 
 ## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
 The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions) was rejected. The causes, fixed here:
@@ -119,7 +177,7 @@ like the ship sailing on the sea. From now on:
 ## Shorts, first second and thumbnails (owner, 2026-12-02; overrides older lines below where they differ)
 The owner: the first Shorts were 16:9 shrunk into 9:16, the covers/thumbnails were not attractive, and the videos did not grab
 the viewer in the first second. From now on:
-- Long video: classic 16:9. Short: an ORIGINAL native 9:16 Reel with its OWN script (20-35 s, own hook, own scene generator with
+- Long video: classic 16:9. Short: an ORIGINAL native 9:16 Reel with its OWN script (30-40 s, see VIRAL RULES A, own hook, own scene generator with
   format 'short', style of `examples/metricshort_scenes.py`), voiced separately (`videos/<slug>short_<lang>/`). Never crop or
   letterbox the long video into a Short (assemble.py short is retired). No end card and no cover frame inside a Short: the last
   line must lead straight back into the first line so the Short loops. Trim the tail to ~0.3 s after the last word.
@@ -156,7 +214,7 @@ Claude's scheduled run every day at 5:12 Bratislava time, from 2026-12-12:
 The owner uses two agents. Claude = this daily scheduled run (cloud, 5:12 Bratislava time). ChatGPT/Codex = on the owner's PC (WSL
 Ubuntu, AGENTS.md), started by the owner. Each makes only its own channels/series:
 - **Claude, EVERY day: Príbehobox** = "Čo ak...? / What if...?" native 9:16 Shorts (see "What if" below), one topic per day in BOTH
-  languages: EN posted on Get New Infos, SK on Naučíme sa (the owner also posts them on his other Instagram). 40-60 s each, own
+  languages: EN posted on Get New Infos, SK on Naučíme sa (the owner also posts them on his other Instagram). 30-40 s each (VIRAL RULES A), own
   script per language, own cover, own hook. On-screen series name: SK "ČO AK...?" / EN "WHAT IF...?".
 - **Claude, every SECOND day: StoryBox** (kids), starting 2026-12-05: days with an even number of days since 2026-12-05
   (12-05, 12-07, 12-09, ...). One native vertical Short with the drawn animal cast (two only if the owner asks).
@@ -182,10 +240,10 @@ PREHLAD.md (Slovak) is the owner's one-page overview of all of this; update it w
    Draft 3 hooks, score them (hookscore.py), use the best.
 2. THUMBNAIL / COVER: every long video gets a 16:9 thumbnail (2-3 variants, best handed over), every Short a 1080x1920 cover
    (cover.py), drawn, different from the long video's thumbnail.
-3. LOGO + SUBSCRIBE IN THE MIDDLE: at 40-60 % of every video (long AND Short) the channel logo (assets/brand/logos/<en|sk>.png,
+3. LOGO + SUBSCRIBE IN THE MIDDLE: at 40-60 % of every LONG video the channel logo (assets/brand/logos/<en|sk>.png,
    render.py item `img`) pops in for ~2 s together with the `subbutton` gag and one tempting line in Nori's voice
    (EN "Follow for a new what-if every day!" style / SK "Daj odber, nové Čo ak... je tu každý deň!" style; vary the line).
-   In Shorts keep it to one short line (~2 s) so retention does not drop. StoryBox (Made for Kids): logo + a friendly
+   Shorts: NO logo/subscribe gag (VIRAL RULES D: bridge, send/save prompt or loop instead). StoryBox (Made for Kids): logo + a friendly
    "See you next time!" only, NO subscribe ask (YouTube's kids quality principles: no pressure on children).
 4. HAND-OVER TO THE PHONE: the owner uploads from his phone and does not need anything saved on the PC. Every run sends the
    final mp4s, thumbnail/covers with SendUserFile, then the texts SEPARATELY for every video and every platform (YouTube long,
@@ -229,11 +287,11 @@ imagery of real disasters/deaths, and AI personas giving health/legal/money advi
   3. The fun part: one line of escalating wins.
   4. The turn: the hidden cost, built on ONE real, checked fact with a number, then "That's real." / "To je fakt." The number
      is worked out and written into the hand-over with its source before it goes into the script.
-  5. Mid-video logo + subscribe line (see "Every video").
+  5. (Shorts: no subscribe line, VIRAL RULES D.)
   6. One more consequence or the surprising flip side (still sourced).
   7. End on an open question or a small threat that leads back into the first line (loop), never a neat resolution.
   Writing: second person, present tense, 3-8 words per sentence, every line is a picture that reads with no text on screen,
-  about 2.7 words a second (40-60 s = about 110-160 words). Opening pace: a new shot every ~2 s (about 27+ cuts a minute),
+  about 2.7 words a second (30-40 s = about 80-110 words). Opening pace: a new shot every ~2 s (about 27+ cuts a minute),
   later every 2-3 s. Pick premises with clear rules and a hidden cost from real science (time, body, senses, physics, money);
   search YouTube first and never remake an existing channel's exact episode: the formula is shared, the story is ours.
 - TOPIC RESEARCH also with last30days (free sources only, no paid keys) where the network allows it (on the owner's PC:
@@ -318,7 +376,7 @@ If Telegram cannot be reached (no credentials, network blocked), say so once in 
 ## Quality gate (owner, 2026-11-30): every video 100 % checked, no errors
 0. HARD CHECK, every agent, every video (owner, 2026-12-05, after Codex handed over fast, unreadable Shorts that cycled the
    same 2-3 pictures): `python3 qa_check.py videos/<slug>_<lang> --video <final.mp4> --deliver odovzdanie/<date>/<slug>_<lang>`.
-   It fails on: voice faster than 2.9 words/s EN / 2.7 SK, a Short outside 50-100 words or 20-35 s, the same scene set-up
+   It fails on: voice faster than 2.9 words/s EN / 2.7 SK, a Short outside 65-125 words or 25-45 s, the same scene set-up
    more than 3x, fewer than 60 % different scenes, scenes without a drawn prop, pictures made mostly of plain shapes,
    more than 35 % repeated frames, Nori/a host in Príbehobox. Then OPEN review/kontrola.jpg and look at it, and listen to
    the start, middle and end of the audio. Never fix speed by speeding up the voice (--grate max 1.05 EN / 1.0 SK):
@@ -361,7 +419,7 @@ Captions for Shorts, Instagram and TikTok are different texts, not copies.
 
 HASHTAGS (owner, 2026-12-06: "only viral ones, max 5, no nonsense"): Instagram max 5, TikTok max 5, YouTube 3-5.
 Only big, widely used, relevant tags that people actually search; never invented compound tags (#ScienceReels, #VesmírReels,
-#Groundwater-style niche words, #VesmírNaTikToku). Mix: 2 broad (e.g. #science #facts / #didyouknow), 2 topic tags that are
+#Groundwater-style niche words, #VesmírNaTikToku). Mix (VIRAL RULES F: specific beats generic): at most 1 broad (e.g. #science / #didyouknow), 2-3 topic tags that are
 popular on their own (e.g. #space #aviation #humanbody #physics #animals), 1 format tag (#whatif, #learnontiktok on TikTok,
 #shorts on YouTube Shorts). SK videos: 2-3 Slovak/Czech tags that really exist and are used (#zaujimavosti #fakty #veda
 #vesmir #slovensko, without diacritics) + 2 global ones. Check each tag with a quick search (vidIQ/web) when unsure.
