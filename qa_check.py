@@ -103,7 +103,9 @@ def main():
     sigs, bare = [], 0
     shape_items = all_items = 0
     for s in scenes:
-        types = [i.get('type', '?') for i in s.get('items', [])]
+        # a pre-rendered 3D shot ('clip') is its own picture: the set-up is told apart by which shot it plays
+        types = [i.get('type', '?') + (':' + os.path.basename(str(i.get('dir', '')).rstrip('/')) if i.get('type') == 'clip' else '')
+                 for i in s.get('items', [])]
         all_items += len(types)
         shape_items += types.count('shape')
         story = sorted(set(t for t in types if t not in GENERIC))
