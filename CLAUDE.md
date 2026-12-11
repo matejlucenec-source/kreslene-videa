@@ -123,8 +123,10 @@ Claude's scheduled run every day at 5:12 Bratislava time, from 2026-12-12:
 - **Sunday to Friday, alternating by date** (days since 2026-12-13: even = Nori day, odd = Quietly Legendary day):
   - **Nori day**: Get New Infos EN long (8-10 min) + EN native Short, AND Naučíme sa SK long + SK native Short, same topic,
     picked on the day from data (no bizarre "what if" topics here: curious science / body / animals / space / everyday mysteries).
-  - **Quietly Legendary day**: ENGLISH ONLY, one long (16:9, ~6-8 min) + one native 9:16 Short (own script, 40-60 s),
-    made like Robert Smalls (stills.py, public-domain archive pictures, credits, 2-4 sources, known vs legend).
+  - **Quietly Legendary** (owner, 2026-12-11): made by the GitHub WORKER (realistic-cartoon-video-studio, make-ql.yml, ql/):
+    EN Short EVERY day + EN long every SECOND day, look like Robert Smalls (archive photos, no Nori). The worker only renders
+    reviewed items from ql/queue; Claude writes and fact-checks them (every daily run tops the queue up for the next 3 days;
+    on QL days Claude does only that, no cloud render). Empty queue = a Telegram note.
 - **ChatGPT/Codex every day** (not Claude), alternating: day A the bizarre "what happens if I eat X" Shorts EN + SK, day B the
   business / Slovak stories (Alza, Lidl, Action, Temu, Černák, the Slovak mafia...) SLOVAK ONLY, in their OWN 2D look that must NOT
   look like Nori (details in AGENTS.md "Your job (owner, 2026-12-10)").
