@@ -1,5 +1,5 @@
 # Prehľad: kto čo robí, kedy a kam sa čo ukladá
-Stav k 10. 12. 2026. Podrobné pravidlá: `CLAUDE.md` (pre všetkých) a `AGENTS.md` (pre ChatGPT/Codex). Ak sa niečo líši, platí CLAUDE.md.
+Stav k 11. 12. 2026 (pridané pravidlá viralnosti: Shorty 30–40 s, hook v 1. zábere, bez výzvy na odber v Shortoch, pripnutý komentár; CLAUDE.md „VIRAL RULES“). Podrobné pravidlá: `CLAUDE.md` (pre všetkých) a `AGENTS.md` (pre ChatGPT/Codex). Ak sa niečo líši, platí CLAUDE.md.
 
 ## 1. Kanály a série (platí od 12. 12. 2026, rozhodnutie majiteľa 10. 12.)
 | Kanál / séria | Jazyk | Čo to je | Kto robí | Kedy |
@@ -38,7 +38,7 @@ Každé hotové video (do 50 MB), obaly, popisy pre každú platformu zvlášť,
 ## 4. Čo musí mať KAŽDÉ video
 1. **Hook** v prvej sekunde: najsilnejší obraz + najsilnejšia veta (3 návrhy, skóre `hookscore.py`, vyberie sa najlepší).
 2. **Náhľad/obal**: dlhé video 16:9 náhľad (2–3 varianty), Short obal 1080×1920; kreslené, nie emoji.
-3. **V strede videa logo + výzva na odber** (tlačidlo SUBSCRIBE / ODBERAŤ). StoryBox: len logo, bez výzvy (detský obsah).
+3. **V strede DLHÉHO videa logo + výzva na odber** (tlačidlo SUBSCRIBE / ODBERAŤ). V Shortoch výzva na odber NIE JE (od 11. 12., pravidlá z vyral content-skills): na konci odkaz na dlhé video alebo len slučka. StoryBox: len logo, bez výzvy (detský obsah).
 4. **Kreslené scény** (Animation first): kulisa + pohyblivé rekvizity + Nori, ktorý hrá v scéne (v Príbehoboxe Nori NIE je: len rozprávač a nakreslená samotná situácia). Emoji len ako malý doplnok.
 5. **Fakty so 2–4 overenými zdrojmi** v popise. Nič nevymyslené.
 6. **Kontrola kvality**: nezávislá kontrola scenára, náhľad všetkých scén, titulky sedia so slovami, prezretie hotového videa. **Povinne pred odoslaním:** `qa_check.py` (rýchlosť hlasu, počet slov, rôznorodosť scén, kreslené rekvizity, opakujúce sa zábery, žiadny Nori v Príbehoboxe) + agent si pozrie `review/kontrola.jpg`. Kým neprejde (súbor `KONTROLA_OK`), nič nejde do Telegramu ani do mobilu.

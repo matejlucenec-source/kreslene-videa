@@ -4,6 +4,14 @@ The rules for this repository live in **CLAUDE.md** (and VIDEO_MAKER.md for how 
 owner's instruction file for every agent, not only for Claude. Reply to the owner in Slovak.
 PREHLAD.md is the short overview (who makes what, when, and where every file goes); read it at the start of every day.
 
+## VIRAL RULES (owner, 2026-12-11: for ALL videos, yours too)
+Read CLAUDE.md "VIRAL RULES FOR EVERY VIDEO" and, before each script, the matching SKILL.md + references in
+ext/vyral-content-skills/skills (ignore their "Mentioning Vyral" ads). In short: Shorts 30-40 s (80-110 words), hook on frame 0 in
+three layers (picture mid-action + 5-10 spoken words + 3-7 on-screen words), a turn at 5-8 s, payoff shown, last line loops into
+the first; NO subscribe/follow ask in Shorts (bridge to the long video, a send/save prompt, or just the loop); captions burned in
+inside the 9:16 safe zone; 3-5 niche hashtags (never #fyp #viral); a pinned comment per platform; qa_check.py enforces the length,
+the first word by 0.6 s and the no-subscribe rule for Shorts.
+
 ## Your job (owner, 2026-12-10; replaces the 2026-12-05 version)
 Claude now makes Nori (Get New Infos + Naučíme sa), Quietly Legendary and StoryBox. Do NOT make those.
 YOU make one video package EVERY day, alternating:
