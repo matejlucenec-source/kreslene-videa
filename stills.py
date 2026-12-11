@@ -65,6 +65,33 @@ def main():
         a[..., 0] = a[..., 1] = a[..., 2] = g; a[..., 3] = 255; s_.mark_dirty(); return s_
     grains = [grain_surface(k) for k in range(6)]
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+    # captions (owner, 2026-12-11: Shorts need them): 1-3 word chunks from the Whisper word timings, the spoken word in red,
+    # white text with a black outline, no boxes (not the Nori look)
+    chunks = []
+    if S.get('captions'):
+        wl = json.load(open(os.path.join(proj, S['captions']), encoding='utf8'))
+        cur = []
+        for i, w in enumerate(wl):
+            txt = (w.get('w') or w.get('word') or '').strip()
+            if not txt: continue
+            cur.append((txt, w['s'], w['e']))
+            nxt = wl[i + 1] if i + 1 < len(wl) else None
+            if len(cur) == 3 or nxt is None or nxt.get('sent') != w.get('sent') or txt[-1] in '.,!?;:':
+                chunks.append(cur); cur = []
+    def draw_caps(cr, t):
+        for k, ch in enumerate(chunks):
+            t0 = ch[0][1]; t1 = chunks[k + 1][0][1] if k + 1 < len(chunks) and chunks[k + 1][0][1] - ch[-1][2] < 0.6 else ch[-1][2] + 0.3
+            if not (t0 <= t < t1): continue
+            fs = H * (0.043 if W < H else 0.05); cr.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(fs)
+            words = [c[0].upper() for c in ch]; sp = cr.text_extents(' ').x_advance
+            wid = sum(cr.text_extents(x).x_advance for x in words) + sp * (len(words) - 1)
+            if wid > W * 0.9: fs *= W * 0.9 / wid; cr.set_font_size(fs); sp = cr.text_extents(' ').x_advance; wid = sum(cr.text_extents(x).x_advance for x in words) + sp * (len(words) - 1)
+            x = (W - wid) / 2; y = H * (0.66 if W < H else 0.83)
+            for (txt, ws, we), up in zip(ch, words):
+                cr.move_to(x, y); cr.text_path(up); cr.set_source_rgba(0, 0, 0, 0.9); cr.set_line_width(fs * 0.16); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
+                cr.set_source_rgb(*((0.93, 0.25, 0.2) if ws <= t < we + 0.05 else (1, 1, 1))); cr.fill()
+                x += cr.text_extents(up).x_advance + sp
+            break
 
     def draw_shot(cr, sh, t, alpha):
         img = sh['_surf']; iw, ih = img.get_width(), img.get_height(); u = ease(min(1.0, max(0.0, (t - sh['_t']) / max(0.1, sh['dur'] + fade))))
@@ -107,6 +134,7 @@ def main():
                 x0, y0 = W * 0.05, H * (0.9 if W > H else 0.78)
                 cr.rectangle(x0 - fs * 0.5, y0 - fs * 1.15, cr.text_extents(lab).x_advance + fs, fs * 1.6); cr.set_source_rgba(0, 0, 0, 0.55 * a); cr.fill()
                 cr.move_to(x0, y0); cr.set_source_rgba(1, 1, 1, 0.95 * a); cr.show_text(lab)
+        if chunks: draw_caps(cr, t)
         surf.flush(); return surf
 
     if arg('--still'):
