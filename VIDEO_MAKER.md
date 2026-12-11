@@ -73,3 +73,23 @@ transformation every 1.5-2.5 s; mix cartoon acting with full-screen diagrams/UI/
 1-3 words with the spoken word highlighted; micro-loops problem -> fix; end on a question for comments.
 Engine notes: Blender (bpy 5.3) runs in the cloud: Cycles 16 samples 1080x1920 ~18 s/frame on 2 CPUs (540x960 ~4-5 s),
 Workbench ~1.5 s/frame (flat clay), EEVEE unusable without a GPU (~106 s/frame).
+
+## Owner's style reference: Moderný Historik (2026-12-08, youtu.be/xtzsS-Zdf3E; analysed with vidIQ watch on 2026-12-11)
+"Tvoj život na každej úrovni slovenskej mafie 90. rokov", 12:09, 121k views. The owner: "takýto štýl videa chcem vytvoriť"
+(for the non-Nori 2D series, i.e. ChatGPT's business / Slovak stories). Study it, never copy its episodes, titles or pictures.
+- Pictures: AI-generated ILLUSTRATIONS in a graphic-novel look (European ligne claire / adult comic): clean black ink outlines,
+  cel shading with soft gradients, semi-realistic people with consistent faces, hair, scars and clothes across scenes and ages,
+  very detailed period settings (1989-2002 Czechoslovakia: pubs, factories, buses, discos, cars, prisons).
+- Colour and light: muted historical palette (grey, brown, dark blue, olive, autumn orange) with neon accents (pink, purple,
+  cyan) and warm practical lights; cinematic lighting from lamps, neon signs, headlights, with strong shadows.
+- Motion: mostly stills with slow pans and push-ins (Ken Burns) plus small animated overlays: cigarette smoke, rain, neon
+  flicker, flickering bulbs, car lights, leaves. Hard cuts, crossfades for time jumps. About 10-14 cuts per minute.
+- Text: typewriter (monospace serif) text in black on off-white paper notes / callout boxes, key words underlined or circled in
+  red; small labels next to people ("TY • 20 rokov", "otec", "kamarát Paľo"); red circles on documents (a salary on a contract).
+- Chapter cards: a detective evidence board (cork, polaroids, red string, typed index card "ÚROVEŇ 1: VEKSLÁK").
+- Sound: rain, footsteps, sirens, engines, glasses, money, clocks, typewriter clicks, door buzzers.
+- Structure: "your life at every level" second-person story of an invented composite hero built from real, sourced period facts;
+  a fiction disclaimer and an "AI illustrations, synthetic voice, human-checked" note in the description; 15 sources listed.
+- What we need to make this: an image generator for consistent illustrated characters (not available in the cloud; options:
+  a local image model on the owner's PC if it has a suitable GPU, or a paid service only with the owner's OK and price), then
+  stills.py-style camera moves + overlay effects + a new typewriter caption style. Samples first, for the owner's approval.

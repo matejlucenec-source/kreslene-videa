@@ -8,6 +8,24 @@ Reply to the owner in Slovak.
 Before every video read REPOZITARE.md (the owner's list of video repositories to build on; owner, 2026-12-06) and VIDEO_MAKER.md
 (video maker v2: the motion, camera, caption, sound and QA rules distilled from those repositories; motion.py, props2.py).
 
+## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
+The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions) was rejected. The causes, fixed here:
+1. **The Nori look belongs ONLY to Nori videos** (Get New Infos / Naučíme sa 2D with Nori). Every other series or format (3D,
+   Quietly Legendary, ChatGPT's bizarre/business series, anything new) must NOT reuse Nori's face, Nori thumbnails (thumb.py
+   draws Nori), Nori's yellow word-box captions, the yellow/black HUD badges, the subbutton gag or the Nori end cards. Give each
+   series its own thumbnail, caption font and colours. The thumbnail rule "Nori big face" applies to Nori videos only.
+2. **Owner's references come first.** Before building any new look, watch every reference video the owner sent (vidIQ
+   vidiq_video_watch / vidiq_watch_shortform_content, or frames on his PC) and write the breakdown into VIDEO_MAKER.md.
+   His reference for the new non-Nori 2D style (2026-12-08, youtu.be/xtzsS-Zdf3E, "Moderný Historik") is analysed in
+   VIDEO_MAKER.md "Owner's style reference: Moderný Historik". Our cairo shapes and our cloud clay 3D cannot reach that look.
+3. **No new look goes into a video before the owner approves it**: first 2-3 STILL samples (frames, thumbnail, caption style) in
+   the chat, wait for his "áno / sprav to", only then render. A finished video in an unapproved look is a failure, even if
+   qa_check passes. If the owner says a look is ugly, stop all videos in that look at once.
+4. **3D**: the cloud (2 CPU, no GPU) can only do flat clay primitives; that is not good enough. No 3D video until a better
+   pipeline runs on the owner's PC (he offered to keep it on for this) and its samples are approved.
+5. When a tool or the cloud cannot reach the quality the owner wants, SAY SO BEFORE starting, with the options (e.g. image
+   generator on his PC, a paid service with its price), instead of delivering a weaker video.
+
 ## Goal and strategy (read before every run)
 The goal is a channel that earns from YouTube ads: many views, distinct from other channels.
 - YouTube does not monetize "inauthentic" content: generic, repetitive, template-based, mass-produced videos. The channel is judged
