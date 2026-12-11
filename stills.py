@@ -165,7 +165,7 @@ def main():
         return
     out = os.path.join(proj, arg('--out', 'video.mp4')); pic = out + '.picture.mp4'
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', pic], stdin=subprocess.PIPE)
+                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-maxrate', '12M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', pic], stdin=subprocess.PIPE)
     st = time.time(); n_all = int(END * FPS)
     for n in range(n_all):
         ff.stdin.write(bytes(frame(n / FPS).get_data()))
