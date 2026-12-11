@@ -8,6 +8,15 @@ Reply to the owner in Slovak.
 Before every video read REPOZITARE.md (the owner's list of video repositories to build on; owner, 2026-12-06) and VIDEO_MAKER.md
 (video maker v2: the motion, camera, caption, sound and QA rules distilled from those repositories; motion.py, props2.py).
 
+## SHORTS ARE 20-35 SECONDS (owner, 2026-12-11, from his analytics; overrides every older Short length below)
+His Short 'Zapchaj si uši a brumkaj' (52 s): 57 % viewed vs 43 % swiped away, average view 0:17 = 33 %, views stopped after day 1.
+Shorts that grow keep 80-100 %+ average viewed. So for EVERY Short (Nori, Quietly Legendary, StoryBox, ChatGPT series):
+- 20-35 s (about 55-95 words), the payoff within the first 10 s, then at most one more surprising fact, then the end.
+- Frame 0 = the strongest picture + a claim or question that makes people stay; no intro, no setup.
+- The last line flows back into the first so it replays (loops lift the average above 100 %).
+- One short follow line at the very end ("Follow for a new true story every day." style), not in the middle.
+- Ask the owner for "Viewed vs swiped away" and "Average percentage viewed" screenshots of new Shorts and adjust from them.
+
 ## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
 The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions) was rejected. The causes, fixed here:
 1. **The Nori look belongs ONLY to Nori videos** (Get New Infos / Naučíme sa 2D with Nori). Every other series or format (3D,
@@ -103,7 +112,7 @@ like the ship sailing on the sea. From now on:
 ## Shorts, first second and thumbnails (owner, 2026-12-02; overrides older lines below where they differ)
 The owner: the first Shorts were 16:9 shrunk into 9:16, the covers/thumbnails were not attractive, and the videos did not grab
 the viewer in the first second. From now on:
-- Long video: classic 16:9. Short: an ORIGINAL native 9:16 Reel with its OWN script (35-55 s, own hook, own scene generator with
+- Long video: classic 16:9. Short: an ORIGINAL native 9:16 Reel with its OWN script (20-35 s, own hook, own scene generator with
   format 'short', style of `examples/metricshort_scenes.py`), voiced separately (`videos/<slug>short_<lang>/`). Never crop or
   letterbox the long video into a Short (assemble.py short is retired). No end card and no cover frame inside a Short: the last
   line must lead straight back into the first line so the Short loops. Trim the tail to ~0.3 s after the last word.
@@ -302,7 +311,7 @@ If Telegram cannot be reached (no credentials, network blocked), say so once in 
 ## Quality gate (owner, 2026-11-30): every video 100 % checked, no errors
 0. HARD CHECK, every agent, every video (owner, 2026-12-05, after Codex handed over fast, unreadable Shorts that cycled the
    same 2-3 pictures): `python3 qa_check.py videos/<slug>_<lang> --video <final.mp4> --deliver odovzdanie/<date>/<slug>_<lang>`.
-   It fails on: voice faster than 2.9 words/s EN / 2.7 SK, a Short outside 90-165 words or 35-60 s, the same scene set-up
+   It fails on: voice faster than 2.9 words/s EN / 2.7 SK, a Short outside 50-100 words or 20-35 s, the same scene set-up
    more than 3x, fewer than 60 % different scenes, scenes without a drawn prop, pictures made mostly of plain shapes,
    more than 35 % repeated frames, Nori/a host in Príbehobox. Then OPEN review/kontrola.jpg and look at it, and listen to
    the start, middle and end of the audio. Never fix speed by speeding up the voice (--grate max 1.05 EN / 1.0 SK):

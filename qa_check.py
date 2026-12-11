@@ -20,7 +20,7 @@ from collections import Counter
 GENERIC = {'shape', 'mascot', 'text', 'emoji', 'img', 'punch', 'subbutton', 'caption', 'sky', 'room', 'hills', 'space',
            'sea', 'city', 'road', 'desk', 'pine', 'house', 'arrow', 'label', 'title', 'countdown', 'bigtext', 'grass', 'building', 'tree', 'cabin', 'draw'}
 MAX_WPS = {'en': 2.9, 'sk': 2.7}          # spoken words per second (CLAUDE.md: about 2.7 w/s)
-SHORT_WORDS = (90, 165)                    # 40-60 s Short
+SHORT_WORDS = (50, 100)                    # 20-35 s Short (owner, 2026-12-11)
 
 
 def ffprobe(path):
@@ -94,7 +94,7 @@ def main():
             fails.append(f'hlas je prirychly: {wps:.2f} slov/s > {MAX_WPS[lang]}. Skrat text (nie zrychlit hlas), '
                          f'--grate max 1.05 EN / 1.0 SK')
         if short and not (SHORT_WORDS[0] <= n <= SHORT_WORDS[1]):
-            fails.append(f'Short ma {n} slov, ma mat {SHORT_WORDS[0]}-{SHORT_WORDS[1]} (40-60 s pri 2.7 slov/s)')
+            fails.append(f'Short ma {n} slov, ma mat {SHORT_WORDS[0]}-{SHORT_WORDS[1]} (20-35 s pri 2.7 slov/s)')
     else:
         fails.append('chyba audio/*words.json (hlas nebol zarovnany Whisperom)')
 
@@ -139,7 +139,7 @@ def main():
         if short and (w, h) != (1080, 1920):
             fails.append(f'Short ma byt 1080x1920, je {w}x{h}')
         if short and not (35 <= dur <= 61):
-            fails.append(f'Short ma {dur:.1f} s, ma mat 35-60 s')
+            fails.append(f'Short ma {dur:.1f} s, ma mat 20-35 s')
         if not short and dur < 300:
             warns.append(f'dlhe video ma len {dur/60:.1f} min')
         # repeated pictures in the real output: a frame every 2 s compared with all non-neighbouring earlier frames
