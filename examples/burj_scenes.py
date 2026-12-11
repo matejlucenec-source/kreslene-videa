@@ -19,14 +19,14 @@ TR = {'[ 828 M ]': '[ 828 M ]', '[ JAN 2004 ]': '[ JAN 2004 ]', '[ 1.5 M WIDE ]'
       '[ −8 °C ]': '[ −8 °C ]', '[ 2× EIFFEL ]': '[ 2× EIFFEL ]'}
 
 # (first sentence, last sentence, shot, badge text or None, badge sound)
-PLAN = [(0, 0, 'hook', None, None), (1, 1, 'telescope', None, None), (1.55, 1, 'spireinside', None, 'whoosh'), (2, 2, 'orbit', None, None), (3, 3, 'skyline', '[ 828 M ]', 'ding'),
+PLAN = [(0, 0, 'hook', None, None), (1, 1, 'telescope', None, None), (1.55, 1, 'spireinside', None, 'whoosh'), (2, 2, 'spiral', None, None), (3, 3, 'skyline', '[ 828 M ]', 'ding'),
         (4, 4, 'heat', '[ 50 °C ]', 'steam'), (5, 5, 'ice', None, None), (6, 7, 'lot', '[ JAN 2004 ]', 'ding'), (8, 8, 'soft', None, None),
         (9, 9, 'sandcastle', None, 'boing'), (10, 10, 'drill', '[ 1.5 M WIDE ]', 'pop'), (11, 11, 'pilefill', '[ 43 M DEEP ]', 'pop'),
         (12, 12, 'grip', None, None), (13, 13, 'piles', '[ ~200 PILES ]', 'ding'), (14, 16, 'hook', 'MYTH OR FACT?', 'ding'),
         (17, 17, 'soft', 'MYTH!', 'record_scratch'), (18, 18, 'grip', None, None), (19, 20, 'raft', '[ 3.7 M THICK ]', 'thud'),
         (21, 22, 'salt', None, None), (23, 23, 'topple', None, 'boing'), (24, 24, 'yplan', '[ Y ]', 'ding'), (25, 25, 'tripod', None, None),
         (26, 26, 'topple', None, None), (27, 28, 'vortex', None, 'whoosh'), (29, 29, 'tunnel', None, None), (30, 30, 'confuse', None, 'whoosh'),
-        (31, 31, 'spiral', None, None), (32, 32, 'confuse', None, None), (33, 33, 'growtall', '[ +310 M ]', 'ding'), (34, 35, 'orbit', 'SUB', None),
+        (31, 31, 'spiral', None, None), (32, 32, 'confuse', None, None), (33, 33, 'growtall', '[ +310 M ]', 'ding'), (34, 35, 'fireworks', 'SUB', None),
         (36, 36, 'cube', '[ 330,000 M³ ]', 'thud'), (37, 37, 'cube', None, None), (38, 38, 'rebar', '[ 39,000 T STEEL ]', 'thud'), (39, 39, 'ice', None, 'ding'),
         (40, 40, 'heat', '[ 50 °C ]', 'steam'), (41, 41, 'crack', None, 'record_scratch'), (42, 42, 'ice', None, None), (43, 43, 'night', None, None),
         (44, 44, 'fridge', None, 'boing'), (45, 45, 'pump', None, None), (46, 46, 'pumpup', '[ 600 M · WORLD RECORD ]', 'ding'),
@@ -63,7 +63,7 @@ def build(lang='en'):
                  dict(type='clip', dir=f'clips3d/burj/{shot}', fps=30, speed=round(speed, 3), x=0.5, y=0.5, **({'instant': True} if k == 0 else {}))]
         if badge == 'SUB':
             items += [dict(type='img', path=os.path.join(ROOT, 'assets', 'brand', 'logos', lang + '.png'), x=0.3, y=0.36, s=0.24, sticker=False, anim='bounce', sound='ding'),
-                      dict(type='subbutton', x=0.3, y=0.66, s=0.32, text=tr('SUBSCRIBE'), kf={'press': [(F(34, 0.75), 0), (F(34, 0.85), 1)], 'bell': [(F(34, 0.85), 0), (F(34, 0.98), 1)]})]
+                      dict(type='subbutton', x=0.3, y=0.66, s=0.32, text=tr('SUBSCRIBE'), kf={'press': [(F(34, 0.05), 0), (F(34, 0.12), 1), (F(34, 0.2), 0), (F(34, 0.75), 0), (F(34, 0.85), 1)], 'bell': [(F(34, 0.0), 0), (F(34, 0.12), 1), (F(34, 0.24), 0), (F(34, 0.36), 1), (F(34, 0.48), 0), (F(34, 0.6), 1), (F(34, 0.72), 0), (F(34, 0.85), 1), (F(34, 0.98), 0)] + [(F(35, i / 8), i % 2) for i in range(9)]})]
         elif badge:
             big = badge in ('MYTH OR FACT?', 'MYTH!', 'WAIT, WHAT?')
             items.append(dict(type='punch', text=tr(badge), x=0.5, y=0.12, size=0.07 if big else 0.05, box='#ffbe0b' if big else '#111827',

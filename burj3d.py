@@ -433,8 +433,8 @@ elif shot == 'orbit':       # the finished tower, slow orbit (used behind the su
     c, t = camera((60, -80, 25), (0, 0, 40), 30)
     pts = []
     for f in range(1, NF + 1, 10):
-        a = -0.9 + 0.6 * f / NF; pts.append((f, (100 * math.cos(a), 100 * math.sin(a), 20 + 8 * f / NF)))
-    key(c, 'location', pts)
+        a = -0.9 + 0.012 * f; pts.append((f, (100 * math.cos(a), 100 * math.sin(a), 20 + 8 * f / NF)))
+    key(c, 'location', pts, 'LINEAR')
 
 elif shot == 'cube':        # all 330,000 m3 of concrete as one cube (~69 m) next to the tower base and small houses
     ground('#e9c46a'); ts, _ = tower(0, 0, tiers=6, spire=None)
@@ -478,10 +478,10 @@ elif shot == 'ice':         # a mixer drum turns, flakes of ice tumble in (1 uni
 
 elif shot == 'night':       # half-built tower at night: work lights on the top floors (the background is drawn dark)
     ground('#3d405b')
-    ts, _ = tower(0, 0, tiers=16, col='#5c6784', spire=None)
+    ts, _ = tower(0, 0, tiers=16, col='#8d99ae', spire=None)
     for k in range(10):
         l = add('uv_sphere', '#ffd166', radius=0.5, location=(random.uniform(-5, 5), random.uniform(-5, 5), 16 * TH + 0.3))
-        key(l, 'scale', [(1 + k * 5, (1, 1, 1)), (8 + k * 5, (1.6, 1.6, 1.6)), (15 + k * 5, (1, 1, 1))])
+        key(l, 'scale', [(f, ((1.8 if ((f // 6 + k) % 3) else 0.05),) * 3) for f in range(1, NF + 1, 6)], 'CONSTANT')
     c, t = camera((30, -60, 20), (0, 0, 24), 30)
     cam_move(c, t, [(1, (32, -62, 18)), (NF, (24, -54, 30))])
 
@@ -607,8 +607,8 @@ elif shot == 'jack8':       # the pinnacle rises in eight jerky lifts
 elif shot == 'fireworks':   # opening night: fireworks burst around the finished tower
     ground('#3d405b'); tower(0, 0, col='#7aa6cf')
     rnd = random.Random(5)
-    for b in range(6):
-        cx, cz, f0 = rnd.uniform(-30, 30), rnd.uniform(30, 75), 5 + b * 12; colr = rnd.choice(['#ffd166', '#ef476f', '#06d6a0', '#4cc9f0'])
+    for b in range(10):
+        cx, cz, f0 = rnd.uniform(-30, 30), rnd.uniform(30, 75), int(3 + b * (NF - 25) / 10); colr = rnd.choice(['#ffd166', '#ef476f', '#06d6a0', '#4cc9f0'])
         for k in range(16):
             a = k * math.pi / 8; sp = add('uv_sphere', colr, radius=0.7, location=(cx, -10, cz), segments=8, ring_count=5)
             key(sp, 'location', [(1, (cx, -10, cz)), (f0, (cx, -10, cz)), (f0 + 14, (cx + math.cos(a) * 9, -10, cz + math.sin(a) * 9))])
