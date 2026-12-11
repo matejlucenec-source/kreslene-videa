@@ -147,6 +147,10 @@ def main():
             widest = max(cr.text_extents(l).x_advance for l in lines)
             if widest > W * 0.82: fs *= W * 0.82 / widest; cr.set_font_size(fs)
             y = H * (0.25 if W < H else 0.2)
+            bh = fs * 1.1 * len(lines) + fs * 0.9   # dark band so the hook reads on any photo
+            g = cairo.LinearGradient(0, y - fs * 1.3, 0, y - fs * 1.3 + bh)
+            g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(0.25, 0, 0, 0, 0.6 * a); g.add_color_stop_rgba(0.75, 0, 0, 0, 0.6 * a); g.add_color_stop_rgba(1, 0, 0, 0, 0)
+            cr.rectangle(0, y - fs * 1.3, W, bh); cr.set_source(g); cr.fill()
             for k, l in enumerate(lines):
                 e = cr.text_extents(l); x = (W * (0.94 if W < H else 1.0) - e.x_advance) / 2
                 cr.move_to(x, y); cr.text_path(l); cr.set_source_rgba(0, 0, 0, 0.9 * a); cr.set_line_width(fs * 0.12); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
