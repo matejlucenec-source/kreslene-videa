@@ -14,6 +14,7 @@ The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions)
    Quietly Legendary, ChatGPT's bizarre/business series, anything new) must NOT reuse Nori's face, Nori thumbnails (thumb.py
    draws Nori), Nori's yellow word-box captions, the yellow/black HUD badges, the subbutton gag or the Nori end cards. Give each
    series its own thumbnail, caption font and colours. The thumbnail rule "Nori big face" applies to Nori videos only.
+   StoryBox (drawn animal cast) keeps its already-approved look; the daily schedule keeps running (owner, 2026-12-11).
 2. **Owner's references come first.** Before building any new look, watch every reference video the owner sent (vidIQ
    vidiq_video_watch / vidiq_watch_shortform_content, or frames on his PC) and write the breakdown into VIDEO_MAKER.md.
    His reference for the new non-Nori 2D style (2026-12-08, youtu.be/xtzsS-Zdf3E, "Moderný Historik") is analysed in
