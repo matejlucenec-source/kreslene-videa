@@ -23,3 +23,7 @@ Licenciu každého overiť pri prvom použití (kanály sú speňažené: bez li
 
 Ďalšie, už zapísané v AGENTS.md: OpenMontage (len Quietly Legendary), last30days, paper-lookup, what-if-animation (FreshStack),
 ClaudeAnimationBase.
+
+
+## Pravidlá pre virálne Shorts/Reels/TikTok (pridané 2026-12-11)
+| https://github.com/vyralcontent/content-skills | 7 skillov zo štúdia 200 000 virálnych videí: háčiky, YouTube Shorts (VVSA, slučky), Reels, TikTok, titulky a výzvy | MIT (kópia v ext/vyral-content-skills) |
