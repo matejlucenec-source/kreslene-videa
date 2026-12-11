@@ -24,6 +24,8 @@ The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions)
    qa_check passes. If the owner says a look is ugly, stop all videos in that look at once.
 4. **3D**: the cloud (2 CPU, no GPU) can only do flat clay primitives; that is not good enough. No 3D video until a better
    pipeline runs on the owner's PC (he offered to keep it on for this) and its samples are approved.
+   The owner's PC is a notebook with integrated (processor) graphics only, NO NVIDIA GPU (owner, 2026-12-11): no local Stable
+   Diffusion/Flux at usable speed and no GPU 3D there either; illustrated looks need a different source (ask the owner).
 5. When a tool or the cloud cannot reach the quality the owner wants, SAY SO BEFORE starting, with the options (e.g. image
    generator on his PC, a paid service with its price), instead of delivering a weaker video.
 
