@@ -19,7 +19,9 @@ Shorts that grow keep 80-100 %+ average viewed. So for EVERY Short (Nori, Quietl
 - Owner's data 2026-12-11 (best to worst): 'Čo sa stane, keď ti v lietadle zomrie sused' 551 views, 59 % viewed, 0:26 = 64 %
   average (personal fear/stakes for the viewer, clear situation from frame 0) = the model to follow. 'Zapchaj si uši a brumkaj'
   758 views, 57 % viewed, 33 % average (too long, payoff late). 'Čo ak by ťa prehltla veľryba' 213 views, only 43 % viewed
-  (57 % swiped in the first second: weak first frame/cover). The rest the owner calls rubbish. Lessons: personal stakes
+  (57 % swiped in the first second: weak first frame/cover). The rest the owner calls rubbish.
+  Get New Infos (EN): 'How Ships Climb a Mountain' 1,000 views, 73 % viewed = the best hook so far (a surprising engineering
+  picture with a big number on frame 0, '26 M'): more "how does this giant thing work" topics for the EN channel. Lessons: personal stakes
   ("you", your body, your safety) beat curiosity facts; the first frame must show the situation itself, not a symbol.
 
 ## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
