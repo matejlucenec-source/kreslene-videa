@@ -138,7 +138,7 @@ def main():
         info.append(f'video: {w}x{h}, {dur:.1f} s')
         if short and (w, h) != (1080, 1920):
             fails.append(f'Short ma byt 1080x1920, je {w}x{h}')
-        if short and not (35 <= dur <= 61):
+        if short and not (18 <= dur <= 38):
             fails.append(f'Short ma {dur:.1f} s, ma mat 20-35 s')
         if not short and dur < 300:
             warns.append(f'dlhe video ma len {dur/60:.1f} min')
