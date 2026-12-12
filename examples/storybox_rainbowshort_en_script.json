@@ -1,0 +1,47 @@
+[
+ {
+  "text": "You have three paints. Can you make six colours before Kitty does?",
+  "voice": "en-US-Chirp3-HD-Aoede"
+ },
+ {
+  "text": "Red, yellow, blue. That's three.",
+  "voice": "en-US-Chirp3-HD-Aoede"
+ },
+ {
+  "text": "Red and yellow. Stir, stir. Orange!",
+  "voice": "en-US-Chirp3-HD-Leda"
+ },
+ {
+  "text": "That's four. But where is green?",
+  "voice": "en-US-Chirp3-HD-Aoede"
+ },
+ {
+  "text": "Yellow and blue. Stir, stir. Green!",
+  "voice": "en-US-Chirp3-HD-Leda"
+ },
+ {
+  "text": "Five! Now the tricky one. Purple.",
+  "voice": "en-US-Chirp3-HD-Aoede"
+ },
+ {
+  "text": "Quick, guess! Red and blue make what?",
+  "voice": "en-US-Chirp3-HD-Aoede",
+  "pause": 1.5
+ },
+ {
+  "text": "Purple!",
+  "voice": "en-US-Chirp3-HD-Leda"
+ },
+ {
+  "text": "Six colours from only three paints. A whole rainbow!",
+  "voice": "en-US-Chirp3-HD-Aoede"
+ },
+ {
+  "text": "Oops! I mixed them all. Brown!",
+  "voice": "en-US-Chirp3-HD-Puck"
+ },
+ {
+  "text": "Now it's your turn. Do you have three paints?",
+  "voice": "en-US-Chirp3-HD-Aoede"
+ }
+]

@@ -89,6 +89,12 @@ Item types (scenes.json, like any other item; x, y = centre, s = size as a fract
   puppet    marionette under a control cross; kf pull (arm up), wave
   piano     keyboard; kf play (keys press, notes float)
   violin    violin with bow; kf play, angle
+  (added for StoryBox 'Kitty's Rainbow', colour mixing, 2026-12-12)
+  paintpot  open paint tin with drips                       color, facing; kf pour 0..1 (tips, paint stream falls; drop = stream length)
+  mixbowl   bowl with two paints                            a, b, result, single (one colour), color (bowl); kf fill, mix (swirl -> result + sparkles), stir (spoon)
+  easel     easel with paper and a painted rainbow arch     stripes (colours, outer first), stand; kf paint 0..n (stripes appear, brush sweeps), tree 0..2, roll 0..1, ribbon
+  brush     paintbrush                                      color (tip), angle; kf paint 0..1 (swish)
+  fruit     colour examples                                 kind orange / carrot / grapes / plum / ball (color) / leaf
   mascot spec 'helmet' (render.py): astronaut glass bubble helmet + suit collar ring; helmet colour = collar colour
 Demo of every prop: examples/props_demo_scenes.json (render with --still ... --sheet, format long, silent). Thumbnail item lists: examples/thumb_items/.
 Scene-level camera: scene key 'cam': {'x': [(at, dx)], 'y': [(at, dy)], 'z': [(at, zoom)]} pans (fractions of the frame) and zooms.
@@ -105,7 +111,8 @@ ITEMS = {'space', 'planet', 'globe', 'probe', 'rocket', 'ship', 'sea', 'rain', '
          'duck', 'kitten', 'bunny', 'puppy',
          'bone', 'skeleton', 'marrow', 'stairs', 'detector',
          'arm', 'cactus', 'mosquito', 'skinlayers', 'rhino', 'bathscale',
-         'hand', 'ropes', 'puppet', 'piano', 'violin'}
+         'hand', 'ropes', 'puppet', 'piano', 'violin',
+         'paintpot', 'mixbowl', 'easel', 'brush', 'fruit'}
 FULLFRAME = {'space', 'sea', 'rain', 'room', 'hills', 'city'}   # sets: no pop-in sound, fade in
 
 def _R():
@@ -1836,4 +1843,134 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
             cr.move_to(-L * 0.45, 0); cr.line_to(L * 0.45, 0); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.6); cr.stroke()
             cr.move_to(-L * 0.43, L * 0.02); cr.line_to(L * 0.43, L * 0.02); cr.set_source_rgba(1, 1, 0.95, 1); cr.set_line_width(lw * 0.8); cr.stroke()
             cr.restore()
+        cr.restore()
+
+    elif k in ('paintpot', 'mixbowl', 'easel', 'brush', 'fruit'):   # StoryBox 'Kitty's Rainbow' (colour mixing, 2026-12-12)
+        L = s; tt = t - t_in; cr.save()
+        if k == 'paintpot':   # open paint tin; color; facing; kf pour 0..1 tips it and a paint stream falls (drop = stream length, fraction of s)
+            c = it.get('color', '#e63946'); pour = R.clamp(kfv('pour', 0.0)); face = it.get('facing', 1)
+            cr.translate(x, y); cr.rotate(face * pour * 1.15 + math.sin(tt * 2.1 + x) * 0.02)
+            w, h = L * 0.5, L * 0.55
+            R.round_rect(cr, -w, -h * 0.5, 2 * w, h, L * 0.06); col('#dee2e6'); cr.fill_preserve(); ink(lw * 1.2)
+            R.round_rect(cr, -w, -h * 0.05, 2 * w, h * 0.42, L * 0.03); col(c); cr.fill_preserve(); ink(lw)   # label band
+            cr.new_path(); cr.arc(-w * 0.45, h * 0.16, L * 0.06, 0, 2 * math.pi); col('#ffffff', 0.55); cr.fill()
+            ellipse(0, -h * 0.5, w, L * 0.11); col('#adb5bd'); cr.fill_preserve(); ink(lw)
+            ellipse(0, -h * 0.5, w * 0.86, L * 0.08); col(c); cr.fill()
+            ellipse(-w * 0.3, -h * 0.52, w * 0.2, L * 0.025); col('#ffffff', 0.45); cr.fill()
+            for j, dx in enumerate((-0.6, 0.15, 0.7)):   # drips down the side
+                dl = h * (0.18 + 0.08 * j + 0.04 * math.sin(tt * 1.5 + j))
+                R.round_rect(cr, w * dx - L * 0.035, -h * 0.5, L * 0.07, dl, L * 0.035); col(c); cr.fill()
+            cr.new_path(); cr.arc(0, -h * 0.5 - L * 0.13, w * 0.75, math.pi * 1.1, math.pi * 1.9); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.3); cr.stroke()   # handle
+            cr.restore(); cr.save()
+            if pour > 0.6:   # stream from the lip, straight down
+                a = face * pour * 1.15; lx = x + math.cos(a) * w * face * 1.0 - math.sin(a) * (-h * 0.5); ly = y + math.sin(a) * w * face + math.cos(a) * (-h * 0.5)
+                ln = L * it.get('drop', 1.3) * min(1, (pour - 0.6) / 0.25); wob = math.sin(tt * 18) * L * 0.01
+                cr.move_to(lx - L * 0.05, ly); cr.curve_to(lx - L * 0.03 + wob, ly + ln * 0.4, lx - L * 0.035 - wob, ly + ln * 0.7, lx - L * 0.03, ly + ln)
+                cr.line_to(lx + L * 0.03, ly + ln); cr.curve_to(lx + L * 0.035 + wob, ly + ln * 0.7, lx + L * 0.03, ly + ln * 0.4, lx + L * 0.05, ly); cr.close_path()
+                col(c); cr.fill_preserve(); ink(lw * 0.7)
+        elif k == 'mixbowl':   # bowl, front view; a, b = the two paints, result = mixed colour; kf fill 0..1, mix 0..1 (swirl -> one colour), stir 0..1 (spoon circles)
+            a = it.get('a', '#e63946'); b = it.get('b', '#ffd60a'); res = it.get('result', '#fb8500')
+            fill = R.clamp(kfv('fill', 1.0)); mx = R.clamp(kfv('mix', 0.0)); st = R.clamp(kfv('stir', 0.0)); one = it.get('single')
+            cr.translate(x, y); bw, bh = L * 0.5, L * 0.32
+            ellipse(0, bh * 0.95, bw * 0.75, L * 0.04); cr.set_source_rgba(0, 0, 0, 0.18); cr.fill()
+            ellipse(0, 0, bw, L * 0.1); col('#f1f3f5'); cr.fill_preserve(); ink(lw)   # rim / inside
+            if fill > 0.02:
+                pr = bw * 0.9 * (0.55 + 0.45 * fill); py = (1 - fill) * L * 0.05
+                cr.save(); ellipse(0, py, pr, L * 0.085 * (0.55 + 0.45 * fill)); cr.clip()
+                if one: col(one); cr.paint()
+                else:
+                    ra, ga, ba_ = R.hexc(res)[:3]
+                    cr.set_source_rgba(*R.hexc(a)); cr.rectangle(-pr, -L, pr, 2 * L); cr.fill()
+                    cr.set_source_rgba(*R.hexc(b)); cr.rectangle(0, -L, pr, 2 * L); cr.fill()
+                    for j in range(3):   # swirl ribbons while stirring
+                        ang = tt * 5 * st + j * 2.1
+                        cr.new_path(); ellipse(math.cos(ang) * pr * 0.4, py + math.sin(ang) * L * 0.03, pr * 0.45, L * 0.03); col(a if j % 2 else b, 0.9 * (1 - mx)); cr.fill()
+                    cr.set_source_rgba(ra, ga, ba_, mx); cr.paint()
+                cr.restore()
+            cr.new_path(); cr.move_to(-bw, 0); cr.curve_to(-bw, bh * 1.2, bw, bh * 1.2, bw, 0); cr.curve_to(bw * 0.6, L * 0.07, -bw * 0.6, L * 0.07, -bw, 0); cr.close_path()
+            col(it.get('color', '#4cc9f0')); cr.fill_preserve(); ink(lw * 1.2)
+            cr.new_path(); cr.arc(-bw * 0.45, bh * 0.35, L * 0.05, 0, 2 * math.pi); col('#ffffff', 0.5); cr.fill()
+            if st > 0.01:   # wooden spoon circling
+                ang = tt * 5 * st; sx = math.cos(ang) * bw * 0.35; sy = math.sin(ang) * L * 0.025
+                cr.save(); cr.translate(sx, sy); cr.rotate(0.35 + math.cos(ang) * 0.12)
+                R.round_rect(cr, -L * 0.025, -L * 0.62, L * 0.05, L * 0.6, L * 0.02); col('#c68b59'); cr.fill_preserve(); ink(lw)
+                cr.restore()
+            if mx > 0.9:   # sparkles: a new colour!
+                for j in range(5):
+                    u = (tt * 0.8 + j / 5) % 1.0; ang = j * 1.256 + 0.3
+                    px_, py_ = math.cos(ang) * bw * (0.7 + 0.5 * u), -L * 0.15 - u * L * 0.35 + math.sin(ang) * L * 0.05
+                    cr.save(); cr.translate(px_, py_); cr.rotate(u * 2); sz = L * 0.05 * (1 - u)
+                    cr.move_to(0, -sz); cr.line_to(sz * 0.3, -sz * 0.3); cr.line_to(sz, 0); cr.line_to(sz * 0.3, sz * 0.3); cr.line_to(0, sz); cr.line_to(-sz * 0.3, sz * 0.3); cr.line_to(-sz, 0); cr.line_to(-sz * 0.3, -sz * 0.3); cr.close_path()
+                    col(res if j % 2 else '#ffd60a'); cr.fill(); cr.restore()
+        elif k == 'easel':   # wooden easel with paper; stripes = rainbow colours (outer first); kf paint 0..n (stripes appear, the current one sweeps along the arch);
+            # kf tree 0..2 (0-1 brown trunk grows, 1-2 green leaves appear); kf roll 0..1 (paper unrolls from the top, for the surprise)
+            stripes = it.get('stripes', ['#e63946', '#fb8500', '#ffd60a', '#52b788', '#3a86ff', '#8338ec']); pn = kfv('paint', 0.0); tr = kfv('tree', 0.0)
+            roll = R.clamp(kfv('roll', 1.0)); cr.translate(x, y); pw, ph = L * 0.8, L * 0.6
+            if it.get('stand', True):
+                for q in (-1, 1):
+                    cr.move_to(q * pw * 0.35, -ph * 0.6); cr.line_to(q * pw * 0.55, ph * 1.15); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.045); cr.stroke()
+                    cr.move_to(q * pw * 0.35, -ph * 0.6); cr.line_to(q * pw * 0.55, ph * 1.15); col('#c68b59'); cr.set_line_width(L * 0.03); cr.stroke()
+                cr.rectangle(-pw * 0.6, ph * 0.52, pw * 1.2, L * 0.04); col('#a0693d'); cr.fill_preserve(); ink(lw)
+            cr.save(); cr.rectangle(-pw / 2 - lw, -ph / 2 - lw, pw + 2 * lw, (ph + 2 * lw) * roll); cr.clip()
+            cr.rectangle(-pw / 2, -ph / 2, pw, ph); col('#fffdf5'); cr.fill_preserve(); ink(lw * 1.2)
+            cx_, cy_ = 0, ph * 0.38; r0 = pw * 0.42; bwid = pw * 0.045
+            for j, c in enumerate(stripes):
+                u = R.clamp(pn - j)
+                if u <= 0: break
+                rr = r0 - j * bwid
+                cr.new_path(); cr.arc(cx_, cy_, rr - bwid / 2, math.pi, math.pi + math.pi * u); col(c); cr.set_line_width(bwid * 1.02); cr.stroke()
+            if 0 < pn < len(stripes) and (pn % 1) > 0.02:   # brush tip at the painting point
+                j = int(pn); u = pn - j; rr = r0 - j * bwid; ang = math.pi + math.pi * u
+                bx, by = cx_ + math.cos(ang) * (rr - bwid / 2), cy_ + math.sin(ang) * (rr - bwid / 2)
+                cr.save(); cr.translate(bx, by); cr.rotate(-0.6)
+                R.round_rect(cr, -L * 0.015, -L * 0.3, L * 0.03, L * 0.26, L * 0.01); col('#c68b59'); cr.fill_preserve(); ink(lw * 0.6)
+                cr.new_path(); cr.move_to(-L * 0.02, -L * 0.05); cr.curve_to(-L * 0.025, 0, 0, L * 0.03, 0, L * 0.03); cr.curve_to(0, L * 0.03, L * 0.025, 0, L * 0.02, -L * 0.05); cr.close_path(); col(stripes[j]); cr.fill_preserve(); ink(lw * 0.6)
+                cr.restore()
+            if tr > 0:
+                g = R.clamp(tr); th = ph * 0.3 * g
+                R.round_rect(cr, pw * 0.37, ph * 0.42 - th, pw * 0.05, th, pw * 0.02); col('#7f5539'); cr.fill()
+                lv = R.clamp(tr - 1)
+                if lv > 0:
+                    for (dx, dy, rr) in ((0, -0.36, 0.11), (-0.06, -0.3, 0.08), (0.06, -0.3, 0.08)):
+                        cr.new_path(); cr.arc(pw * 0.395 + dx * pw * 0.8, ph * 0.42 + dy * ph - ph * 0.0, rr * pw * lv, 0, 2 * math.pi); col('#52b788'); cr.fill()
+            cr.new_path(); cr.move_to(-pw * 0.42, ph * 0.42); cr.line_to(pw * 0.42, ph * 0.42); cr.set_source_rgba(0.5, 0.75, 0.3, 0.0); cr.stroke()
+            cr.restore()
+            if roll < 1:   # the rolled-up part
+                ry = -ph / 2 + ph * roll
+                R.round_rect(cr, -pw / 2 - L * 0.02, ry - L * 0.04, pw + L * 0.04, L * 0.08, L * 0.04); col('#f8edd8'); cr.fill_preserve(); ink(lw)
+                if it.get('ribbon'):
+                    cr.rectangle(-L * 0.03, ry - L * 0.045, L * 0.06, L * 0.09); col(it['ribbon']); cr.fill_preserve(); ink(lw * 0.6)
+        elif k == 'brush':   # paintbrush; angle (deg), color (tip); kf paint 0..1 swishes it back and forth
+            c = it.get('color', '#e63946'); pk = R.clamp(kfv('paint', 0.0))
+            cr.translate(x, y); cr.rotate(math.radians(it.get('angle', -30)) + math.sin(tt * 9) * 0.35 * pk)
+            R.round_rect(cr, -L * 0.04, -L * 0.5, L * 0.08, L * 0.62, L * 0.04); col('#e76f51'); cr.fill_preserve(); ink(lw)
+            cr.rectangle(-L * 0.05, L * 0.08, L * 0.1, L * 0.12); col('#ced4da'); cr.fill_preserve(); ink(lw)
+            cr.new_path(); cr.move_to(-L * 0.055, L * 0.2); cr.curve_to(-L * 0.07, L * 0.36, 0, L * 0.48, 0, L * 0.5); cr.curve_to(0, L * 0.48, L * 0.07, L * 0.36, L * 0.055, L * 0.2); cr.close_path()
+            col(c); cr.fill_preserve(); ink(lw)
+        elif k == 'fruit':   # kind orange / carrot / grapes / plum / ball / leaf (examples of a colour)
+            kind = it.get('kind', 'orange'); cr.translate(x, y + math.sin(tt * 2.5 + x * 7) * L * 0.03); cr.rotate(math.sin(tt * 1.7 + y) * 0.06)
+            if kind in ('orange', 'plum', 'ball'):
+                c = {'orange': '#fb8500', 'plum': '#7b2cbf', 'ball': it.get('color', '#fb8500')}[kind]
+                cr.new_path(); cr.arc(0, 0, L * 0.4, 0, 2 * math.pi); col(c); cr.fill_preserve(); ink(lw * 1.4)
+                cr.new_path(); cr.arc(-L * 0.14, -L * 0.14, L * 0.09, 0, 2 * math.pi); col('#ffffff', 0.45); cr.fill()
+                if kind == 'ball':
+                    cr.new_path(); cr.arc(0, 0, L * 0.4, 0.3, 2.6); cr.set_source_rgba(1, 1, 1, 0.9); cr.set_line_width(L * 0.05); cr.stroke()
+                    cr.new_path(); cr.arc(0, 0, L * 0.4, 3.5, 5.8); cr.set_source_rgba(1, 1, 1, 0.9); cr.stroke()
+                else:
+                    cr.new_path(); cr.move_to(0, -L * 0.38); cr.curve_to(L * 0.05, -L * 0.5, L * 0.25, -L * 0.55, L * 0.3, -L * 0.45); cr.curve_to(L * 0.2, -L * 0.38, L * 0.05, -L * 0.38, 0, -L * 0.38)
+                    col('#52b788'); cr.fill_preserve(); ink(lw)
+            elif kind == 'carrot':
+                cr.rotate(0.5); cr.new_path(); cr.move_to(-L * 0.14, -L * 0.3); cr.curve_to(-L * 0.12, L * 0.1, -L * 0.03, L * 0.4, 0, L * 0.5); cr.curve_to(L * 0.03, L * 0.4, L * 0.12, L * 0.1, L * 0.14, -L * 0.3); cr.close_path()
+                col('#fb8500'); cr.fill_preserve(); ink(lw * 1.2)
+                for j in (-0.1, 0.05, 0.2): cr.move_to(-L * 0.1, L * j); cr.line_to(-L * 0.03, L * (j + 0.02)); cr.set_source_rgba(*R.INK, 0.6); cr.set_line_width(lw * 0.7); cr.stroke()
+                for q in (-1, 0, 1):
+                    cr.save(); cr.translate(q * L * 0.05, -L * 0.3); cr.rotate(q * 0.4 + math.sin(tt * 3 + q) * 0.1); ellipse(0, -L * 0.12, L * 0.04, L * 0.13); col('#52b788'); cr.fill_preserve(); ink(lw * 0.7); cr.restore()
+            elif kind == 'grapes':
+                for (gx, gy) in ((-0.15, -0.15), (0, -0.15), (0.15, -0.15), (-0.08, 0.0), (0.08, 0.0), (0, 0.15), (-0.2, 0.0), (0.2, 0.0), (-0.08, 0.28), (0.08, 0.28)):
+                    cr.new_path(); cr.arc(gx * L * 1.2, gy * L * 1.2, L * 0.1, 0, 2 * math.pi); col('#7b2cbf'); cr.fill_preserve(); ink(lw)
+                    cr.new_path(); cr.arc(gx * L * 1.2 - L * 0.03, gy * L * 1.2 - L * 0.03, L * 0.025, 0, 2 * math.pi); col('#ffffff', 0.5); cr.fill()
+                cr.move_to(0, -L * 0.3); cr.line_to(L * 0.02, -L * 0.45); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.5); cr.stroke()
+            elif kind == 'leaf':
+                cr.new_path(); cr.move_to(0, -L * 0.45); cr.curve_to(L * 0.35, -L * 0.2, L * 0.3, L * 0.3, 0, L * 0.45); cr.curve_to(-L * 0.3, L * 0.3, -L * 0.35, -L * 0.2, 0, -L * 0.45)
+                col('#52b788'); cr.fill_preserve(); ink(lw * 1.2); cr.move_to(0, -L * 0.4); cr.line_to(0, L * 0.45); cr.set_source_rgba(*R.INK, 0.6); cr.set_line_width(lw); cr.stroke()
         cr.restore()
