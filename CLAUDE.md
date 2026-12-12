@@ -310,6 +310,11 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
   - VOICE WITH EMOTION (owner, 17:49: "prečo nás rozpráva strojovo?"): Chirp 3 HD cannot act; Gemini-TTS (Cloud TTS, model
     gemini-2.5-flash-tts, style prompt) can, ~1 cent per 45 s Short, needs the owner to enable the Vertex AI ("Agent Platform") API
     in project 787961822366. Waiting for his yes; until then Charon "rozprávač".
+  - VOICE DONE (owner, 2026-12-12 19:08): Gemini TTS (AI Studio key, GitHub secret GEMINI_API_KEY) Algenib EN / Algieba SK, faster
+    style prompt + atempo 1.06, one request per video, Chirp fallback (minimal/story.py VOICE). Works only on GitHub runners.
+  - Owner's Gemini batch of 30 pairs: daily/gemini_pairs_batch1.md; daily/import_gemini_pairs.py converts, daily/hand/*.py
+    re-choreographs (Gemini's shot plans are decorative: always rewrite them so the picture shows the words, check `story.py
+    --still late`). Unreviewed conversions wait in daily/drafts; every run moves 2 reviewed pairs into daily/queue.
   - TOPICS the owner flags as hugely popular get made first (2026-12-12: "ako naučiť vranu nosiť peniaze" -> crow gifts pair 12-14).
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
