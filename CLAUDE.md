@@ -264,6 +264,18 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
 - CLAUDE (this daily run, 5:12): Get New Infos (EN) + Naučíme sa (SK), long + Short each, the best-crafted videos, every day, TREND
   FIRST. When time is left: write the next days' daily/queue items (Nowmation, Príbehobox) and ql/queue items, because hand-written
   items are better than the automatic ones. Keep daily/engine in sync when the engine changes (copy the files, push).
+- OWNER, 2026-12-12 15:19 (overrides the daily-worker look and topic lines above where they differ):
+  - Every channel has its OWN voice: GNI en Charon, Naučíme sa sk Puck, Príbehobox sk Charon (owner's pick), Nowmation en Algenib,
+    Quietly Legendary en Orus, StoryBox en Aoede (daily/build.py CHANNEL_VOICE, ql/build.py).
+  - Nori is ONLY for GNI + Naučíme sa. Nowmation and Príbehobox get a completely different look, captions and voice: the
+    "minimal documentary" look of his reference reels (Kernwerte rat experiment, 2wardthelimit hens, DEMIC comfort zone,
+    Vysvětlovna map, Nachtgedanken dark serif): one calm muted scene, one idea, ONE word caption at a time, big number cards,
+    serif text pages, no emoji, no round-headed cartoon. StoryBox may stay close to the Nori/kids look but quieter, simple story.
+    Still samples A/B/C sent 2026-12-12; nothing renders in that look until he says yes.
+  - Topics for Príbehobox + Nowmation can be ANYTHING as long as it is viral: history (Hitler assassination attempt), politics,
+    what-if, famous experiments/hypotheses (rat utopia), animal behaviour (wolves, hens). Facts only, sources in the caption.
+  - Scripts: Príbehobox + Nowmation are written online (trend/fact-checked). Quietly Legendary + StoryBox scripts may be written
+    offline in batches (owner may paste batches from Gemini; Claude checks facts and turns them into queue items).
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
 
