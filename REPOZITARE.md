@@ -27,3 +27,6 @@ ClaudeAnimationBase.
 
 ## Pravidlá pre virálne Shorts/Reels/TikTok (pridané 2026-12-11)
 | https://github.com/vyralcontent/content-skills | 7 skillov zo štúdia 200 000 virálnych videí: háčiky, YouTube Shorts (VVSA, slučky), Reels, TikTok, titulky a výzvy | MIT (kópia v ext/vyral-content-skills) |
+| AgriciDaniel/claude-youtube (MIT) | ext/claude-youtube | YouTube growth skill: channel audit, Shorts package (hook, visual change every 3 s, loop, VVSA >= 60 % check, long-form bridge), thumbnails, SEO metadata (Shorts title 4-6 words / 20-40 chars, keyword first; first 125 chars of the description), analytics diagnosis. Note: it calls 30-45 s a "dead zone" (13 s or 60 s); our rule stays 30-40 s from the owner's data and vyral (CLAUDE.md A, H). Added 2026-12-12. |
+| mvanhorn/last30days-skill (MIT) | ext/last30days-skill | What people are talking about right now: Reddit, X, YouTube, TikTok, HN, Polymarket, GitHub, web, ranked by engagement. In the cloud only HN works (Reddit, Google Trends and Google News are blocked); on the owner's PC also YouTube via yt-dlp. Added 2026-12-12. |
+| trends.py (ours) | trends.py | Free daily scan from the cloud: Wikipedia top-read articles EN + SK (yesterday) + Hacker News top. Run it in every topic step; take a trending subject only when it fits the niche rules (no politics, crime, celebrities, adult). Added 2026-12-12. |

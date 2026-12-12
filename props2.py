@@ -18,6 +18,12 @@ Item types (scenes.json; x, y = centre unless noted, s = size as a fraction of t
   underwater full-frame sea: light from above, sun shafts, drifting specks   surface (y of the surface or null), floor (y of the sand or null), deep (colour)
   boat      small fishing boat bobbing on a wave line, length s   color, facing
   hud       technical UI badge like '[ 38 CM ] THROAT' that types itself in   value, label, color
+  wetphone  smartphone, height s    angle, color; kf wet (drops), tap (held port-down over a palm, drops fall out), alert (water-drop
+            warning on screen), damage (rice grains jammed in the port + red glow), dry (airflow lines)
+  ricebowl  bowl of uncooked rice, width s, (x, y) = rim centre   front (bool: only the bowl front, to overlay a sunk phone); kf jump (grains hop to `to`)
+  hairdryer hair dryer, length s     facing, color; kf blow (hot air waves)
+  timer     stopwatch, radius s/2    color, turns, label; kf run 0..1 (hand sweeps, filled wedge)
+  splash    water surface band from y down with a splash crown at x   color; kf splash 0..1
   draw      self-drawing annotation (arrow / circle / underline / path) that draws on over `dur` s, line boils a little
             kind, pts [[x, y], ...] in frame fractions (arrow: from -> to; circle: centre + [rx, ry]), color, width (fraction of W), dur
 """
@@ -25,7 +31,7 @@ import math
 import cairo
 import numpy as np
 
-ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw'}
+ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw', 'wetphone', 'ricebowl', 'hairdryer', 'timer', 'splash'}
 FULLFRAME = {'cabin', 'underwater'}
 
 
@@ -431,4 +437,128 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                 ang = math.atan2(end[1] - prev[1], end[0] - prev[0]); hl = w * 3.2 * min(1, (g - 0.15) / 0.3)
                 cr.new_path(); cr.move_to(end[0] - math.cos(ang - 0.5) * hl, end[1] - math.sin(ang - 0.5) * hl); cr.line_to(*end); cr.line_to(end[0] - math.cos(ang + 0.5) * hl, end[1] - math.sin(ang + 0.5) * hl)
                 cr.set_source_rgba(*R.INK, 1); cr.set_line_width(w * 1.7); cr.stroke_preserve(); col(c); cr.set_line_width(w); cr.stroke()
+    elif k == 'wetphone':   # smartphone (x, y) = centre, height s; rice phone Short 2026-12-12
+        wet = R.clamp(kfv('wet', 0.0)); tap = R.clamp(kfv('tap', 0.0)); alert = R.clamp(kfv('alert', 0.0)); dmg = R.clamp(kfv('damage', 0.0)); dry = R.clamp(kfv('dry', 0.0))
+        pw, ph = L * 0.5, L
+        hop = abs(math.sin(tt * 9)) * L * 0.05 * tap
+        cr.translate(x, y - hop); cr.rotate(math.radians(it.get('angle', 0)) + math.radians(180) * tap * 0 )
+        if tap > 0.01:   # held connector-down above an open palm
+            cr.save(); cr.rotate(0)
+            hy = ph / 2 + L * 0.06 + hop
+            cr.new_path(); ellipse(0, hy + L * 0.06, L * 0.36, L * 0.09); col(it.get('skin', '#f1c27d')); cr.fill_preserve(); ink(lw * 1.4)
+            for j in range(4):
+                fx = -L * 0.27 + j * L * 0.1; R.round_rect(cr, fx, hy - L * 0.02, L * 0.07, L * 0.12, L * 0.035); col(it.get('skin', '#f1c27d')); cr.fill_preserve(); ink(lw)
+            for j in range(5):   # drops falling out of the port
+                ph_ = (tt * 1.6 + j * 0.21) % 1; dy = ph / 2 + ph_ * L * 0.12
+                cr.new_path(); cr.move_to(L * (-0.04 + 0.02 * j), dy - L * 0.025); cr.curve_to(L * (-0.02 + 0.02 * j), dy, L * (-0.02 + 0.02 * j), dy + L * 0.02, L * (-0.04 + 0.02 * j), dy + L * 0.02)
+                cr.curve_to(L * (-0.06 + 0.02 * j), dy + L * 0.02, L * (-0.06 + 0.02 * j), dy, L * (-0.04 + 0.02 * j), dy - L * 0.025); col('#4cc9f0', tap * (1 - ph_)); cr.fill()
+            cr.restore()
+        R.round_rect(cr, -pw / 2, -ph / 2, pw, ph, L * 0.07); col(it.get('color', '#22223b')); cr.fill_preserve(); ink(lw * 1.6)
+        R.round_rect(cr, -pw / 2 + L * 0.03, -ph / 2 + L * 0.05, pw - L * 0.06, ph - L * 0.1, L * 0.04)
+        g = cairo.LinearGradient(0, -ph / 2, 0, ph / 2); g.add_color_stop_rgba(0, *R.hexc('#4361ee')); g.add_color_stop_rgba(1, *R.hexc('#7209b7')); cr.set_source(g); cr.fill()
+        R.round_rect(cr, -L * 0.07, -ph / 2 + L * 0.018, L * 0.14, L * 0.022, L * 0.011); cr.set_source_rgba(0, 0, 0, 0.9); cr.fill()
+        R.round_rect(cr, -L * 0.05, ph / 2 - L * 0.012, L * 0.1, L * 0.012, L * 0.005); cr.set_source_rgba(0, 0, 0, 1); cr.fill()   # port
+        cr.new_path(); cr.move_to(-pw * 0.35, -ph * 0.4); cr.line_to(-pw * 0.05, -ph * 0.4); cr.line_to(-pw * 0.35, -ph * 0.1); cr.close_path(); cr.set_source_rgba(1, 1, 1, 0.12); cr.fill()
+        if alert > 0.01:   # a big water-drop warning on the screen (generic, not a copy of any phone UI)
+            a = alert * (0.75 + 0.25 * math.sin(tt * 8))
+            R.round_rect(cr, -pw * 0.38, -ph * 0.16, pw * 0.76, ph * 0.32, L * 0.03); cr.set_source_rgba(1, 1, 1, 0.92 * alert); cr.fill()
+            cr.new_path(); cr.move_to(0, -ph * 0.12); cr.curve_to(pw * 0.14, ph * 0.0, pw * 0.14, ph * 0.1, 0, ph * 0.1); cr.curve_to(-pw * 0.14, ph * 0.1, -pw * 0.14, ph * 0.0, 0, -ph * 0.12); col('#3a86ff', a); cr.fill_preserve(); ink(lw, alert)
+            cr.new_path(); cr.move_to(-pw * 0.03, -ph * 0.02); cr.line_to(pw * 0.03, -ph * 0.02); cr.line_to(0, ph * 0.04); cr.close_path(); col('#ffffff', alert); cr.fill()
+        if dmg > 0.01:   # grains jammed in the port, red danger glow
+            gg = cairo.RadialGradient(0, ph / 2, 0, 0, ph / 2, L * 0.22); gg.add_color_stop_rgba(0, 1, 0.15, 0.2, 0.75 * dmg); gg.add_color_stop_rgba(1, 1, 0.15, 0.2, 0); cr.set_source(gg); cr.arc(0, ph / 2, L * 0.22, 0, 2 * math.pi); cr.fill()
+            for j in range(5):
+                cr.save(); cr.translate(L * (-0.04 + j * 0.02), ph / 2 - L * 0.004 + (j % 2) * L * 0.008); cr.rotate(0.4 * (j - 2)); cr.new_path(); ellipse(0, 0, L * 0.014, L * 0.006); col('#fffaf0', dmg); cr.fill_preserve(); ink(lw * 0.5, dmg); cr.restore()
+        w_ = wet * (1 - dry)
+        if w_ > 0.01:   # drops on the body, some running down
+            rs = np.random.RandomState(7)
+            for j in range(14):
+                dx, dy0 = (rs.rand() - 0.5) * pw * 0.9, (rs.rand() - 0.5) * ph * 0.9; r = L * (0.012 + rs.rand() * 0.02)
+                dy = dy0 + ((tt * 0.12 + rs.rand()) % 1) * L * 0.08 * (j % 3 == 0)
+                cr.new_path(); ellipse(dx, dy, r * 0.8, r); col('#bde0fe', 0.85 * w_); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.5 * w_); cr.set_line_width(lw * 0.5); cr.stroke()
+                cr.new_path(); ellipse(dx - r * 0.25, dy - r * 0.35, r * 0.22, r * 0.28); cr.set_source_rgba(1, 1, 1, 0.9 * w_); cr.fill()
+        if dry > 0.01:   # little airflow lines + sparkle when dry
+            for j in range(3):
+                ph_ = (tt * 0.7 + j / 3) % 1; yy = -ph * 0.3 + j * ph * 0.3
+                cr.new_path(); cr.move_to(-pw * 1.3 + ph_ * pw * 0.6, yy)
+                for q in range(1, 11): cr.line_to(-pw * 1.3 + ph_ * pw * 0.6 + q * pw * 0.06, yy + math.sin(q * 0.9 + tt * 3) * L * 0.012)
+                cr.set_source_rgba(0.55, 0.85, 1, dry * (1 - ph_) * 0.9); cr.set_line_width(lw * 1.2); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+
+    elif k == 'ricebowl':   # bowl of uncooked rice, (x, y) = rim centre, width s; kf jump 0..1 (grains hop toward to=[x, y])
+        jump = R.clamp(kfv('jump', 0.0)); bw = L; front = it.get('front', False)
+        cr.translate(x, y)
+        if not front:
+            cr.new_path(); ellipse(0, 0, bw / 2, bw * 0.1); col('#e76f51'); cr.fill_preserve(); ink(lw * 1.4)
+            cr.new_path(); ellipse(0, -bw * 0.02, bw * 0.46, bw * 0.08)
+            col('#fffaf0'); cr.fill()
+            cr.new_path(); cr.move_to(-bw * 0.42, -bw * 0.03); cr.curve_to(-bw * 0.25, -bw * 0.2, bw * 0.25, -bw * 0.2, bw * 0.42, -bw * 0.03); cr.close_path(); col('#fffaf0'); cr.fill_preserve(); cr.set_source_rgba(*R.INK, 0.4); cr.set_line_width(lw * 0.8); cr.stroke()
+            rs = np.random.RandomState(3)
+            for j in range(70):
+                gx = (rs.rand() - 0.5) * bw * 0.8; gy = -bw * 0.02 - rs.rand() * bw * 0.13 * (1 - (2 * gx / bw) ** 2)
+                cr.save(); cr.translate(gx, gy); cr.rotate(rs.rand() * 3); cr.new_path(); ellipse(0, 0, bw * 0.014, bw * 0.006); cr.set_source_rgba(0.85, 0.82, 0.74, 0.9); cr.fill(); cr.restore()
+        # bowl front
+        cr.new_path(); cr.move_to(-bw / 2, 0); cr.curve_to(-bw * 0.48, bw * 0.38, bw * 0.48, bw * 0.38, bw / 2, 0); cr.curve_to(bw * 0.3, bw * 0.1, -bw * 0.3, bw * 0.1, -bw / 2, 0); cr.close_path()
+        g = cairo.LinearGradient(0, 0, 0, bw * 0.3); g.add_color_stop_rgba(0, *R.hexc(it.get('color', '#f4a261'))); g.add_color_stop_rgba(1, *R.hexc('#e76f51')); cr.set_source(g); cr.fill_preserve(); ink(lw * 1.6)
+        for j in range(3):
+            cr.new_path(); ellipse(-bw * 0.25 + j * bw * 0.25, bw * 0.17, bw * 0.03, bw * 0.03); col('#ffffff', 0.7); cr.fill()
+        if jump > 0.01:
+            tx, ty = it.get('to', [0.5, 0.3]); tx = tx * W - x; ty = ty * H - y
+            rs = np.random.RandomState(5)
+            for j in range(9):
+                q = R.clamp(jump * 1.4 - j * 0.05); sx, sy = (rs.rand() - 0.5) * bw * 0.5, -bw * 0.08
+                px = sx + (tx - sx) * q; py = sy + (ty - sy) * q - math.sin(q * math.pi) * bw * 0.35
+                cr.save(); cr.translate(px, py); cr.rotate(tt * 6 + j); cr.new_path(); ellipse(0, 0, bw * 0.02, bw * 0.009); col('#fffaf0'); cr.fill_preserve(); ink(lw * 0.6); cr.restore()
+
+    elif k == 'hairdryer':   # side view, nozzle to the right (facing), length s; kf blow 0..1 (hot wavy air)
+        blow = R.clamp(kfv('blow', 0.0)); face = it.get('facing', 1)
+        cr.translate(x + math.sin(tt * 40) * L * 0.004 * blow, y); cr.scale(face, 1)
+        R.round_rect(cr, -L * 0.12, L * 0.02, L * 0.14, L * 0.42, L * 0.05); col(it.get('color', '#ff4d6d')); cr.fill_preserve(); ink(lw * 1.4)
+        cr.new_path(); ellipse(-L * 0.2, -L * 0.05, L * 0.2, L * 0.17); col(it.get('color', '#ff4d6d')); cr.fill_preserve(); ink(lw * 1.6)
+        R.round_rect(cr, -L * 0.05, -L * 0.15, L * 0.45, L * 0.2, L * 0.06); col(it.get('color', '#ff4d6d')); cr.fill_preserve(); ink(lw * 1.6)
+        R.round_rect(cr, L * 0.36, -L * 0.17, L * 0.08, L * 0.24, L * 0.03); col('#495057'); cr.fill_preserve(); ink(lw * 1.2)
+        cr.new_path(); ellipse(-L * 0.2, -L * 0.05, L * 0.1, L * 0.085); col('#495057'); cr.fill_preserve(); ink(lw)
+        for j in range(6): a = tt * 30 * blow + j; cr.new_path(); cr.move_to(-L * 0.2, -L * 0.05); cr.line_to(-L * 0.2 + math.cos(a) * L * 0.08, -L * 0.05 + math.sin(a) * L * 0.07); cr.set_source_rgba(1, 1, 1, 0.6); cr.set_line_width(lw); cr.stroke()
+        R.round_rect(cr, -L * 0.1, L * 0.14, L * 0.04, L * 0.08, L * 0.015); col('#ffbe0b'); cr.fill_preserve(); ink(lw * 0.8)
+        if blow > 0.01:
+            for j in range(4):
+                ph_ = (tt * 1.5 + j / 4) % 1; yy = -L * 0.12 + j * L * 0.05
+                cr.new_path(); cr.move_to(L * 0.46 + ph_ * L * 0.2, yy)
+                for q in range(1, 9): cr.line_to(L * 0.46 + ph_ * L * 0.2 + q * L * 0.05, yy + math.sin(q * 1.2 + tt * 9) * L * 0.02)
+                cr.set_source_rgba(1, 0.45, 0.1, blow * (1 - ph_)); cr.set_line_width(lw * 1.6); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+
+    elif k == 'timer':   # stopwatch, radius s/2; kf run 0..1 (hand sweeps 0 -> turns), label text under it
+        run = R.clamp(kfv('run', 0.0)); turns = it.get('turns', 1.0); r = L / 2
+        cr.translate(x, y + math.sin(tt * 2) * L * 0.01)
+        R.round_rect(cr, -L * 0.07, -r - L * 0.12, L * 0.14, L * 0.08, L * 0.02); col('#adb5bd'); cr.fill_preserve(); ink(lw * 1.2)
+        cr.new_path(); cr.arc(0, 0, r, 0, 2 * math.pi); col(it.get('color', '#06d6a0')); cr.fill_preserve(); ink(lw * 2)
+        cr.new_path(); cr.arc(0, 0, r * 0.84, 0, 2 * math.pi); col('#ffffff'); cr.fill_preserve(); ink(lw)
+        if run > 0.001:
+            cr.new_path(); cr.move_to(0, 0); cr.arc(0, 0, r * 0.8, -math.pi / 2, -math.pi / 2 + 2 * math.pi * min(1, run * turns)); cr.close_path(); col(it.get('color', '#06d6a0'), 0.35); cr.fill()
+        for j in range(12):
+            a = j * math.pi / 6; cr.new_path(); cr.move_to(math.cos(a) * r * 0.7, math.sin(a) * r * 0.7); cr.line_to(math.cos(a) * r * 0.8, math.sin(a) * r * 0.8); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * (1.6 if j % 3 == 0 else 0.8)); cr.stroke()
+        a = -math.pi / 2 + 2 * math.pi * run * turns
+        cr.new_path(); cr.move_to(0, 0); cr.line_to(math.cos(a) * r * 0.72, math.sin(a) * r * 0.72); cr.set_source_rgba(0.9, 0.2, 0.25, 1); cr.set_line_width(lw * 2); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        cr.new_path(); cr.arc(0, 0, r * 0.06, 0, 2 * math.pi); cr.set_source_rgba(*R.INK, 1); cr.fill()
+        if it.get('label'):
+            cr.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(L * 0.2)
+            e = cr.text_extents(it['label']); cr.move_to(-e.x_advance / 2, r + L * 0.25); cr.text_path(it['label'])
+            cr.set_source_rgba(*R.INK, 1); cr.set_line_width(L * 0.04); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve(); col('#ffffff'); cr.fill()
+
+    elif k == 'splash':   # water surface band from y down, phone-sized splash crown; kf splash 0..1
+        sp = R.clamp(kfv('splash', 0.0)); c = it.get('color', '#4cc9f0')
+        cr.new_path(); cr.move_to(-W * 0.1, y)
+        for q in range(41): cr.line_to(-W * 0.1 + q * W * 1.2 / 40, y + math.sin(q * 0.7 + tt * 3) * H * 0.006)
+        cr.line_to(W * 1.1, H * 1.1); cr.line_to(-W * 0.1, H * 1.1); cr.close_path()
+        g = cairo.LinearGradient(0, y, 0, H); g.add_color_stop_rgba(0, *R.hexc(c)); g.add_color_stop_rgba(1, *R.hexc('#03045e')); cr.set_source(g); cr.fill_preserve(); ink(lw)
+        if sp > 0.01:
+            amp = math.sin(min(1, sp) * math.pi) * L * 0.5
+            for j in range(9):   # crown spikes
+                a = math.pi + j * math.pi / 8; bx = x + math.cos(a) * L * 0.35
+                cr.new_path(); cr.move_to(bx - L * 0.04, y); cr.curve_to(bx - L * 0.02, y - amp * 0.6, bx + math.cos(a) * L * 0.08, y - amp * (0.8 + 0.2 * (j % 2)), bx + math.cos(a) * L * 0.1, y - amp * (0.9 + 0.2 * (j % 2)))
+                cr.curve_to(bx + L * 0.03, y - amp * 0.5, bx + L * 0.04, y - amp * 0.2, bx + L * 0.04, y); cr.close_path(); col('#bde0fe', 0.95); cr.fill_preserve(); ink(lw * 0.8)
+            rs = np.random.RandomState(11)
+            for j in range(14):
+                ang = math.pi + rs.rand() * math.pi; dist = sp * L * (0.4 + rs.rand() * 0.7)
+                dx, dy = x + math.cos(ang) * dist, y + math.sin(ang) * dist * 1.3 + sp * sp * L * 0.4
+                cr.new_path(); ellipse(dx, dy, L * 0.02, L * 0.026); col('#bde0fe', max(0, 1 - sp * 0.8)); cr.fill_preserve(); ink(lw * 0.5, max(0, 1 - sp * 0.8))
+
     cr.restore()

@@ -64,6 +64,8 @@ D. CTA AND COMMENTS (one ask per video, never stacked)
 E. TOPIC CHOICE (added to the existing data step)
 - For each shortlisted idea: write 3 hooks in 60 s (if all flat, cut it); tag who it serves (Core subscribers / Casual / New
   viewers: serve at least two); score CTR (stops the scroll), AVD, AVP and Wow 1-10 each; carry a BACKUP idea for every slot.
+- Run `python3 trends.py` first (Wikipedia top-read EN + SK, Hacker News; free, works in the cloud) and, on the owner's PC,
+  /last30days (ext/last30days-skill): a subject that is hot today AND fits the niche and topic priority (H) beats an evergreen one.
 - Write the chosen idea as: hook line, payoff, format, length target. Topic = what; ANGLE = how (one topic has many angles).
 
 F. CAPTIONS, TITLES, HASHTAGS (written per platform, never copy-pasted)
