@@ -250,6 +250,23 @@ the viewer in the first second. From now on:
 - Hand-over for Shorts: YouTube Shorts -> pick a strong frame from the video as cover (say which second); Instagram -> upload
   cover_vertical.png; TikTok -> upload cover_vertical.png or pick a frame.
 
+## WHO MAKES WHAT FROM 2026-12-13 (owner, 2026-12-12; REPLACES the two schedule sections below where they differ)
+"Chcem, aby pre kanál Nowmation, Quietly Legendary, Príbehobox a StoryBox vytváral videá GITHUB! Aby to bolo zadarmo, stále dostupné...
+Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrábaj ty."
+- GITHUB, free, every day (realistic-cartoon-video-studio):
+  - make-daily.yml (6:13 Bratislava): Nowmation (EN, "what happens to YOU" on today's top trend), Príbehobox (SK Instagram, any current
+    topic incl. politics/crime, facts only; 2D what-if look until the owner approves 3D samples), StoryBox (EN kids, Made for Kids).
+    One Short each per day. daily/queue items written by Claude win; otherwise daily/write.py writes from the Wikipedia article of
+    the top trend with Cloudflare Workers AI + a fact-check pass; daily/build.py renders with daily/engine and QA gates it.
+  - make-ql.yml (5:37): Quietly Legendary Short every day + long every second day from ql/queue (reviewed items).
+  - Long videos for Nowmation / Quietly Legendary only when the topic is strong (owner: "keď je zaujímavá téma, nech vytvorí aj short
+    aj dlhé; keď je to len taká klasika, tak len shorts").
+- CLAUDE (this daily run, 5:12): Get New Infos (EN) + Naučíme sa (SK), long + Short each, the best-crafted videos, every day, TREND
+  FIRST. When time is left: write the next days' daily/queue items (Nowmation, Príbehobox) and ql/queue items, because hand-written
+  items are better than the automatic ones. Keep daily/engine in sync when the engine changes (copy the files, push).
+- Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
+  voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
+
 ## Daily schedule (owner, 2026-12-10; REPLACES "Who makes what, every day" and "How the owner orders a video" below)
 Claude's scheduled run every day at 5:12 Bratislava time, from 2026-12-12:
 - **Saturday: StoryBox** = one LONG video (kids, Made for Kids, about 5-8 min, a small story/game with a learning goal) + one
