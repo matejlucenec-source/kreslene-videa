@@ -294,6 +294,10 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
     (Related video). StoryBox: search titles parents type ("Learn Colours for Toddlers", "Count to 5 for Kids"), weekly 6-10 min
     COMPILATIONS of 10 Shorts, calm voice + soft music, the same animal faces on every thumbnail. Targets: Shorts "stayed to watch"
     > 70 %, long CTR > 5 %.
+  - SLOVAK WORDS (owner, 2026-12-12 16:17, angry about "uklovali" / "nikdy neklove"): every Slovak line uses only plain everyday
+    words a normal person says; no rare, bookish, dialect or word-for-word-translated verbs (never "uklovať", "klovať" as a metaphor,
+    calques of English idioms). If a word would not be said in a Bratislava pub or a family kitchen, rewrite the sentence. Before voicing,
+    read every SK line asking "would 99 % of people use this word?"; when unsure, use the simpler word.
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
 
