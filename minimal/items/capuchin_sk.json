@@ -158,7 +158,7 @@
     }
    ],
    "cam": "pull",
-   "say": "Menia takmer vždy."
+   "say": "Takmer vždy vymenia."
   },
   {
    "bg": "lab",
@@ -220,7 +220,7 @@
     "value": "STOP",
     "color": "red"
    },
-   "say": "A prvá opica prestane meniť. Niektoré uhorku hodia späť."
+   "say": "A prvá opica prestane spolupracovať. Niektoré uhorku hodia späť."
   },
   {
    "bg": "dark",

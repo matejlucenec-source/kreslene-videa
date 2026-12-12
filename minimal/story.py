@@ -235,7 +235,10 @@ def main():
     video = os.path.join(out, 'short.mp4'); render(st.draw, st.end, video, audio)
     cover(st, os.path.join(out, 'cover_vertical.png'))
     ts = [st.T.S[k] + min(1.2, (st.T.S.get(k + 1, st.end) - st.T.S[k]) * 0.7) for k in sorted(st.T.S)]
-    render(st.draw, st.end, None, None, stills=ts, sheet=os.path.join(out, 'kontrola.jpg'))
+    try:
+        render(st.draw, st.end, None, None, stills=ts, sheet=os.path.join(out, 'kontrola.jpg'))
+    except Exception as e:
+        print('review sheet skipped:', e)
     errs = qa(st, video, out)
     print(json.dumps({'video': video, 'qa_errors': errs, 'seconds': round(st.end, 1), 'words': len(words)}, ensure_ascii=False))
     sys.exit(1 if errs else 0)
