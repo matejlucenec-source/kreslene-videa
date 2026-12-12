@@ -303,6 +303,14 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
     the child eats the marshmallow). Use story.py actions: prop "hand", "to"+"move_at"+"arc"+"spin", "gone_at". A picture that only
     decorates the sentence fails. Nowmation + Príbehobox are made ONLY from reviewed queue items (Claude or the owner's Gemini batch
     with shot plans: daily/GEMINI_PROMPT_pribehobox_nowmation.md); the AI auto-writer is off for them.
+  - COMMENT ASK (owner, 2026-12-12 17:49: "na každom videu musí byť na konci výzva, aby ľudia komentovali"; overrides VIRAL RULES D for
+    Nowmation + Príbehobox): the LAST sentence is always a question about the viewer's own life + "Tell me in the comments" / "Napíš to
+    do komentárov"; the line before it loops back to the hook. Owner's reference: Nachtgedanken "Benjamin-Franklin-Effekt" reel (ends
+    "Wen fragst du morgen um einen kleinen Gefallen?").
+  - VOICE WITH EMOTION (owner, 17:49: "prečo nás rozpráva strojovo?"): Chirp 3 HD cannot act; Gemini-TTS (Cloud TTS, model
+    gemini-2.5-flash-tts, style prompt) can, ~1 cent per 45 s Short, needs the owner to enable the Vertex AI ("Agent Platform") API
+    in project 787961822366. Waiting for his yes; until then Charon "rozprávač".
+  - TOPICS the owner flags as hugely popular get made first (2026-12-12: "ako naučiť vranu nosiť peniaze" -> crow gifts pair 12-14).
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
 

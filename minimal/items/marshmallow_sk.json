@@ -363,25 +363,6 @@
    "say": "Poznáš to? Berieš hneď, lebo neskôr nikdy neprišlo."
   },
   {
-   "bg": "dark",
-   "props": [
-    {
-     "kind": "phone",
-     "x": 0.5,
-     "y": 0.74,
-     "text": "Poslať",
-     "at": 0.2
-    },
-    {
-     "kind": "heart",
-     "x": 0.5,
-     "y": 0.45,
-     "at": "slovo."
-    }
-   ],
-   "say": "Pošli to človeku, ktorý ti vždy dodržal slovo."
-  },
-  {
    "bg": "lab",
    "cast": [
     {
@@ -412,8 +393,29 @@
     "value": "1 / 14",
     "color": "red"
    },
-   "cam": "pull",
+   "cam": "push",
    "say": "Lebo z tých štrnástich detí verilo už len jedno."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Komentár",
+     "at": 0.2
+    },
+    {
+     "kind": "bubble",
+     "text": "...",
+     "color": "white",
+     "x": 0.5,
+     "y": 0.5,
+     "at": 0.6
+    }
+   ],
+   "say": "Kto ti naposledy nesplnil sľub? Napíš to do komentárov."
   }
  ],
  "yt_desc": "",

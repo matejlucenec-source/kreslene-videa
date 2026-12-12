@@ -1,0 +1,16 @@
+# Temu – overené fakty (2026-12-06, výskum pre video "Ako funguje Temu", 3D, EN+SK, long + Short)
+- PDD Holdings (Dublin + Shanghai), Nasdaq PDD; owns Pinduoduo (China) and Temu. Founder Colin Huang (ex-Google), Pinduoduo founded Sept 2015, "team purchase" (2 prices, team of 2).
+- Temu launched in Boston/US Sept 2022; EU April 2023. Name ~ "Team Up, Price Down"; slogan "Shop like a billionaire".
+- Super Bowl 2023 ad aired twice; 2024 several spots (~$21M estimated, BoF).
+- GMV $3M Sept 2022 -> $192M Jan 2023 -> $400M Apr 2023 (CKGSB).
+- PDD FY2024: revenue RMB 393.8bn (+59%), net income RMB 112.4bn, sales & marketing RMB 111.3bn (+35%) (PDD press release 20 Mar 2025, SEC EX-99.1).
+- PDD FY2025: revenue RMB 431.8bn (+10%), net profit RMB 99.3bn (-12%) (SCMP).
+- Models: fully managed (supplier delivers to Temu warehouse in China, Temu sets price, ships by air, handles service); semi-managed from March 2024 (seller stocks in overseas warehouse); local-to-local; Y2.
+- ~90% of Temu US business was fully managed relying on de minimis (TechBuzz China).
+- US de minimis ($800) ended for China/HK 2 May 2025, all countries 29 Aug 2025; Temu stopped shipping China->US direct, switched to US warehouses; Temu US sales fell nearly in half (Reuters via Money.com).
+- EU: 4.6bn e-commerce parcels <150 EUR in 2024, 91% from China (Council of EU). From 1 July 2026 EU €3 customs duty per item (category) on parcels <150 EUR, until 1 July 2028 (Commission, Reg. (EU) 2026/382). Separate handling fee planned.
+- EU DSA: Temu designated VLOP 31 May 2024 (75M users); proceedings opened 31 Oct 2024; preliminary findings 28 Jul 2025 (mystery shopping: very likely non-compliant products e.g. baby toys, small electronics); FINE €200M on 28 May 2026 (Commission press release IP/26/1178) – NOT yet verified by fetch.
+- Temu EU users: 93.7M (first report), 115.7M H1 2025, ~130M H2 2025 (Temu DSA page). Germany 19.3M H1 2025.
+- BEUC complaint 16 May 2024: dark patterns, trader traceability, opaque recommendations; 17 members.
+- TIE: 19 toys from Temu (end 2023): none compliant, 18 real risk. ICRT/Test Achats Oct 2025: 162 products, 65% Temu failed, toys 26/27 Temu failed, USB chargers 52/54 failed.
+- PDD marketing 2023 ~ $11bn (+34%) (The Diplomat).

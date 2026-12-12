@@ -1,0 +1,389 @@
+{
+ "channel": "pribehobox",
+ "lang": "sk",
+ "look": "minimal",
+ "topic_id": "crow_gifts",
+ "date": "2026-12-14",
+ "title": "Dievčatko, ktorému vrany nosia darčeky",
+ "kicker": "Vrany sa odvďačia",
+ "cover": [
+  "Vrany jej nosia",
+  "darčeky."
+ ],
+ "music": {
+  "mood": "warm",
+  "seed": 57
+ },
+ "beats": [
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.28,
+     "size": 1.3
+    },
+    {
+     "who": "person",
+     "x": 0.76,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "heart",
+     "x": 0.4,
+     "y": 0.6,
+     "size": 0.35,
+     "to": [
+      0.62,
+      0.58
+     ],
+     "move_at": "darček.",
+     "arc": 90
+    }
+   ],
+   "badge": {
+    "label": "Darčeky",
+    "value": "od vrán",
+    "color": "yellow"
+   },
+   "say": "Vrana nechala malému dievčatku darček. Potom ďalší."
+  },
+  {
+   "bg": "room",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.42,
+     "size": 0.72,
+     "color": "orange",
+     "face": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "marshmallow",
+     "x": 0.52,
+     "y": 0.58,
+     "size": 0.5,
+     "to": [
+      0.6,
+      0.69
+     ],
+     "move_at": "zhadzovala",
+     "arc": -20,
+     "spin": 1
+    }
+   ],
+   "badge": {
+    "label": "Seattle",
+    "value": "4 roky",
+    "color": "yellow",
+    "at": 0.2
+   },
+   "say": "Seattle. Štvorročná Gabi stále zhadzovala jedlo na zem.",
+   "tts": "Sietl. Štvorročná Gabi stále zhadzovala jedlo na zem."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.3,
+     "count": 3,
+     "size": 0.9,
+     "look": 0.6
+    },
+    {
+     "who": "person",
+     "x": 0.78,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "say": "Vrany si to všimli. Tak ich začala kŕmiť naschvál."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.55,
+     "do": "peck",
+     "size": 1.3
+    }
+   ],
+   "props": [
+    {
+     "kind": "bowl",
+     "x": 0.3,
+     "y": 0.69,
+     "size": 1.0,
+     "at": 0.1
+    },
+    {
+     "kind": "eggs",
+     "x": 0.78,
+     "y": 0.69,
+     "size": 0.5,
+     "n": 4,
+     "at": "granule"
+    }
+   ],
+   "say": "Oriešky do kŕmidla, granule pre psa do trávy."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.3,
+     "size": 1.3
+    }
+   ],
+   "props": [
+    {
+     "kind": "bowl",
+     "x": 0.7,
+     "y": 0.69,
+     "food": false,
+     "size": 0.9
+    },
+    {
+     "kind": "token",
+     "x": 0.36,
+     "y": 0.55,
+     "size": 0.8,
+     "to": [
+      0.7,
+      0.62
+     ],
+     "move_at": "odvďačovať.",
+     "arc": 120
+    }
+   ],
+   "badge": {
+    "label": "Odplata",
+    "value": "darčeky",
+    "color": "green",
+    "at": "odvďačovať."
+   },
+   "say": "A vrany sa jej začali odvďačovať."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "coins",
+     "x": 0.25,
+     "y": 0.66,
+     "size": 0.6,
+     "n": 2,
+     "at": "Náušnice,"
+    },
+    {
+     "kind": "token",
+     "x": 0.5,
+     "y": 0.62,
+     "at": "kamienok,"
+    },
+    {
+     "kind": "heart",
+     "x": 0.75,
+     "y": 0.6,
+     "size": 0.45,
+     "at": "srdiečko."
+    }
+   ],
+   "cam": "push",
+   "say": "Náušnice, pánt, vyleštený kamienok, plastové srdiečko."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.28,
+     "size": 1.3
+    }
+   ],
+   "props": [
+    {
+     "kind": "box",
+     "x": 0.68,
+     "y": 0.69,
+     "size": 0.9,
+     "label": "ORIEŠKY",
+     "at": 0.1
+    },
+    {
+     "kind": "coins",
+     "x": 0.36,
+     "y": 0.6,
+     "size": 0.4,
+     "n": 1,
+     "to": [
+      0.66,
+      0.5
+     ],
+     "move_at": "mincu,",
+     "arc": 100
+    }
+   ],
+   "say": "Istý vynálezca postavil automat: vrana hodí mincu, dostane oriešok."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.4,
+     "color": "white",
+     "face": "worried"
+    }
+   ],
+   "badge": {
+    "label": "Overené?",
+    "value": "NIE",
+    "color": "red",
+    "at": "nikdy"
+   },
+   "say": "Vedci však hovoria, že s divými vranami to nikdy poriadne nevyskúšal."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.5,
+     "size": 1.3,
+     "look": 0.3
+    }
+   ],
+   "badge": {
+    "label": "Tváre si pamätajú",
+    "value": "roky",
+    "color": "yellow",
+    "at": "roky."
+   },
+   "say": "No jedno je isté: vrany si ľudské tváre pamätajú roky."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "bird",
+     "color": "black",
+     "x": 0.28,
+     "size": 1.3
+    },
+    {
+     "who": "person",
+     "x": 0.72,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "heart",
+     "x": 0.36,
+     "y": 0.6,
+     "size": 0.4,
+     "to": [
+      0.58,
+      0.57
+     ],
+     "move_at": "zobáku.",
+     "arc": 60
+    }
+   ],
+   "say": "Dobrota sa vracia. Niekedy v zobáku."
+  },
+  {
+   "bg": "room",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.42,
+     "size": 0.72,
+     "color": "orange",
+     "face": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "marshmallow",
+     "x": 0.52,
+     "y": 0.58,
+     "size": 0.5,
+     "to": [
+      0.6,
+      0.69
+     ],
+     "move_at": "zhadzovala",
+     "arc": -20,
+     "spin": 1
+    }
+   ],
+   "cam": "pull",
+   "say": "A všetko preto, že malé dievčatko zhadzovalo jedlo."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Komentár",
+     "at": 0.2
+    },
+    {
+     "kind": "bubble",
+     "text": "...",
+     "color": "white",
+     "x": 0.5,
+     "y": 0.5,
+     "at": 0.6
+    }
+   ],
+   "say": "Čo by si chcel, aby ti vrana priniesla? Napíš to do komentárov."
+  }
+ ],
+ "yt_desc": "",
+ "ig_caption": "Dievčatko v Seattli kŕmilo vrany a tie jej začali nosiť darčeky: náušnice, kamienky, plastové srdiečko. Čo by si chcel, aby ti vrana priniesla?",
+ "tt_caption": "Kŕmila vrany. Tie sa jej odvďačili",
+ "pinned_yt": "Výskumník vrán John Marzluff pre BBC povedal, že nemôže sľúbiť, že vrany vždy prinesú darček, no videl veľa vecí, ktoré vrany ľuďom priniesli.",
+ "pinned_ig": "Výskumník vrán John Marzluff pre BBC povedal, že nemôže sľúbiť, že vrany vždy prinesú darček, no videl veľa vecí, ktoré vrany ľuďom priniesli.",
+ "pinned_tt": "Výskumník vrán John Marzluff pre BBC povedal, že nemôže sľúbiť, že vrany vždy prinesú darček, no videl veľa vecí, ktoré vrany ľuďom priniesli.",
+ "hashtags_yt": "",
+ "hashtags_ig": "#zvierata #zaujimavosti #fakty #vrany #priroda",
+ "hashtags_tt": "#zvierata #zaujimavosti #vrany #priroda",
+ "author": "Claude (ručne)",
+ "trend": {
+  "title": "Crows bringing gifts / crow vending machine (owner tip)",
+  "views": 0,
+  "wiki": "en"
+ },
+ "sources": [
+  "BBC 2015 / Cascade PBS: The 8-year-old girl who trades gifts with crows",
+  "National Geographic: Bird brains (Gabi Mann)",
+  "NPR 2008: Inventor Trains Crows to Find Money (Josh Klein)",
+  "Corvid Research blog: A scientist's thoughts on The Crow Box"
+ ]
+}

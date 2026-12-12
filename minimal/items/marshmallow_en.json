@@ -362,25 +362,6 @@
    "say": "Sound familiar? You take it now, because later never came."
   },
   {
-   "bg": "dark",
-   "props": [
-    {
-     "kind": "phone",
-     "x": 0.5,
-     "y": 0.74,
-     "text": "Send",
-     "at": 0.2
-    },
-    {
-     "kind": "heart",
-     "x": 0.5,
-     "y": 0.45,
-     "at": "promises"
-    }
-   ],
-   "say": "Send this to the person who always kept their promises to you."
-  },
-  {
    "bg": "lab",
    "cast": [
     {
@@ -411,8 +392,29 @@
     "value": "1 / 14",
     "color": "red"
    },
-   "cam": "pull",
+   "cam": "push",
    "say": "Because only one of those fourteen kids still believed."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Comment",
+     "at": 0.2
+    },
+    {
+     "kind": "bubble",
+     "text": "...",
+     "color": "white",
+     "x": 0.5,
+     "y": 0.5,
+     "at": 0.6
+    }
+   ],
+   "say": "Who broke a promise to you? Tell me in the comments."
   }
  ],
  "yt_desc": "In 2012, Rochester scientists broke a promise to half the kids before the marshmallow test. Those kids waited 3 minutes; the others waited 12.",
