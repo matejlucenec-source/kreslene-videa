@@ -301,6 +301,9 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
     (2026-12-12 19:42, owner furious about "stlačili najsilnejší šok": ) EVERY SK queue item gets an independent native-editor
     subagent review (only the SK lines) BEFORE it goes into daily/queue: calques ("dať šok", "pokus o"), one tense per story,
     clear who-does-what, nothing used before it is introduced, and the point of the story said in so many words.
+    AUTOMATIC GATE (GitHub): daily/build.py sk_gate = Gemini reads every SK item twice before voicing; lines both reads flag stop the
+    video and go to Telegram with fixes. .github/workflows/sk-check.yml runs it on every push to daily/queue (Telegram on errors);
+    daily/sk_test/old_milgram_bad.json must keep FAILING (proof the gate works). Push queue items, then read the sk-check run.
   - PICTURE = WORDS (owner, 2026-12-12 17:31, angry about the capuchin video): every shot shows EXACTLY what its sentence says at the
     moment it is said, as an ACTION (a hand gives the cucumber to the left monkey and grapes to the right one; the cucumber flies back;
     the child eats the marshmallow). Use story.py actions: prop "hand", "to"+"move_at"+"arc"+"spin", "gone_at". A picture that only
