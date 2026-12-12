@@ -22,6 +22,35 @@ STUDIO = 'highpass=f=75,afftdn=nf=-30,equalizer=f=280:t=q:w=1.2:g=-4,equalizer=f
 GAP = 0.18   # seconds of silence between sentences
 RATE = 24000
 
+
+def gemini_tts(text, voice, out, style=''):
+    """Gemini TTS via generativelanguage.googleapis.com (owner 2026-12-12: natural voice with emotion). Key: env GEMINI_API_KEY or
+    ~/.config/kreslene/gemini_api_key. Writes 24 kHz mono 16-bit wav. Tries newer model names first, then older ones."""
+    import urllib.request, base64, wave, time
+    key = os.environ.get('GEMINI_API_KEY') or open(os.path.expanduser('~/.config/kreslene/gemini_api_key')).read().strip()
+    models = [m for m in [os.environ.get('GEMINI_TTS_MODEL'), 'gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'] if m]
+    prompt = (style.strip() + ': ' if style.strip() else '') + text
+    body = {'contents': [{'parts': [{'text': prompt}]}],
+            'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}}
+    last = None
+    for m in models:
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent',
+                                             data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
+                r = json.load(urllib.request.urlopen(req, timeout=180))
+                pcm = base64.b64decode(r['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+                with wave.open(out, 'wb') as w:
+                    w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+                return m
+            except urllib.error.HTTPError as e:
+                last = f'{m}: {e.code} {e.read()[:200]}'
+                if e.code == 429: time.sleep(20 * (attempt + 1)); continue
+                break
+            except Exception as e:
+                last = f'{m}: {e}'; time.sleep(3)
+    raise RuntimeError('Gemini TTS failed: ' + str(last))
+
 def arg(name, default=None):
     a = sys.argv
     return a[a.index(name) + 1] if name in a else default
@@ -49,7 +78,10 @@ def main():
         part = os.path.join(proj, 'audio', 'parts', f'vo_{i + 1:02d}.wav')
         spoken = text.strip('"“”„')
         if isinstance(s, dict) and s.get('say'): spoken = s['say']   # pronunciation override (captions keep 'text')
-        if 'Chirp3' in v or 'Wavenet' in v or 'Neural2' in v:   # Google Cloud TTS (studio voices, key in ~/.config/kreslene)
+        if v.startswith('gemini:'):   # Gemini TTS (AI Studio key; acts the text from a style prompt). v = 'gemini:<Voice>'
+            gemini_tts(spoken, v.split(':', 1)[1], part, arg('--style', ''))
+            studio_ok = False
+        elif 'Chirp3' in v or 'Wavenet' in v or 'Neural2' in v:   # Google Cloud TTS (studio voices, key in ~/.config/kreslene)
             import urllib.request, base64
             key = open(GKEY).read().strip()
             body = json.dumps({'input': {'text': spoken}, 'voice': {'languageCode': v[:5], 'name': v},
