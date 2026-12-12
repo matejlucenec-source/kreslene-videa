@@ -121,6 +121,33 @@ class Story:
         c.new_path(); kind = p.get('kind'); k = 1.0 if i == 0 else pop(t, self.at(i, p.get('at'), 0.25))
         if k <= 0: return
         x = float(p.get('x', 0.5)) * W; y = float(p.get('y', 0.62)) * H; s = float(p.get('size', 1.0)) * (0.85 + 0.15 * k)
+        # ACTION (owner 2026-12-12: "keď sa hovorí, že jedna dostane uhorku, má byť ukázané, že ju dostane"):
+        # "to": [x, y] moves the prop there at "move_at" (word or seconds) along an arc ("arc" px), optional "spin" turns;
+        # "gone_at": the prop shrinks away (eaten / taken); "hand": "left"|"right" = an experimenter's arm brings / holds it.
+        rot = 0.0; moving = False; u = 0.0
+        if p.get('to'):
+            tm = self.at(i, p.get('move_at'), 0.5) if i or p.get('move_at') is not None else -1
+            if i == 0 and p.get('move_at') is not None: tm = self.T.find(0, str(p['move_at'])) if isinstance(p['move_at'], str) else float(p['move_at'])
+            u = ease((t - tm) / float(p.get('move_dur', 0.7)))
+            x2, y2 = float(p['to'][0]) * W, float(p['to'][1]) * H
+            moving = 0 < u < 1
+            x, y = x + (x2 - x) * u, y + (y2 - y) * u - float(p.get('arc', 120)) * math.sin(math.pi * u)
+            rot = float(p.get('spin', 0)) * 2 * math.pi * u
+        if p.get('gone_at') is not None:
+            tg = self.T.find(i, p['gone_at']) if isinstance(p['gone_at'], str) else self.T.S[i] + float(p['gone_at'])
+            gk = 1 - ease((t - tg) / 0.35)
+            if gk <= 0.01: return
+            s *= gk
+        if p.get('hand'):
+            side = -1 if p['hand'] == 'left' else 1
+            hold_end = (self.at(i, p.get('move_at'), 0.5) + float(p.get('move_dur', 0.7))) if p.get('to') and p.get('hand_drops', True) else 1e9
+            ext = ease((t - (self.at(i, p.get('at'), 0.25) - 0.35)) / 0.35) * (1 - ease((t - hold_end) / 0.5))
+            if ext > 0.01:
+                sx = W / 2 + side * (W / 2 + 60); hx = sx + (x - sx + side * 40) * ext; hy = y + 30
+                c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(56); c.set_source_rgb(0.92, 0.93, 0.95)
+                c.move_to(sx, hy + 60); c.line_to(hx, hy); c.stroke()
+                c.arc(hx - side * 6, hy, 30, 0, 2 * math.pi); c.set_source_rgb(0.98, 0.82, 0.68); c.fill()
+                if p.get('to') is None or t < hold_end: x = hx - side * 40 if not p.get('to') else x
         if kind == 'heart': heart(c, x, y, 0.8 * s * clamp(k), clamp(k)); return
         if kind == 'quote':
             lines = [(l, INK) for l in p.get('lines', [])[:4]]
@@ -143,10 +170,14 @@ class Story:
         if kind in ('door', 'cage') and 'open' in p: opts['open_'] = float(p['open']) * ease((t - self.at(i, p.get('at'), 0.25)) / 0.8)
         if kind == 'button': opts['pressed'] = 1.0 if t > self.at(i, p.get('at'), 0.25) + 0.3 else 0
         opts.pop('open', None)
+        for kk in ('to', 'move_at', 'move_dur', 'arc', 'spin', 'gone_at', 'hand', 'hand_drops'): opts.pop(kk, None)
+        c.save()
+        if rot: c.translate(x, y - 40 * s); c.rotate(rot); c.translate(-x, -(y - 40 * s))
         try:
             fn(c, x, y, s, t, **opts)
         except TypeError:
             fn(c, x, y, s, t)
+        c.restore()
 
     def cues(self):
         S = self.T.S; q = [(0.0, 'thud')]
@@ -155,8 +186,11 @@ class Story:
             if i: q.append((S[i] - 0.06, 'whoosh'))
             bd = b.get('badge') or {}
             if bd.get('value') and i: q.append((self.at(i, bd.get('at'), 0.15), {'green': 'ding', 'red': 'wrong'}.get(bd.get('color'), 'pop')))
-            for p in (b.get('props') or [])[:3]:
+            for p in (b.get('props') or [])[:4]:
                 if i: q.append((self.at(i, p.get('at'), 0.25), 'pop'))
+                if p.get('to') and i: q.append((self.at(i, p.get('move_at'), 0.5), 'whoosh'))
+                if p.get('gone_at') is not None and i:
+                    q.append(((self.T.find(i, p['gone_at']) if isinstance(p['gone_at'], str) else self.T.S[i] + float(p['gone_at'])), 'pop'))
         return q
 
 
