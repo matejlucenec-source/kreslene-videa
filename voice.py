@@ -24,32 +24,43 @@ RATE = 24000
 
 
 def gemini_tts(text, voice, out, style=''):
-    """Gemini TTS via generativelanguage.googleapis.com (owner 2026-12-12: natural voice with emotion). Key: env GEMINI_API_KEY or
-    ~/.config/kreslene/gemini_api_key. Writes 24 kHz mono 16-bit wav. Tries newer model names first, then older ones."""
+    """Gemini TTS (owner 2026-12-12: natural voice with emotion). Key: env GEMINI_API_KEY or ~/.config/kreslene/gemini_api_key.
+    Tries the AI Studio endpoint and the Vertex AI endpoint (keys bound to a service account, "AQ." keys) with several model names.
+    Writes 24 kHz mono 16-bit wav; returns 'endpoint model' that worked."""
     import urllib.request, base64, wave, time
     key = os.environ.get('GEMINI_API_KEY') or open(os.path.expanduser('~/.config/kreslene/gemini_api_key')).read().strip()
-    models = [m for m in [os.environ.get('GEMINI_TTS_MODEL'), 'gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'] if m]
+    key = key.strip()
+    models = [m for m in [os.environ.get('GEMINI_TTS_MODEL'), 'gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts', 'gemini-2.5-pro-tts'] if m]
+    proj = os.environ.get('GCP_PROJECT', '787961822366')
+    ends = [('studio', 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', {'x-goog-api-key': key}),
+            ('vertex', 'https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent?key=' + key, {}),
+            ('vertexp', 'https://aiplatform.googleapis.com/v1/projects/' + proj + '/locations/global/publishers/google/models/{m}:generateContent?key=' + key, {})]
     prompt = (style.strip() + ': ' if style.strip() else '') + text
-    body = {'contents': [{'parts': [{'text': prompt}]}],
+    body = {'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}}
-    last = None
-    for m in models:
+    errs = []
+    pref = os.environ.get('GEMINI_TTS_ROUTE')
+    combos = [(e, m) for e in ends for m in models]
+    if pref:
+        combos.sort(key=lambda c: 0 if f'{c[0][0]} {c[1]}' == pref else 1)
+    for (name, url, hdr), m in combos:
         for attempt in range(4):
             try:
-                req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent',
-                                             data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
+                req = urllib.request.Request(url.format(m=m), data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', **hdr})
                 r = json.load(urllib.request.urlopen(req, timeout=180))
                 pcm = base64.b64decode(r['candidates'][0]['content']['parts'][0]['inlineData']['data'])
                 with wave.open(out, 'wb') as w:
                     w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-                return m
+                os.environ['GEMINI_TTS_ROUTE'] = f'{name} {m}'
+                return f'{name} {m}'
             except urllib.error.HTTPError as e:
-                last = f'{m}: {e.code} {e.read()[:200]}'
-                if e.code == 429: time.sleep(20 * (attempt + 1)); continue
-                break
+                msg = e.read()[:160].decode('utf8', 'ignore').replace('\n', ' ')
+                if e.code == 429 and attempt < 3: time.sleep(20 * (attempt + 1)); continue
+                errs.append(f'{name} {m}: {e.code} {msg}'); break
             except Exception as e:
-                last = f'{m}: {e}'; time.sleep(3)
-    raise RuntimeError('Gemini TTS failed: ' + str(last))
+                errs.append(f'{name} {m}: {e}'); break
+    raise RuntimeError('Gemini TTS failed: ' + ' | '.join(errs))
+
 
 def arg(name, default=None):
     a = sys.argv
