@@ -366,3 +366,44 @@ def crayons(c, x, y, s=1.0, t=0, **k):
 
 
 PROPS.update(marshmallow=marshmallow, crayons=crayons)
+
+
+def wall(c, x, y, s=1.0, t=0, **k):
+    """thin partition wall between two rooms (Milgram, bystander booths)"""
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.rectangle(-22, -760, 44, 760); c.set_source_rgb(0.24, 0.23, 0.25); c.fill()
+    c.rectangle(-22, -760, 8, 760); c.set_source_rgb(0.32, 0.31, 0.33); c.fill()
+    c.restore()
+
+
+def bolt(c, x, y, s=1.0, t=0, color='yellow', **k):
+    """electric shock zigzag, flickers"""
+    c.save(); c.translate(x, y); c.scale(s, s)
+    fl = 0.75 + 0.25 * math.sin(t * 40)
+    pts = [(-20, -160), (40, -160), (5, -60), (55, -60), (-35, 90), (-5, -20), (-50, -20)]
+    c.move_to(*pts[0])
+    for p in pts[1:]: c.line_to(*p)
+    c.close_path(); r, g, b = col(color, 'yellow'); c.set_source_rgba(r, g, b, fl); c.fill_preserve()
+    c.set_source_rgba(1, 1, 1, 0.5 * fl); c.set_line_width(5); c.stroke()
+    c.restore()
+
+
+def bottle(c, x, y, s=1.0, t=0, color='blue', label='', **k):
+    """drinking bottle (rat cages: water vs drugged water)"""
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rrect(c, -45, -230, 90, 230, 22); c.set_source_rgba(0.85, 0.9, 0.95, 0.35); c.fill()
+    rrect(c, -40, -150, 80, 145, 18); r, g, b = col(color, 'blue'); c.set_source_rgba(r, g, b, 0.85); c.fill()
+    c.rectangle(-14, -270, 28, 45); c.set_source_rgb(0.55, 0.55, 0.6); c.fill()
+    if label:
+        c.select_font_face('Poppins', 0, 1); c.set_font_size(40); e = c.text_extents(label)
+        c.move_to(-e.width / 2 - e.x_bearing, -60); c.set_source_rgb(1, 1, 1); c.show_text(label)
+    c.restore()
+
+
+def ball(c, x, y, s=1.0, t=0, color='red', **k):
+    """toy ball that bounces"""
+    c.save(); c.translate(x, y - abs(math.sin(t * 4 + x)) * 60 * s); c.scale(s, s)
+    c.arc(0, -45, 45, 0, 2 * math.pi); r, g, b = col(color, 'red'); c.set_source_rgb(r, g, b); c.fill()
+    c.arc(-14, -60, 12, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.45); c.fill()
+    c.restore()
+PROPS.update(wall=wall, bolt=bolt, bottle=bottle, ball=ball)

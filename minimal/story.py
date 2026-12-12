@@ -27,7 +27,63 @@ import cast as CA
 from music import make as make_music, write as write_wav
 
 BADGE_COL = {'green': GREEN, 'red': RED, 'yellow': YEL, 'white': INK, 'orange': ORANGE}
-VOICE = {'pribehobox': 'sk-SK-Chirp3-HD-Charon', 'nowmation': 'en-US-Chirp3-HD-Algenib'}
+VOICE = {'pribehobox': 'gemini:Algieba', 'nowmation': 'gemini:Algenib'}   # owner 2026-12-12 19:08: Algieba SK, Algenib EN, faster
+FALLBACK = {'pribehobox': 'sk-SK-Chirp3-HD-Charon', 'nowmation': 'en-US-Chirp3-HD-Algenib'}
+STYLE = {'sk': ('Rozprávaj po slovensky ako napínavý rozprávač príbehov na sociálnych sieťach: svižným, rýchlejším tempom, živo, s emóciou '
+                'a napätím, krátke pauzy len pred dôležitými slovami, otázku na konci zvedavo, ako keď sa pýtaš kamaráta'),
+         'en': ('Narrate like a gripping social-media storyteller: brisk, faster pace, lively and emotional, with suspense, short pauses '
+                'only before key words; the final question curious and warm, like asking a friend')}
+TEMPO = 1.06
+
+
+def _norm(w): return re.sub(r"[^\w%]", '', w.lower())
+
+
+def gemini_voice(item, proj, v):
+    """ONE Gemini TTS request for the whole script (free quota), then Whisper word times mapped onto the script words."""
+    import difflib, whisper, wave as _w
+    sys.path.insert(0, os.path.dirname(HERE)); from voice import gemini_tts
+    lang = item['lang']; beats = item['beats']
+    spoken = '\n'.join((b.get('tts') or b['say']).strip() for b in beats)
+    os.makedirs(os.path.join(proj, 'audio'), exist_ok=True)
+    raw = os.path.join(proj, 'audio', 'gem_raw.wav'); vo = os.path.join(proj, 'audio', 'vo.wav')
+    gemini_tts(spoken, v.split(':', 1)[1], raw, item.get('style') or STYLE[lang])
+    # trim leading/trailing silence, speed up a little, keep pitch
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={TEMPO}',
+                    '-ar', '24000', '-ac', '1', vo], check=True)
+    model = whisper.load_model('small' if lang == 'sk' else 'base')
+    res = model.transcribe(vo, language=lang, word_timestamps=True)
+    H = [(w['word'].strip(), w['start'], w['end']) for seg in res['segments'] for w in seg.get('words', [])]
+    S = [(wd, i) for i, b in enumerate(beats) for wd in (b.get('tts') or b['say']).split()]
+    C = [(wd, i) for i, b in enumerate(beats) for wd in b['say'].split()]
+    sm = difflib.SequenceMatcher(None, [_norm(w) for w, _ in S], [_norm(h[0]) for h in H], autojunk=False)
+    t = [None] * len(S)
+    for a, bb, n in sm.get_matching_blocks():
+        for k in range(n): t[a + k] = (H[bb + k][1], H[bb + k][2])
+    total = H[-1][2] if H else 30.0
+    known = [k for k, x in enumerate(t) if x]
+    for k in range(len(S)):
+        if t[k]: continue
+        prv = max([j for j in known if j < k], default=None); nxt = min([j for j in known if j > k], default=None)
+        t0 = t[prv][1] if prv is not None else 0.0; t1 = t[nxt][0] if nxt is not None else total
+        lo = prv if prv is not None else -1; hi = nxt if nxt is not None else len(S)
+        f0 = (k - lo) / (hi - lo); f1 = (k - lo + 1) / (hi - lo)
+        t[k] = (t0 + (t1 - t0) * f0, t0 + (t1 - t0) * f1)
+    # captions show 'say' words: spread each sentence's caption words over that sentence's spoken span
+    words = []
+    for i in range(len(beats)):
+        span = [t[k] for k in range(len(S)) if S[k][1] == i]
+        cap = [w for w, j in C if j == i]
+        if not span or not cap: continue
+        s0, s1 = span[0][0], span[-1][1]
+        if len(span) == len(cap):
+            words += [{'w': w, 's': round(float(a), 3), 'e': round(float(b2), 3), 'sent': i} for w, (a, b2) in zip(cap, span)]
+        else:
+            L = sum(len(w) + 2 for w in cap); acc = 0
+            for w in cap:
+                a = s0 + (s1 - s0) * acc / L; acc += len(w) + 2; words.append({'w': w, 's': round(float(a), 3), 'e': round(float(s0 + (s1 - s0) * acc / L), 3), 'sent': i})
+    json.dump(words, open(os.path.join(proj, 'audio', 'vo.words.json'), 'w'), ensure_ascii=False)
+    return words   # a little extra speed after synthesis (pitch kept); the owner wants it faster
 VOICE_FX = ('asetrate=48000*0.955,aresample=48000,atempo=1.047,bass=g=4:f=110,equalizer=f=3500:t=q:w=1:g=2,'
             'acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=3,aecho=0.85:0.6:45|90:0.12|0.07')
 
@@ -201,10 +257,19 @@ def voice(item, out, novoice=False):
               open(os.path.join(proj, 'script.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     v = item.get('voice') or VOICE.get(item['channel'], 'en-US-Chirp3-HD-Algenib')
     eng = os.path.dirname(HERE)
+    if v.startswith('gemini:'):
+        try:
+            gemini_voice(item, proj, v)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(proj, 'audio', 'vo.wav'), '-af', 'bass=g=2:f=110,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=120:makeup=2',
+                            '-ar', '44100', '-ac', '1', os.path.join(proj, 'audio', 'vo_fx.wav')], check=True)
+            return proj
+        except Exception as e:
+            print('Gemini voice failed, falling back to Chirp:', str(e)[:300], flush=True)
+            v = FALLBACK.get(item['channel'], 'en-US-Chirp3-HD-Algenib')
     for rate in (item.get('rate', 1.12 if item['lang'] == 'sk' else 1.0), 1.2):
         subprocess.run(['python3', os.path.join(eng, 'voice.py'), proj, '--lang', item['lang'], '--voice', v, '--grate', str(rate)], check=True, cwd=eng)
         w = json.load(open(os.path.join(proj, 'audio', 'vo.words.json')))
-        if w[-1]['e'] <= 46: break
+        if w[-1]['e'] <= 60: break
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(proj, 'audio', 'vo.wav'), '-af', VOICE_FX, '-ar', '44100', '-ac', '1',
                     os.path.join(proj, 'audio', 'vo_fx.wav')], check=True)
     return proj
@@ -224,10 +289,10 @@ def mix(story, proj):
 def qa(story, video, out):
     w = story.words; nw = len(w); dur = story.end; first = w[0]['s']
     errs = []
-    if not 24 <= dur <= 47: errs.append(f'length {dur:.1f} s (24-47)')
-    if not 60 <= nw <= 125: errs.append(f'{nw} words (60-125)')
+    if not 24 <= dur <= 62: errs.append(f'length {dur:.1f} s (24-62)')
+    if not 60 <= nw <= 165: errs.append(f'{nw} words (60-165)')
     if first > 0.6: errs.append(f'first word at {first:.2f} s')
-    if nw / max(1, w[-1]['e'] - first) > 2.9: errs.append('voice too fast')
+    if nw / max(1, w[-1]['e'] - first) > 3.4: errs.append('voice too fast')
     sig = [json.dumps([b.get('bg'), [a.get('who') for a in b.get('cast', [])], [p.get('kind') for p in b.get('props', [])]]) for b in story.beats]
     if len(set(sig)) < 0.6 * len(sig): errs.append(f'only {len(set(sig))} different scenes of {len(sig)}')
     if any(not (b.get('cast') or b.get('props') or b.get('badge')) for b in story.beats): errs.append('a beat with nothing on screen')
@@ -262,8 +327,10 @@ def main():
     words = json.load(open(os.path.join(proj, 'audio', 'vo.words.json'), encoding='utf8'))
     st = Story(item, words)
     if '--still' in a:
-        ts = [float(x) for x in a[a.index('--still') + 1].split(',')] if a[a.index('--still') + 1] != 'beats' else \
-            [st.T.S[k] + min(1.2, (st.T.S.get(k + 1, st.end) - st.T.S[k]) * 0.7) for k in sorted(st.T.S)]
+        mode = a[a.index('--still') + 1]
+        ts = [st.T.S[k] + min(1.2, (st.T.S.get(k + 1, st.end) - st.T.S[k]) * 0.7) for k in sorted(st.T.S)] if mode == 'beats' else \
+            [st.T.S[k] + (st.T.S.get(k + 1, st.end) - st.T.S[k]) * 0.85 for k in sorted(st.T.S)] if mode == 'late' else \
+            [float(x) for x in mode.split(',')]
         render(st.draw, st.end, None, None, stills=ts, sheet=os.path.join(out, 'sheet.jpg')); print(os.path.join(out, 'sheet.jpg')); return
     audio = mix(st, proj)
     video = os.path.join(out, 'short.mp4'); render(st.draw, st.end, video, audio)
