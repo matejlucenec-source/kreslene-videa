@@ -27,3 +27,4 @@
 | 2026-12-12 | Quietly Legendary queue (GitHub worker) | Apollo 12 long (12 Dec), Skylab rescue long + Short (14 Dec) | Claude | NASA history (written + reviewed by subagents, NASA images only) |
 | 2026-12-12 | Get New Infos + Naučíme sa (Shorts) | Don't put your wet phone in rice / Mokrý mobil nedávaj do ryže (Apple support 102643) | Claude (owner's order in chat) | owner's analytics (personal stakes + Myth or Fact families), trends.py had nothing in niche |
 | 2026-12-12 | NEW EN 'What happens if' channel (Short) | What Happens If a Heavyweight Punches You? | Claude (owner order) | trend: Joshua vs Fury (Wikipedia EN ~113k+110k views/day) |
+| 2026-12-12 | Príbehobox (SK IG) | Aschov pokus: vidíš správnu, povieš zlú (minimal look pilot) | Claude | owner order, his reference reels (Kernwerte) |
