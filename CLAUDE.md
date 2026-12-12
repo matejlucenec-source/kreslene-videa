@@ -82,6 +82,27 @@ G. WHAT STAYS FROM THE OWNER'S DATA (2026-12-11)
   prehltla veľryba' 43 % viewed: weak first frame. GNI 'How Ships Climb a Mountain' 73 % viewed: big number + giant machine on
   frame 0 -> more "how does this giant thing work" for EN. Personal stakes ("you", your body, your safety) beat curiosity facts.
 
+H. GET NEW INFOS, 28 DAYS 13 Nov - 10 Dec 2026 (owner, 2026-12-12, YouTube's own summary; overrides guesses about topics)
+- 12,517 views, 7,418 engaged, 97.2 watch hours, avg view 0:43, +18 subs, 2,683 impressions, impressions CTR 1.12 %.
+- Best Shorts by "Viewed" (Slovak Studio: "Pozerané dlhšie" = Viewed vs swiped away): How Ships Climb a Mountain (Panama Canal,
+  1:52) 1,859 views 73.1 % (31.6 h = a third of all watch time); What happens if you die and nobody knows your phone password?
+  1,784 views 69.0 %; Can a Microphone Hear Space? (Myth or Fact #2) 1,541 views 67.1 %; What happens if the passenger next to
+  you dies on a plane? 1,523 views 66.9 %; Your belly growls even when you're full 1,313 views 53.9 % (weakest: body trivia
+  without stakes).
+- TOPIC PRIORITY for Nori / GNI from this data, in this order: (1) "what happens to YOU / your things if..." (death, emergency,
+  safety, your phone/money: personal stakes); (2) "how does this GIANT thing work" (engineering, a big number on frame 0);
+  (3) Myth or Fact with a surprising answer. Plain body trivia only with a clear stake for the viewer.
+- LONG VIDEOS ARE THE WEAK LINK: 1.12 % impressions CTR (healthy is several times higher) and few impressions. Shorts watch hours
+  do NOT count toward YPP (only long-form hours, or qualified Shorts views), so the money path is: Short -> long video.
+  For every long video: (a) the topic is the long-form version of a family that won as a Short (first candidate: a long
+  "how the Panama Canal really works"-type sequel to the Ships Short, if not done in the last 4 weeks); (b) 3 thumbnail variants
+  handed over for YouTube Studio "Test & compare" (desktop), one huge focal object, max 3 words; (c) the title states the
+  curiosity + the keyword in the first 40 characters; (d) every matching Short gets the long video as its "Related video"
+  (YouTube Studio > Content > the Short > Related video; desktop, after both are public) + the pinned comment points to it.
+  The info message of every Short hand-over says which long video to set as Related video.
+- Short length stays 30-40 s (VIRAL RULES A): long Shorts add Shorts watch time, which does not count for YPP; a 45-60 s Short
+  only for a "how a giant thing works" explainer where every ~5 s brings a new picture or number, and only after the owner says yes (then qa_check.py --explainer60).
+
 ## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
 The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions) was rejected. The causes, fixed here:
 1. **The Nori look belongs ONLY to Nori videos** (Get New Infos / Naučíme sa 2D with Nori). Every other series or format (3D,

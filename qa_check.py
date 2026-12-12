@@ -50,6 +50,7 @@ def main():
     ap.add_argument('--video', required=True)
     ap.add_argument('--deliver')
     ap.add_argument('--lang')
+    ap.add_argument('--explainer60', action='store_true', help='giant-thing explainer Short up to 60 s, ONLY with the owner\'s OK (CLAUDE.md H)')
     ap.add_argument('--series', help='pribehobox / storybox / gni / naucime / quietly')
     a = ap.parse_args()
     P = a.project.rstrip('/')
@@ -93,8 +94,9 @@ def main():
         if wps > MAX_WPS[lang]:
             fails.append(f'hlas je prirychly: {wps:.2f} slov/s > {MAX_WPS[lang]}. Skrat text (nie zrychlit hlas), '
                          f'--grate max 1.05 EN / 1.0 SK')
-        if short and not (SHORT_WORDS[0] <= n <= SHORT_WORDS[1]):
-            fails.append(f'Short ma {n} slov, ma mat {SHORT_WORDS[0]}-{SHORT_WORDS[1]} (25-45 s, cieľ 30-40 s)')
+        sw = (SHORT_WORDS[0], 165) if a.explainer60 else SHORT_WORDS
+        if short and not (sw[0] <= n <= sw[1]):
+            fails.append(f'Short ma {n} slov, ma mat {sw[0]}-{sw[1]} (25-45 s, cieľ 30-40 s; --explainer60 len so suhlasom majitela)')
         # VIRAL RULES (CLAUDE.md, owner 2026-12-11): hook on the first word, no intro, no subscribe ask in Shorts, one CTA
         text = ' '.join(w.get('w', w.get('word', '')) for w in words).lower()
         if n and words[0]['s'] > 0.6:
@@ -151,7 +153,7 @@ def main():
         info.append(f'video: {w}x{h}, {dur:.1f} s')
         if short and (w, h) != (1080, 1920):
             fails.append(f'Short ma byt 1080x1920, je {w}x{h}')
-        if short and not (24 <= dur <= 46):
+        if short and not (24 <= dur <= (61 if a.explainer60 else 46)):
             fails.append(f'Short ma {dur:.1f} s, ma mat 25-45 s (ciel 30-40 s)')
         if not short and dur < 300:
             warns.append(f'dlhe video ma len {dur/60:.1f} min')
