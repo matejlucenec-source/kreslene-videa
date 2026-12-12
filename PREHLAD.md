@@ -63,3 +63,15 @@ Každé hotové video (do 50 MB), obaly, popisy pre každú platformu zvlášť,
 - Video od ChatGPT neprišlo do mobilu → je PC zapnuté a aplikácia Claude otvorená? Je v balíku súbor `HOTOVO`? Alebo napíš Claudovi „pošli videá od ChatGPT“.
 - Ranné video od Claude neprišlo → push notifikácia povie prečo; v aplikácii Claude je beh medzi naplánovanými úlohami.
 - Zmena pravidiel → povedz Claudovi, upraví `CLAUDE.md`/`AGENTS.md` a pošle pull request na zlúčenie.
+
+## Kto čo robí od 13. 12. 2026
+| Kanál | Kto | Kedy | Čo |
+|---|---|---|---|
+| Get New Infos (EN) + Naučíme sa (SK) | Claude (ranný beh 5:12) | každý deň | dlhé video + Short, najpoctivejšie, téma z trendov dňa |
+| Nowmation (EN) | GitHub zadarmo (6:13) | každý deň | Short „What happens if…“ k najčítanejšej téme dňa |
+| Príbehobox (SK Instagram) | GitHub zadarmo (6:13) | každý deň | Short o najaktuálnejšej téme (aj politika, zločin – len fakty), zatiaľ 2D |
+| StoryBox (EN, pre deti) | GitHub zadarmo (6:13) | každý deň | Short s kreslenými zvieratkami a jednou vecou na naučenie |
+| Quietly Legendary (EN) | GitHub zadarmo (5:37) | Short denne, dlhé každý 2. deň | skutočné príbehy z archívnych fotiek |
+GitHub píše scenáre sám cez bezplatnú Cloudflare AI z článku na Wikipédii (fakty skontroluje druhé kolo AI). Keď má Claude čas,
+napíše scenáre dopredu ručne (lepšie). Čo neprejde kontrolou kvality, nepríde. Spustiť hneď: zmeň súbor daily/run_now v repozitári
+realistic-cartoon-video-studio alebo GitHub → Actions → „Daily free Shorts“ → Run workflow.
