@@ -339,3 +339,30 @@ def token(c, x, y, s=1.0, t=0, **k):
 
 
 PROPS.update(cucumber=cucumber, grapes=grapes, token=token)
+
+
+def marshmallow(c, x, y, s=1.0, t=0, n=1, **k):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.save(); c.scale(1, 0.3); c.arc(0, 0, 110, 0, 2 * math.pi); c.restore(); c.set_source_rgb(0.92, 0.92, 0.95); c.fill()   # plate
+    for i in range(int(n)):
+        dx = (i - (n - 1) / 2) * 90
+        g = cairo.LinearGradient(dx - 40, 0, dx + 40, 0); g.add_color_stop_rgb(0, 1, 0.97, 0.97); g.add_color_stop_rgb(1, 0.92, 0.86, 0.88)
+        rrect(c, dx - 38, -78, 76, 72, 26); c.set_source(g); c.fill()
+        c.save(); c.translate(dx, -78); c.scale(1, 0.32); c.arc(0, 0, 38, 0, 2 * math.pi); c.restore(); c.set_source_rgb(1, 0.99, 0.99); c.fill()
+    c.restore()
+
+
+def crayons(c, x, y, s=1.0, t=0, **k):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    cols = [(0.94, 0.3, 0.3), (1, 0.75, 0.2), (0.35, 0.8, 0.4), (0.3, 0.55, 0.95), (0.7, 0.45, 0.9), (1, 0.55, 0.75)]
+    for i, cl in enumerate(cols):
+        xx = -125 + i * 50; h = 190 + (i % 3) * 18 + math.sin(t * 2 + i) * 3
+        c.rectangle(xx - 16, -h, 32, h - 60); c.set_source_rgb(*cl); c.fill()
+        c.move_to(xx - 16, -h); c.line_to(xx, -h - 34); c.line_to(xx + 16, -h); c.close_path(); c.fill()
+    rrect(c, -160, -110, 320, 110, 16); c.set_source_rgb(0.95, 0.78, 0.2); c.fill()
+    c.select_font_face('Fira Sans', 0, cairo.FONT_WEIGHT_BOLD); c.set_font_size(40); c.set_source_rgb(0.25, 0.2, 0.1)
+    e = c.text_extents('NEW'); c.move_to(-e.x_advance / 2, -42); c.show_text('NEW')
+    c.restore()
+
+
+PROPS.update(marshmallow=marshmallow, crayons=crayons)

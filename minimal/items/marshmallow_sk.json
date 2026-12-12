@@ -1,0 +1,386 @@
+{
+ "channel": "pribehobox",
+ "lang": "sk",
+ "look": "minimal",
+ "topic_id": "marshmallow_trust",
+ "date": "2026-12-13",
+ "title": "Cukríkový test: deti nemali slabú vôľu",
+ "kicker": "Pokus o dôvere",
+ "cover": [
+  "Nemali slabú vôľu.",
+  "Nemali dôveru."
+ ],
+ "music": {
+  "mood": "warm",
+  "seed": 44
+ },
+ "beats": [
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.33,
+     "size": 0.95,
+     "color": "orange",
+     "face": "worried"
+    }
+   ],
+   "props": [
+    {
+     "kind": "box",
+     "x": 0.68,
+     "y": 0.69,
+     "size": 0.7,
+     "color": "brown"
+    },
+    {
+     "kind": "marshmallow",
+     "x": 0.68,
+     "y": 0.6,
+     "size": 1.0
+    }
+   ],
+   "badge": {
+    "label": "Vydržali",
+    "value": "1 / 14",
+    "color": "red"
+   },
+   "say": "Štrnásť detí čakalo na druhý cukrík. Vydržalo len jedno."
+  },
+  {
+   "bg": "room",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "white",
+     "face": "happy",
+     "look": 0.6
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Rochester",
+    "value": "2012",
+    "color": "yellow"
+   },
+   "say": "V roku 2012 vedci v Rochestri zopakovali slávny cukríkový test.",
+   "tts": "V roku dvetisíc dvanásť vedci v Ročestri zopakovali slávny cukríkový test."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.32,
+     "color": "white",
+     "face": "happy",
+     "look": 0.7
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy",
+     "look": -0.5,
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Sľub",
+    "value": "pastelky",
+    "color": "green",
+    "at": 0.3
+   },
+   "say": "Najprv však deťom niečo sľúbili."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "crayons",
+     "x": 0.5,
+     "y": 0.68,
+     "size": 1.3,
+     "at": 0.1
+    }
+   ],
+   "cam": "push",
+   "say": "Počkaj a dostaneš nové, lepšie pastelky."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "white",
+     "face": "worried",
+     "look": 0.6
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "size": 0.72,
+     "color": "orange",
+     "face": "sad",
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Sľub",
+    "value": "NESPLNENÝ",
+    "color": "red",
+    "at": "prázdnymi"
+   },
+   "say": "Polovici detí sa dospelý vrátil s prázdnymi rukami."
+  },
+  {
+   "bg": "dark",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.42,
+     "color": "white",
+     "face": "worried"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bubble",
+     "text": "Prepáč",
+     "color": "white",
+     "at": 0.1,
+     "x": 0.66,
+     "y": 0.5
+    }
+   ],
+   "say": "Prepáč, pastelky nakoniec nebudú."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.33,
+     "size": 0.95,
+     "color": "orange",
+     "face": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "box",
+     "x": 0.68,
+     "y": 0.69,
+     "size": 0.7,
+     "color": "brown"
+    },
+    {
+     "kind": "marshmallow",
+     "x": 0.68,
+     "y": 0.6,
+     "size": 1.0,
+     "at": "cukrík."
+    },
+    {
+     "kind": "clock",
+     "x": 0.8,
+     "y": 0.33,
+     "size": 0.5,
+     "speed": 4
+    }
+   ],
+   "badge": {
+    "label": "Počkaj",
+    "value": "15 min",
+    "color": "yellow",
+    "at": "pätnásť"
+   },
+   "say": "Potom prišiel cukrík. Počkaj pätnásť minút a dostaneš dva."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.25,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bars",
+     "x": 0.62,
+     "y": 0.69,
+     "size": 1.0,
+     "values": [
+      12,
+      3
+     ],
+     "labels": [
+      "splnený",
+      "nesplnený"
+     ],
+     "colors": [
+      "green",
+      "red"
+     ],
+     "at": 0.2
+    }
+   ],
+   "badge": {
+    "label": "Čakali",
+    "value": "12 min",
+    "color": "green",
+    "at": "dvanásť"
+   },
+   "say": "Deti, ktoré pastelky dostali, čakali v priemere dvanásť minút."
+  },
+  {
+   "bg": "blood",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.5,
+     "size": 0.72,
+     "color": "orange",
+     "face": "sad"
+    }
+   ],
+   "badge": {
+    "label": "Čakali",
+    "value": "3 min",
+    "color": "red",
+    "at": 0.2
+   },
+   "say": "Deti, ktorým sľub nesplnili, čakali tri."
+  },
+  {
+   "bg": "night",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.5,
+     "size": 0.72,
+     "color": "orange",
+     "face": "worried",
+     "look": 0.4
+    }
+   ],
+   "badge": {
+    "label": "Problém",
+    "value": "nie vôľa",
+    "color": "white",
+    "at": 0.3
+   },
+   "say": "Nemali slabú vôľu. Len sa naučili, že sľuby neplatia."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.33,
+     "color": "orange",
+     "face": "worried",
+     "look": 0.8
+    }
+   ],
+   "props": [
+    {
+     "kind": "coins",
+     "x": 0.72,
+     "y": 0.7,
+     "n": 6,
+     "at": 0.4
+    }
+   ],
+   "say": "Poznáš to? Berieš hneď, lebo neskôr nikdy neprišlo."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Poslať",
+     "at": 0.2
+    },
+    {
+     "kind": "heart",
+     "x": 0.5,
+     "y": 0.45,
+     "at": "slovo."
+    }
+   ],
+   "say": "Pošli to človeku, ktorý ti vždy dodržal slovo."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.33,
+     "size": 0.95,
+     "color": "orange",
+     "face": "worried"
+    }
+   ],
+   "props": [
+    {
+     "kind": "box",
+     "x": 0.68,
+     "y": 0.69,
+     "size": 0.7,
+     "color": "brown"
+    },
+    {
+     "kind": "marshmallow",
+     "x": 0.68,
+     "y": 0.6,
+     "size": 1.0
+    }
+   ],
+   "badge": {
+    "label": "Vydržali",
+    "value": "1 / 14",
+    "color": "red"
+   },
+   "cam": "pull",
+   "say": "Lebo z tých štrnástich detí verilo už len jedno."
+  }
+ ],
+ "yt_desc": "",
+ "ig_caption": "Deti, ktorým dospelý nesplnil sľub, čakali na druhý cukrík 3 minúty. Ostatné 12. Kto ti vždy dodržal slovo?",
+ "tt_caption": "Cukríkový test nikdy nebol o vôli",
+ "pinned_yt": "Z 14 detí, ktorým sľub splnili, vydržalo celých 15 minút až 9. V skupine s nesplneným sľubom len jedno.",
+ "pinned_ig": "Z 14 detí, ktorým sľub splnili, vydržalo celých 15 minút až 9. V skupine s nesplneným sľubom len jedno.",
+ "pinned_tt": "Z 14 detí, ktorým sľub splnili, vydržalo celých 15 minút až 9. V skupine s nesplneným sľubom len jedno.",
+ "hashtags_yt": "",
+ "hashtags_ig": "#psychologia #zaujimavosti #fakty #deti #vychova",
+ "hashtags_tt": "#psychologia #zaujimavosti #deti #vychova",
+ "author": "Claude (ručne)",
+ "trend": {
+  "title": "Marshmallow test (Kidd, Palmeri & Aslin 2012/2013)",
+  "views": 0,
+  "wiki": "en"
+ },
+ "sources": [
+  "Kidd, Palmeri & Aslin (2013), Cognition: Rational snacking https://pmc.ncbi.nlm.nih.gov/articles/PMC3730121/",
+  "University of Rochester news 2012: Delaying Gratification Depends as Much on Nurture as on Nature",
+  "Smithsonian: The Marshmallow Test Gets More Complicated"
+ ]
+}
