@@ -205,7 +205,8 @@ def qa(story, video, out):
 
 def cover(story, path):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(surf)
-    it = dict(story.it); it.pop('hook_text', None); st = Story(it, story.words); st.it = it
+    it = dict(story.it); it.pop('hook_text', None); it['beats'] = [dict(b) for b in it['beats']]; it['beats'][0].pop('badge', None)
+    st = Story(it, story.words); st.it = it
     words, st.words = st.words, []
     st.draw(c, 0.0)
     c.set_source_rgba(0, 0, 0, 0.35); c.rectangle(0, 300, W, 420); c.fill()
