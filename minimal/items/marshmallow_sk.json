@@ -104,18 +104,29 @@
    "say": "Najprv však deťom niečo sľúbili."
   },
   {
-   "bg": "dark",
+   "say": "Počkaj a dostaneš nové, lepšie pastelky.",
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.72,
+     "size": 0.72,
+     "color": "orange",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
    "props": [
     {
      "kind": "crayons",
-     "x": 0.5,
-     "y": 0.68,
-     "size": 1.3,
+     "x": 0.42,
+     "y": 0.62,
+     "size": 0.9,
+     "hand": "left",
      "at": 0.1
     }
    ],
-   "cam": "push",
-   "say": "Počkaj a dostaneš nové, lepšie pastelky."
+   "cam": "push"
   },
   {
    "bg": "lab",
@@ -125,7 +136,8 @@
      "x": 0.3,
      "color": "white",
      "face": "worried",
-     "look": 0.6
+     "look": 0.6,
+     "do": "idle"
     },
     {
      "who": "person",
@@ -142,7 +154,17 @@
     "color": "red",
     "at": "prázdnymi"
    },
-   "say": "Polovici detí sa dospelý vrátil s prázdnymi rukami."
+   "say": "Polovici detí sa dospelý vrátil s prázdnymi rukami.",
+   "props": [
+    {
+     "kind": "bubble",
+     "text": "?",
+     "color": "white",
+     "x": 0.7,
+     "y": 0.52,
+     "at": "prázdnymi"
+    }
+   ]
   },
   {
    "bg": "dark",
@@ -187,17 +209,25 @@
     },
     {
      "kind": "marshmallow",
-     "x": 0.68,
-     "y": 0.6,
+     "x": 1.1,
+     "y": 0.55,
      "size": 1.0,
-     "at": "cukrík."
+     "to": [
+      0.68,
+      0.6
+     ],
+     "move_at": "cukrík.",
+     "arc": 40,
+     "hand": "right",
+     "at": 0.0
     },
     {
      "kind": "clock",
-     "x": 0.8,
-     "y": 0.33,
+     "x": 0.82,
+     "y": 0.3,
      "size": 0.5,
-     "speed": 4
+     "speed": 4,
+     "at": "dva."
     }
    ],
    "badge": {
@@ -249,14 +279,31 @@
    "say": "Deti, ktoré pastelky dostali, čakali v priemere dvanásť minút."
   },
   {
+   "say": "Deti, ktorým sľub nesplnili, čakali tri.",
    "bg": "blood",
    "cast": [
     {
      "who": "person",
-     "x": 0.5,
-     "size": 0.72,
+     "x": 0.36,
+     "size": 0.95,
      "color": "orange",
      "face": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "box",
+     "x": 0.68,
+     "y": 0.69,
+     "size": 0.7,
+     "color": "brown"
+    },
+    {
+     "kind": "marshmallow",
+     "x": 0.68,
+     "y": 0.6,
+     "size": 1.0,
+     "gone_at": "tri."
     }
    ],
    "badge": {
@@ -265,7 +312,7 @@
     "color": "red",
     "at": 0.2
    },
-   "say": "Deti, ktorým sľub nesplnili, čakali tri."
+   "cam": "push"
   },
   {
    "bg": "night",
@@ -301,10 +348,16 @@
    "props": [
     {
      "kind": "coins",
-     "x": 0.72,
-     "y": 0.7,
-     "n": 6,
-     "at": 0.4
+     "x": 0.85,
+     "y": 0.66,
+     "n": 5,
+     "to": [
+      0.45,
+      0.62
+     ],
+     "move_at": "hneď",
+     "arc": 80,
+     "at": 0.1
     }
    ],
    "say": "Poznáš to? Berieš hneď, lebo neskôr nikdy neprišlo."
