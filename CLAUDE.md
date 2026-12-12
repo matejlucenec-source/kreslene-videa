@@ -103,6 +103,20 @@ H. GET NEW INFOS, 28 DAYS 13 Nov - 10 Dec 2026 (owner, 2026-12-12, YouTube's own
 - Short length stays 30-40 s (VIRAL RULES A): long Shorts add Shorts watch time, which does not count for YPP; a 45-60 s Short
   only for a "how a giant thing works" explainer where every ~5 s brings a new picture or number, and only after the owner says yes (then qa_check.py --explainer60).
 
+I. NAUČÍME SA, 28 Nov - 10 Dec 2026 (owner, 2026-12-12, YouTube's own summary)
+- 16 videos, 3,503 views, 13.75 h, avg view 0:23, +5 subs, 411 impressions, impressions CTR 3.41 % (3x the EN channel: the SK
+  long-video packaging works better than EN; copy its thumbnail/title approach to GNI).
+- Shorts by "Viewed": Zapchaj si uši a brumkaj 1,430 views 57.4 % (avg 0:17 of 0:52); Čo sa stane, keď ti v lietadle zomrie sused
+  1,022 views 59.3 % (avg 0:26); Čo ak by ťa prehltla veľryba 487 views 43.0 %; Tvoja mačka počuje, čo ty nie 432 views 47.2 %
+  but avg 0:45 of 0:56 (~80 %: the best story, the weakest start).
+- Conclusions for every SK Short: ALL are under the 60 % line, so the first 3 s are the SK problem (EN reaches 67-73 %).
+  (1) An instruction the viewer does right now works ("Zapchaj si uši a brumkaj"): use a "Try it yourself" action in frame 0
+  where the topic allows. (2) Personal stakes as a question works (lietadlo). (3) A good story with a soft start loses half the
+  viewers before it begins (mačka): the SK hook must be as hard as EN (VIRAL RULES B), never a translated soft opening; write
+  the SK hook separately and score it on its own. (4) Put the payoff in the first 10 s (brumkaj kept only 33 %).
+- Per VIRAL RULES A diagnosis, a Short with VVSA < 60 % and strong average view (the cat Short) is a candidate for a NEW Short
+  with only the first 3 s rewritten, but only if the owner orders it.
+
 ## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
 The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions) was rejected. The causes, fixed here:
 1. **The Nori look belongs ONLY to Nori videos** (Get New Infos / Naučíme sa 2D with Nori). Every other series or format (3D,
