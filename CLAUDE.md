@@ -298,6 +298,11 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
     words a normal person says; no rare, bookish, dialect or word-for-word-translated verbs (never "uklovať", "klovať" as a metaphor,
     calques of English idioms). If a word would not be said in a Bratislava pub or a family kitchen, rewrite the sentence. Before voicing,
     read every SK line asking "would 99 % of people use this word?"; when unsure, use the simpler word.
+  - PICTURE = WORDS (owner, 2026-12-12 17:31, angry about the capuchin video): every shot shows EXACTLY what its sentence says at the
+    moment it is said, as an ACTION (a hand gives the cucumber to the left monkey and grapes to the right one; the cucumber flies back;
+    the child eats the marshmallow). Use story.py actions: prop "hand", "to"+"move_at"+"arc"+"spin", "gone_at". A picture that only
+    decorates the sentence fails. Nowmation + Príbehobox are made ONLY from reviewed queue items (Claude or the owner's Gemini batch
+    with shot plans: daily/GEMINI_PROMPT_pribehobox_nowmation.md); the AI auto-writer is off for them.
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
 
