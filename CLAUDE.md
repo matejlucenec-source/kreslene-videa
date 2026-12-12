@@ -74,6 +74,12 @@ E. TOPIC CHOICE (added to the existing data step)
   Skip only when no angle stays inside the hard limits: no political opinions or campaigning, no religion, nothing adult, no
   sensational true crime about real victims (especially children), no medical advice, no gore; facts about real people only
   from reputable sources, neutral wording. Evergreen topics only when none of the top subjects has an angle.
+- PRÍBEHOBOX on the owner's SK Instagram (owner, 2026-12-12: "tam môžu byť aktuálne témy, to je jedno aká téma, či politika či
+  vraždy, proste všetko"): there ANY current top subject is allowed, politics and crime included, taken straight from trends.py
+  (SK list first) and the news. What still holds, so the account and the owner stay safe: only facts confirmed by reputable
+  sources (court rulings, police statements, TASR, SME, Denník N, Aktuality, public records), "suspected / accused" until a
+  verdict, no taking political sides or campaigning, no gore or pictures of victims, respect for victims and their families,
+  no speculation presented as fact. Sources go into the caption.
 - Write the chosen idea as: hook line, payoff, format, length target. Topic = what; ANGLE = how (one topic has many angles).
 
 F. CAPTIONS, TITLES, HASHTAGS (written per platform, never copy-pasted)
