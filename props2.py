@@ -24,6 +24,10 @@ Item types (scenes.json; x, y = centre unless noted, s = size as a fraction of t
   hairdryer hair dryer, length s     facing, color; kf blow (hot air waves)
   timer     stopwatch, radius s/2    color, turns, label; kf run 0..1 (hand sweeps, filled wedge)
   splash    water surface band from y down with a splash crown at x   color; kf splash 0..1
+  glove     boxing glove side view, length s   facing, color, angle; kf punch 0..1 (thrusts forward, speed lines), hit 0..1 (impact star)
+  ring      boxing ring from y (canvas line) down: dark arena, spotlights, camera flashes, ropes, posts   color
+  topskull  head seen from above, radius s/2: scalp, nose (front up), skull, fluid, brain   deg; kf turn 0..1 (head rotates), lag 0..1
+            (the brain's rotation; let it trail turn, the gap glows red = strain)
   draw      self-drawing annotation (arrow / circle / underline / path) that draws on over `dur` s, line boils a little
             kind, pts [[x, y], ...] in frame fractions (arrow: from -> to; circle: centre + [rx, ry]), color, width (fraction of W), dur
 """
@@ -31,7 +35,7 @@ import math
 import cairo
 import numpy as np
 
-ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw', 'wetphone', 'ricebowl', 'hairdryer', 'timer', 'splash'}
+ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw', 'wetphone', 'ricebowl', 'hairdryer', 'timer', 'splash', 'glove', 'ring', 'topskull'}
 FULLFRAME = {'cabin', 'underwater'}
 
 
@@ -560,5 +564,66 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
                 ang = math.pi + rs.rand() * math.pi; dist = sp * L * (0.4 + rs.rand() * 0.7)
                 dx, dy = x + math.cos(ang) * dist, y + math.sin(ang) * dist * 1.3 + sp * sp * L * 0.4
                 cr.new_path(); ellipse(dx, dy, L * 0.02, L * 0.026); col('#bde0fe', max(0, 1 - sp * 0.8)); cr.fill_preserve(); ink(lw * 0.5, max(0, 1 - sp * 0.8))
+
+    elif k == 'glove':   # boxing glove side view, cuff to the left (facing 1), length s; kf punch 0..1 (thrusts forward s*0.6), hit 0..1 (impact star)
+        pn = R.clamp(kfv('punch', 0.0)); hit = R.clamp(kfv('hit', 0.0)); face = it.get('facing', 1); c = it.get('color', '#e63946')
+        cr.translate(x + face * L * 0.6 * (pn * pn * (3 - 2 * pn)), y + math.sin(tt * 3) * L * 0.01); cr.scale(face, 1); cr.rotate(math.radians(it.get('angle', 0)))
+        if pn > 0.05 and pn < 0.98:   # speed lines behind the glove
+            for j in range(4):
+                yy = -L * 0.18 + j * L * 0.12; cr.new_path(); cr.move_to(-L * 0.45, yy); cr.line_to(-L * (0.45 + 0.4 * pn), yy); cr.set_source_rgba(1, 1, 1, 0.8); cr.set_line_width(lw * 1.6); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        R.round_rect(cr, -L * 0.42, -L * 0.13, L * 0.2, L * 0.26, L * 0.04); col('#ffffff'); cr.fill_preserve(); ink(lw * 1.4)   # cuff
+        cr.new_path(); cr.move_to(-L * 0.24, -L * 0.2); cr.curve_to(-L * 0.05, -L * 0.34, L * 0.38, -L * 0.32, L * 0.4, -L * 0.02)
+        cr.curve_to(L * 0.42, L * 0.24, L * 0.1, L * 0.3, -L * 0.24, L * 0.2); cr.close_path()
+        g = cairo.LinearGradient(0, -L * 0.3, 0, L * 0.3); g.add_color_stop_rgba(0, *R.mix(c, 1.25)); g.add_color_stop_rgba(1, *R.mix(c, 0.75)); cr.set_source(g); cr.fill_preserve(); ink(lw * 1.8)
+        cr.new_path(); cr.move_to(L * 0.02, L * 0.05); cr.curve_to(L * 0.1, L * 0.16, L * 0.25, L * 0.14, L * 0.28, L * 0.06); cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(lw * 1.2); cr.stroke()   # thumb line
+        cr.new_path(); ellipse(L * 0.1, -L * 0.17, L * 0.12, L * 0.04); cr.set_source_rgba(1, 1, 1, 0.45); cr.fill()
+        if hit > 0.01:   # impact star at the knuckles
+            r0 = L * 0.35 * (0.6 + 0.4 * hit); cr.save(); cr.translate(L * 0.48, 0); cr.rotate(tt * 2)
+            cr.new_path()
+            for j in range(16): a = j * math.pi / 8; rr = r0 if j % 2 == 0 else r0 * 0.45; (cr.move_to if j == 0 else cr.line_to)(math.cos(a) * rr, math.sin(a) * rr)
+            cr.close_path(); col('#ffbe0b', hit); cr.fill_preserve(); ink(lw * 1.2, hit); cr.restore()
+
+    elif k == 'ring':   # full-width boxing ring from y (canvas line) down: canvas, apron, three ropes, corner posts, crowd glow
+        c = it.get('color', '#e63946'); fy = y
+        g = cairo.LinearGradient(0, 0, 0, fy); g.add_color_stop_rgba(0, 0.04, 0.04, 0.1, 1); g.add_color_stop_rgba(1, 0.16, 0.1, 0.28, 1); cr.set_source(g); cr.rectangle(-W * 0.1, -H * 0.1, W * 1.2, fy + H * 0.1); cr.fill()
+        for j in range(5):   # spotlights
+            bx = W * (0.1 + j * 0.2); cr.new_path(); cr.move_to(bx - W * 0.02, -H * 0.05); cr.line_to(bx + W * 0.02, -H * 0.05); cr.line_to(W * 0.5 + (bx - W * 0.5) * 0.4 + W * 0.1, fy); cr.line_to(W * 0.5 + (bx - W * 0.5) * 0.4 - W * 0.1, fy); cr.close_path()
+            cr.set_source_rgba(1, 0.97, 0.85, 0.06 + 0.02 * math.sin(tt * 2 + j)); cr.fill()
+        rs = np.random.RandomState(4)
+        for j in range(60):   # crowd camera flashes
+            if (int(tt * 8) + j * 7) % 23 == 0:
+                cr.new_path(); cr.arc(rs.rand() * W, fy * (0.55 + rs.rand() * 0.35), W * 0.006, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.9); cr.fill()
+            else: rs.rand(); rs.rand()
+        cr.rectangle(-W * 0.1, fy, W * 1.2, H); col('#dee2e6'); cr.fill()
+        cr.rectangle(-W * 0.1, fy + H * 0.12, W * 1.2, H); col(c); cr.fill_preserve(); ink(lw)
+        for px in (0.04, 0.96):
+            R.round_rect(cr, W * px - W * 0.02, fy - H * 0.2, W * 0.04, H * 0.22, W * 0.01); col('#adb5bd'); cr.fill_preserve(); ink(lw * 1.2)
+        for j, rc in enumerate(('#ffffff', c, '#ffffff')):
+            ry = fy - H * (0.05 + j * 0.05); cr.new_path(); cr.move_to(W * 0.04, ry); cr.curve_to(W * 0.3, ry + H * 0.008, W * 0.7, ry + H * 0.008, W * 0.96, ry)
+            cr.set_source_rgba(*R.INK, 1); cr.set_line_width(W * 0.011); cr.stroke_preserve(); col(rc); cr.set_line_width(W * 0.007); cr.stroke()
+
+    elif k == 'topskull':   # head seen from above, radius s/2: skull + fluid + brain; kf turn 0..1 (head rotates by `deg`), the brain lags then catches up; strain glow
+        trn = kfv('turn', 0.0); deg = it.get('deg', 70); r = L / 2
+        lagq = R.clamp(kfv('lag', trn))
+        a_sk = math.radians(deg) * trn; a_br = math.radians(deg) * lagq
+        cr.translate(x, y)
+        cr.save(); cr.rotate(a_sk)
+        cr.new_path(); ellipse(0, 0, r * 0.82, r); col(it.get('skin', '#f1c27d')); cr.fill_preserve(); ink(lw * 1.6)   # scalp
+        cr.new_path(); ellipse(0, -r * 1.02, r * 0.16, r * 0.1); col(it.get('skin', '#f1c27d')); cr.fill_preserve(); ink(lw * 1.2)   # nose (front = up)
+        for sx in (-1, 1): cr.new_path(); ellipse(sx * r * 0.84, -r * 0.05, r * 0.08, r * 0.16); col(it.get('skin', '#f1c27d')); cr.fill_preserve(); ink(lw)
+        cr.new_path(); ellipse(0, 0, r * 0.7, r * 0.88); col('#f8f9fa'); cr.fill_preserve(); ink(lw * 1.2)   # skull
+        cr.new_path(); ellipse(0, 0, r * 0.62, r * 0.8); col('#a2d2ff', 0.8); cr.fill()   # fluid
+        cr.restore()
+        cr.save(); cr.rotate(a_br)
+        strain = R.clamp(abs(a_sk - a_br) / max(0.01, math.radians(deg) * 0.35))
+        cr.new_path(); ellipse(0, 0, r * 0.55, r * 0.72); col('#ffafcc'); cr.fill_preserve(); ink(lw * 1.2)
+        cr.new_path(); cr.move_to(0, -r * 0.72); cr.line_to(0, r * 0.72); cr.set_source_rgba(*R.INK, 0.7); cr.set_line_width(lw); cr.stroke()
+        for sx in (-1, 1):
+            for j in range(4):
+                yy = -r * 0.5 + j * r * 0.33; cr.new_path(); cr.move_to(sx * r * 0.08, yy); cr.curve_to(sx * r * 0.25, yy - r * 0.12, sx * r * 0.35, yy + r * 0.1, sx * r * 0.48, yy - r * 0.02)
+                cr.set_source_rgba(0.7, 0.3, 0.45, 0.8); cr.set_line_width(lw * 0.9); cr.stroke()
+        if strain > 0.05:
+            gg = cairo.RadialGradient(0, 0, 0, 0, 0, r * 0.7); gg.add_color_stop_rgba(0, 1, 0.2, 0.2, 0); gg.add_color_stop_rgba(1, 1, 0.1, 0.1, 0.7 * strain); cr.set_source(gg); cr.new_path(); ellipse(0, 0, r * 0.55, r * 0.72); cr.fill()
+        cr.restore()
 
     cr.restore()

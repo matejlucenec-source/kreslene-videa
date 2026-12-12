@@ -133,6 +133,15 @@ I. NAUČÍME SA, 28 Nov - 10 Dec 2026 (owner, 2026-12-12, YouTube's own summary)
 - Per VIRAL RULES A diagnosis, a Short with VVSA < 60 % and strong average view (the cat Short) is a candidate for a NEW Short
   with only the first 3 s rewritten, but only if the owner orders it.
 
+J. NEW EN CHANNEL "WHAT HAPPENS IF..." (owner, 2026-12-12: "Tento štýl videí je u nás najpozeranejší. Vytvorím nový EN kanál,
+kde pridávaj len takéto typy videí, pre aktuálne témy"): ONLY native 9:16 Shorts in the look of his two best Shorts (the plane
+neighbour and the phone password: round-headed cartoon people in costumes, no Nori, narrator talking to "you", big white +
+yellow two-line cover text, red arrow, the situation on frame 0; engine style of examples/whatifdoor_scenes.py and
+examples/punchshort_scenes.py). EVERY topic comes from today's top trends (trends.py), as "what happens to YOU if..." or
+"how one moment of the trend works on your body / life". Real people appear only as generic cartoon figures (no likeness),
+facts only from reputable sources, no gore. Episode 1: 2026-12-12 'What Happens If a Heavyweight Punches You?' (Joshua vs Fury).
+Channel name, logo and posting rhythm: ask the owner; until then videos are made only when he orders them.
+
 ## LOOK FIRST, THEN VIDEO (owner, 2026-12-11: "Dizajnovo sa mi to nepáči... prečo to robíš rovnako ako Nori?"; overrides everything below)
 The 3D Burj Khalifa video (clay Blender shapes + Nori thumbnail + Nori captions) was rejected. The causes, fixed here:
 1. **The Nori look belongs ONLY to Nori videos** (Get New Infos / Naučíme sa 2D with Nori). Every other series or format (3D,
