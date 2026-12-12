@@ -29,12 +29,12 @@ def gemini_tts(text, voice, out, style=''):
     Writes 24 kHz mono 16-bit wav; returns 'endpoint model' that worked."""
     import urllib.request, base64, wave, time
     key = os.environ.get('GEMINI_API_KEY') or open(os.path.expanduser('~/.config/kreslene/gemini_api_key')).read().strip()
-    key = key.strip()
+    key = key.strip().split()[0]   # the secret may contain extra words after the key
     models = [m for m in [os.environ.get('GEMINI_TTS_MODEL'), 'gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts', 'gemini-2.5-pro-tts'] if m]
     proj = os.environ.get('GCP_PROJECT', '787961822366')
     ends = [('studio', 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', {'x-goog-api-key': key}),
-            ('vertex', 'https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent?key=' + key, {}),
-            ('vertexp', 'https://aiplatform.googleapis.com/v1/projects/' + proj + '/locations/global/publishers/google/models/{m}:generateContent?key=' + key, {})]
+            ('vertex', 'https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent', {'x-goog-api-key': key}),
+            ('vertexp', 'https://aiplatform.googleapis.com/v1/projects/' + proj + '/locations/global/publishers/google/models/{m}:generateContent', {'x-goog-api-key': key})]
     prompt = (style.strip() + ': ' if style.strip() else '') + text
     body = {'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}}
@@ -58,8 +58,8 @@ def gemini_tts(text, voice, out, style=''):
                 if e.code == 429 and attempt < 3: time.sleep(20 * (attempt + 1)); continue
                 errs.append(f'{name} {m}: {e.code} {msg}'); break
             except Exception as e:
-                errs.append(f'{name} {m}: {e}'); break
-    raise RuntimeError('Gemini TTS failed: ' + ' | '.join(errs))
+                errs.append(f'{name} {m}: {str(e).replace(key, "***")}'); break
+    raise RuntimeError(('Gemini TTS failed: ' + ' | '.join(errs)).replace(key, '***'))
 
 
 def arg(name, default=None):
