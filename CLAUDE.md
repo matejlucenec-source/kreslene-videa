@@ -276,6 +276,24 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
     what-if, famous experiments/hypotheses (rat utopia), animal behaviour (wolves, hens). Facts only, sources in the caption.
   - Scripts: Príbehobox + Nowmation are written online (trend/fact-checked). Quietly Legendary + StoryBox scripts may be written
     offline in batches (owner may paste batches from Gemini; Claude checks facts and turns them into queue items).
+- OWNER, 2026-12-12 15:46-16:08 (overrides the lines above where they differ):
+  - Look APPROVED ("Áno, je to dobré... Napojme to"): Nowmation (EN) + Príbehobox (SK) = ONE story told in both languages, mostly famous
+    EXPERIMENTS (Kernwerte-style: Asch, Milgram, super-chickens, capuchin fairness...), also history / what-if / trends; each turns to the
+    viewer's own life at the end, a real quote only when verified word for word, a send line, a loop. Engine: minimal/ (mini.py look,
+    cast.py animals + props, music.py own piano, story.py renderer + QA); GitHub: daily/engine/minimal, daily/write.py write_pair,
+    daily/build.py main_minimal. Hand-made pairs go to daily/queue as <date>_nowmation_<slug>.json + <date>_pribehobox_<slug>.json.
+  - Voice: Charon "rozprávač" treatment (story.py VOICE_FX) for SK; Slovak TTS misreads long number words ("...päťdesiatjeden" ->
+    "jedeň"): every year/number in SK gets a "tts" with separate words.
+  - Quietly Legendary + StoryBox scripts come in offline batches from Gemini (ql/gemini_batch1.md 30 stories, daily/storybox_batch1.md
+    30 stories). StoryBox: write.py uses the batch text word for word. QL: every Claude run fact-checks and converts 2-3 batch stories
+    into ql/queue items (real archive photo IDs, fix the dangling "It all began when..." endings into a true loop line; QL batch #1
+    Apollo 12 and #13 Gemini 8 are already made). Gemini's sources/URLs are NOT trusted until checked.
+  - Owner-forwarded advice (Gemini, 2026-12-12), adopted: QL: a new shot every 2-3 s, film grain, occasional parallax, a highlight
+    circle/zoom on the key detail, quiet real-world ambience (radio crackle, sea, clock, engines), thumbnails = 1 strong archive photo
+    + 2-4 words that do not repeat the title, cream/white captions with a soft shadow; Shorts with a long version point to it
+    (Related video). StoryBox: search titles parents type ("Learn Colours for Toddlers", "Count to 5 for Kids"), weekly 6-10 min
+    COMPILATIONS of 10 Shorts, calm voice + soft music, the same animal faces on every thumbnail. Targets: Shorts "stayed to watch"
+    > 70 %, long CTR > 5 %.
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
 

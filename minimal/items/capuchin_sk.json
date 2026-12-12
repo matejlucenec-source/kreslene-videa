@@ -1,0 +1,389 @@
+{
+ "channel": "pribehobox",
+ "lang": "sk",
+ "look": "minimal",
+ "topic_id": "capuchin_fairness",
+ "date": "2026-12-13",
+ "title": "Opice odmietli nerovnú mzdu: uhorka vs. hrozno",
+ "kicker": "Pokus o tvojej výplate",
+ "cover": [
+  "Rovnaká práca.",
+  "Iná odmena."
+ ],
+ "music": {
+  "mood": "tense",
+  "seed": 31
+ },
+ "beats": [
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.3,
+     "color": "brown",
+     "face": "angry",
+     "do": "throw"
+    },
+    {
+     "who": "monkey",
+     "x": 0.73,
+     "color": "brown",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "grapes",
+     "x": 0.9,
+     "y": 0.66,
+     "size": 0.55
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.5,
+     "y": 0.5
+    }
+   ],
+   "badge": {
+    "label": "Férové?",
+    "value": "NIE",
+    "color": "red"
+   },
+   "say": "Opica hodila jedlo späť. Lebo jej susedka dostala hrozno."
+  },
+  {
+   "bg": "room",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "white",
+     "face": "neutral",
+     "look": 0.6
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "color": "white",
+     "face": "happy",
+     "look": -0.6,
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Atlanta",
+    "value": "2003",
+    "color": "yellow"
+   },
+   "say": "Rok 2003. Vedci v Atlante skúšajú opice kapucínky.",
+   "tts": "Rok dvetisíc tri. Vedci v Atlante skúšajú opice kapucínky."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.28,
+     "color": "brown",
+     "face": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "token",
+     "x": 0.52,
+     "y": 0.6,
+     "at": "žetón"
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.76,
+     "y": 0.63,
+     "at": "uhorky"
+    }
+   ],
+   "badge": {
+    "label": "Odmena",
+    "value": "uhorka",
+    "color": "green",
+    "at": "uhorky"
+   },
+   "say": "Dohoda je jednoduchá: daj žetón, dostaneš plátok uhorky."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.5,
+     "count": 2,
+     "size": 0.95,
+     "color": "brown",
+     "face": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cucumber",
+     "x": 0.27,
+     "y": 0.52,
+     "size": 0.8
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.73,
+     "y": 0.52,
+     "size": 0.8
+    }
+   ],
+   "badge": {
+    "label": "Práca",
+    "value": "=",
+    "color": "white"
+   },
+   "say": "Dve opice vedľa seba. Rovnaká práca, rovnaká odmena."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "counter",
+     "x": 0.5,
+     "y": 0.62,
+     "value": "95 %",
+     "sub": "výmen",
+     "at": 0.1
+    }
+   ],
+   "cam": "pull",
+   "say": "Menia takmer vždy."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.28,
+     "color": "brown",
+     "face": "worried",
+     "look": 1
+    },
+    {
+     "who": "monkey",
+     "x": 0.72,
+     "color": "brown",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "grapes",
+     "x": 0.9,
+     "y": 0.66,
+     "size": 0.55,
+     "at": "hrozno"
+    }
+   ],
+   "badge": {
+    "label": "Susedka",
+    "value": "hrozno",
+    "color": "yellow",
+    "at": "hrozno"
+   },
+   "say": "Potom susedka začne dostávať hrozno. Za ten istý žetón."
+  },
+  {
+   "bg": "blood",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.4,
+     "color": "brown",
+     "face": "angry",
+     "do": "angry"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cucumber",
+     "x": 0.7,
+     "y": 0.5,
+     "size": 1.2,
+     "at": "späť"
+    }
+   ],
+   "badge": {
+    "label": "Výmena",
+    "value": "STOP",
+    "color": "red"
+   },
+   "say": "A prvá opica prestane meniť. Niektoré uhorku hodia späť."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "quote",
+     "x": 0.5,
+     "y": 0.52,
+     "lines": [
+      "„Opice odmietajú",
+      "nerovnú mzdu.“"
+     ],
+     "author": "Brosnan & de Waal, Nature 2003",
+     "at": 0.2
+    }
+   ],
+   "say": "Štúdia v časopise Nature mala názov: Opice odmietajú nerovnú mzdu.",
+   "tts": "Štúdia v časopise nejčr mala názov: Opice odmietajú nerovnú mzdu."
+  },
+  {
+   "bg": "lab",
+   "table": true,
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "orange",
+     "face": "neutral",
+     "sit": true
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "color": "white",
+     "face": "happy",
+     "sit": true,
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Práca",
+    "value": "rovnaká",
+    "color": "white"
+   },
+   "say": "Poznáš to? Robíš to isté ako kolega."
+  },
+  {
+   "bg": "dark",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "orange",
+     "face": "worried",
+     "look": 1
+    }
+   ],
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.68,
+     "y": 0.72,
+     "size": 0.85,
+     "text": "Výplata",
+     "at": "zarába"
+    }
+   ],
+   "say": "A potom zistíš, koľko zarába on."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.4,
+     "color": "orange",
+     "face": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cucumber",
+     "x": 0.74,
+     "y": 0.56,
+     "size": 1.3,
+     "at": "uhorka"
+    }
+   ],
+   "say": "Zrazu ti tvoja výplata chutí ako uhorka."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Poslať",
+     "at": 0.2
+    },
+    {
+     "kind": "grapes",
+     "x": 0.5,
+     "y": 0.43,
+     "size": 0.7,
+     "at": "hrozno"
+    }
+   ],
+   "say": "Pošli to kolegovi, ktorý vždy dostane hrozno."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.3,
+     "color": "brown",
+     "face": "angry",
+     "do": "throw"
+    },
+    {
+     "who": "monkey",
+     "x": 0.73,
+     "color": "brown",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "grapes",
+     "x": 0.9,
+     "y": 0.66,
+     "size": 0.55
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.5,
+     "y": 0.5
+    }
+   ],
+   "cam": "pull",
+   "say": "Aj opica vie, kedy dostáva len uhorku."
+  }
+ ],
+ "yt_desc": "",
+ "ig_caption": "Opica hodila uhorku späť, lebo susedka dostala za rovnakú prácu hrozno. Pokus z roku 2003. Chutila ti už niekedy výplata ako uhorka?",
+ "tt_caption": "Rovnaká práca, iná odmena: pokus s opicami, ktorý vysvetľuje tvoju výplatu",
+ "pinned_yt": "Niektorí vedci namietajú, že opice boli len frustrované z lepšieho jedla, nie z nespravodlivosti. Čo myslíš ty?",
+ "pinned_ig": "Niektorí vedci namietajú, že opice boli len frustrované z lepšieho jedla, nie z nespravodlivosti. Čo myslíš ty?",
+ "pinned_tt": "Niektorí vedci namietajú, že opice boli len frustrované z lepšieho jedla, nie z nespravodlivosti. Čo myslíš ty?",
+ "hashtags_yt": "",
+ "hashtags_ig": "#psychologia #zaujimavosti #fakty #opice #praca",
+ "hashtags_tt": "#psychologia #zaujimavosti #opice #praca",
+ "author": "Claude (ručne)",
+ "trend": {
+  "title": "Inequity aversion in animals (Brosnan & de Waal 2003)",
+  "views": 0,
+  "wiki": "en"
+ },
+ "sources": [
+  "Brosnan & de Waal (2003): Monkeys reject unequal pay. Nature 425:297-299 https://pubmed.ncbi.nlm.nih.gov/13679918/",
+  "Emory Report 2003: Monkeys just want to play fair",
+  "Wikipedia: Inequity aversion in animals"
+ ]
+}

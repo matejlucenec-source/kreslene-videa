@@ -1,0 +1,387 @@
+{
+ "channel": "nowmation",
+ "lang": "en",
+ "look": "minimal",
+ "topic_id": "capuchin_fairness",
+ "date": "2026-12-13",
+ "title": "Monkeys Reject Unequal Pay (Cucumber vs Grape)",
+ "kicker": "The experiment about your salary",
+ "cover": [
+  "Same work.",
+  "Different pay."
+ ],
+ "music": {
+  "mood": "tense",
+  "seed": 31
+ },
+ "beats": [
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.3,
+     "color": "brown",
+     "face": "angry",
+     "do": "throw"
+    },
+    {
+     "who": "monkey",
+     "x": 0.73,
+     "color": "brown",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "grapes",
+     "x": 0.9,
+     "y": 0.66,
+     "size": 0.55
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.5,
+     "y": 0.5
+    }
+   ],
+   "badge": {
+    "label": "Fair?",
+    "value": "NO",
+    "color": "red"
+   },
+   "say": "A monkey threw its food back. Because its neighbor got a grape."
+  },
+  {
+   "bg": "room",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "white",
+     "face": "neutral",
+     "look": 0.6
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "color": "white",
+     "face": "happy",
+     "look": -0.6,
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Atlanta",
+    "value": "2003",
+    "color": "yellow"
+   },
+   "say": "In 2003, scientists tested capuchin monkeys in Atlanta."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.28,
+     "color": "brown",
+     "face": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "token",
+     "x": 0.52,
+     "y": 0.6,
+     "at": "token"
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.76,
+     "y": 0.63,
+     "at": "cucumber"
+    }
+   ],
+   "badge": {
+    "label": "Pay",
+    "value": "cucumber",
+    "color": "green",
+    "at": "cucumber"
+   },
+   "say": "Hand over a small token, get a slice of cucumber."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.5,
+     "count": 2,
+     "size": 0.95,
+     "color": "brown",
+     "face": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cucumber",
+     "x": 0.27,
+     "y": 0.52,
+     "size": 0.8
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.73,
+     "y": 0.52,
+     "size": 0.8
+    }
+   ],
+   "badge": {
+    "label": "Work",
+    "value": "=",
+    "color": "white"
+   },
+   "say": "Two monkeys side by side. Same work, same pay."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "counter",
+     "x": 0.5,
+     "y": 0.62,
+     "value": "95 %",
+     "sub": "trades",
+     "at": 0.1
+    }
+   ],
+   "cam": "pull",
+   "say": "They trade almost every time."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.28,
+     "color": "brown",
+     "face": "worried",
+     "look": 1
+    },
+    {
+     "who": "monkey",
+     "x": 0.72,
+     "color": "brown",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "grapes",
+     "x": 0.9,
+     "y": 0.66,
+     "size": 0.55,
+     "at": "grapes"
+    }
+   ],
+   "badge": {
+    "label": "Neighbor",
+    "value": "grapes",
+    "color": "yellow",
+    "at": "grapes"
+   },
+   "say": "Then the neighbor starts getting grapes. For the same token."
+  },
+  {
+   "bg": "blood",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.4,
+     "color": "brown",
+     "face": "angry",
+     "do": "angry"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cucumber",
+     "x": 0.7,
+     "y": 0.5,
+     "size": 1.2,
+     "at": "back"
+    }
+   ],
+   "badge": {
+    "label": "Trade",
+    "value": "STOP",
+    "color": "red"
+   },
+   "say": "So the first monkey stops trading. Some throw the cucumber back."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "quote",
+     "x": 0.5,
+     "y": 0.52,
+     "lines": [
+      "“Monkeys reject",
+      "unequal pay.”"
+     ],
+     "author": "Brosnan & de Waal, Nature 2003",
+     "at": 0.2
+    }
+   ],
+   "say": "The paper in Nature was titled: Monkeys reject unequal pay."
+  },
+  {
+   "bg": "lab",
+   "table": true,
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "orange",
+     "face": "neutral",
+     "sit": true
+    },
+    {
+     "who": "person",
+     "x": 0.7,
+     "color": "white",
+     "face": "happy",
+     "sit": true,
+     "facing": -1
+    }
+   ],
+   "badge": {
+    "label": "Work",
+    "value": "same",
+    "color": "white"
+   },
+   "say": "Sound familiar? You do the same work as your colleague."
+  },
+  {
+   "bg": "dark",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "orange",
+     "face": "worried",
+     "look": 1
+    }
+   ],
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.68,
+     "y": 0.72,
+     "size": 0.85,
+     "text": "Salary",
+     "at": "earns"
+    }
+   ],
+   "say": "Then you find out what he earns."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.4,
+     "color": "orange",
+     "face": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cucumber",
+     "x": 0.74,
+     "y": 0.56,
+     "size": 1.3,
+     "at": "cucumber"
+    }
+   ],
+   "say": "Suddenly your salary tastes like cucumber."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Send",
+     "at": 0.2
+    },
+    {
+     "kind": "grapes",
+     "x": 0.5,
+     "y": 0.43,
+     "size": 0.7,
+     "at": "grapes"
+    }
+   ],
+   "say": "Send this to the coworker who always gets the grapes."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "monkey",
+     "x": 0.3,
+     "color": "brown",
+     "face": "angry",
+     "do": "throw"
+    },
+    {
+     "who": "monkey",
+     "x": 0.73,
+     "color": "brown",
+     "face": "happy",
+     "facing": -1
+    }
+   ],
+   "props": [
+    {
+     "kind": "grapes",
+     "x": 0.9,
+     "y": 0.66,
+     "size": 0.55
+    },
+    {
+     "kind": "cucumber",
+     "x": 0.5,
+     "y": 0.5
+    }
+   ],
+   "cam": "pull",
+   "say": "Even a monkey can tell when it's getting the cucumber."
+  }
+ ],
+ "yt_desc": "In 2003, capuchin monkeys refused cucumber once their neighbor got grapes for the same work. The famous unequal pay experiment, and what it says about you.",
+ "ig_caption": "A monkey threw its cucumber back because its neighbor got a grape for the same work. Has your salary ever tasted like cucumber?",
+ "tt_caption": "Same work, different pay: the monkey experiment that explains your job",
+ "pinned_yt": "Some scientists argue the monkeys were just frustrated to see better food, not angry about fairness. What do you think?",
+ "pinned_ig": "Some scientists argue the monkeys were just frustrated to see better food, not angry about fairness. What do you think?",
+ "pinned_tt": "Some scientists argue the monkeys were just frustrated to see better food, not angry about fairness. What do you think?",
+ "hashtags_yt": "#Shorts #psychology #monkeys #experiment",
+ "hashtags_ig": "#psychology #monkeys #experiment #salary",
+ "hashtags_tt": "#psychology #monkey #experiment #work",
+ "author": "Claude (ručne)",
+ "trend": {
+  "title": "Inequity aversion in animals (Brosnan & de Waal 2003)",
+  "views": 0,
+  "wiki": "en"
+ },
+ "sources": [
+  "Brosnan & de Waal (2003): Monkeys reject unequal pay. Nature 425:297-299 https://pubmed.ncbi.nlm.nih.gov/13679918/",
+  "Emory Report 2003: Monkeys just want to play fair",
+  "Wikipedia: Inequity aversion in animals"
+ ]
+}

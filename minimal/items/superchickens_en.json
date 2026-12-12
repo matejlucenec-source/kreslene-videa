@@ -1,0 +1,322 @@
+{
+ "channel": "nowmation",
+ "lang": "en",
+ "topic_id": "superchickens",
+ "title": "The Super Chicken Experiment",
+ "music": {
+  "mood": "dark",
+  "seed": 12
+ },
+ "kicker": "The experiment that explains your job",
+ "cover": [
+  "The best hens",
+  "killed each other."
+ ],
+ "beats": [
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "hen",
+     "x": 0.5,
+     "count": 3,
+     "size": 1.2,
+     "color": "white",
+     "face": "scared",
+     "do": "shiver"
+    }
+   ],
+   "badge": {
+    "label": "Super chickens",
+    "value": "3 / 9",
+    "color": "red"
+   },
+   "say": "He bred the best hens in the world. Only three survived."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.32,
+     "color": "white",
+     "face": "neutral",
+     "look": 0.8
+    }
+   ],
+   "props": [
+    {
+     "kind": "eggs",
+     "x": 0.7,
+     "y": 0.69,
+     "n": 3,
+     "at": 0.6
+    }
+   ],
+   "badge": {
+    "label": "Goal",
+    "value": "more eggs",
+    "color": "yellow"
+   },
+   "say": "Biologist William Muir wanted more eggs."
+  },
+  {
+   "bg": "room",
+   "cast": [
+    {
+     "who": "hen",
+     "x": 0.5,
+     "count": 9,
+     "size": 0.9,
+     "color": "brown",
+     "do": "peck"
+    }
+   ],
+   "badge": {
+    "label": "Cage 1",
+    "value": "ordinary",
+    "color": "white"
+   },
+   "say": "One cage got nine ordinary hens."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "hen",
+     "x": 0.5,
+     "count": 5,
+     "size": 1.0,
+     "color": "white",
+     "face": "neutral",
+     "at": 0.2
+    }
+   ],
+   "badge": {
+    "label": "Cage 2",
+    "value": "SUPER",
+    "color": "yellow",
+    "at": "Super"
+   },
+   "say": "The other got only the best layers. Super chickens."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "counter",
+     "x": 0.5,
+     "y": 0.62,
+     "value": "6",
+     "sub": "generations",
+     "at": 0.2
+    },
+    {
+     "kind": "clock",
+     "x": 0.5,
+     "y": 0.27,
+     "size": 0.6,
+     "speed": 6
+    }
+   ],
+   "cam": "pull",
+   "say": "Every generation, he bred only the best of the best."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.3,
+     "color": "white",
+     "face": "worried",
+     "look": 1
+    }
+   ],
+   "props": [
+    {
+     "kind": "door",
+     "x": 0.72,
+     "y": 0.69,
+     "open": 1,
+     "at": 0.3
+    }
+   ],
+   "say": "Then he came back to look."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "hen",
+     "x": 0.42,
+     "count": 4,
+     "size": 1.0,
+     "color": "brown",
+     "face": "happy",
+     "do": "peck"
+    }
+   ],
+   "props": [
+    {
+     "kind": "eggs",
+     "x": 0.72,
+     "y": 0.7,
+     "n": 8,
+     "at": "laying"
+    }
+   ],
+   "badge": {
+    "label": "Ordinary",
+    "value": "more eggs",
+    "color": "green",
+    "at": "laying"
+   },
+   "say": "The ordinary hens were healthy, laying far more eggs."
+  },
+  {
+   "bg": "blood",
+   "cast": [
+    {
+     "who": "hen",
+     "x": 0.5,
+     "count": 3,
+     "size": 1.15,
+     "color": "white",
+     "face": "scared",
+     "do": "shiver"
+    }
+   ],
+   "badge": {
+    "label": "Super chickens",
+    "value": "3 / 9",
+    "color": "red",
+    "at": "three"
+   },
+   "say": "Of the super chickens, three were left. The rest were pecked to death."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "quote",
+     "x": 0.5,
+     "y": 0.52,
+     "lines": [
+      "“The result has been the same:",
+      "aggression, dysfunction,",
+      "and waste.”"
+     ],
+     "author": "Margaret Heffernan, TED 2015",
+     "at": 0.3
+    }
+   ],
+   "say": "Margaret Heffernan saw companies in it: aggression, dysfunction and waste."
+  },
+  {
+   "bg": "lab",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.5,
+     "count": 4,
+     "size": 0.7,
+     "color": "grey",
+     "face": "worried"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bubble",
+     "text": "!!!",
+     "color": "red",
+     "x": 0.25,
+     "y": 0.47,
+     "at": 0.6
+    },
+    {
+     "kind": "bubble",
+     "text": "!!!",
+     "color": "red",
+     "x": 0.75,
+     "y": 0.47,
+     "at": 0.9
+    }
+   ],
+   "badge": {
+    "label": "Star team",
+    "value": "solo",
+    "color": "red"
+   },
+   "say": "Sound familiar? A team of stars, everyone fighting alone."
+  },
+  {
+   "bg": "night",
+   "cast": [
+    {
+     "who": "person",
+     "x": 0.38,
+     "count": 3,
+     "size": 0.8,
+     "color": "white",
+     "face": "happy"
+    },
+    {
+     "who": "person",
+     "x": 0.8,
+     "size": 0.8,
+     "color": "orange",
+     "face": "happy",
+     "glow": true,
+     "at": "quietest"
+    }
+   ],
+   "say": "So who holds a team together? Often the quietest one."
+  },
+  {
+   "bg": "dark",
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 0.74,
+     "text": "Send",
+     "at": 0.2
+    },
+    {
+     "kind": "heart",
+     "x": 0.5,
+     "y": 0.47,
+     "at": "pecks"
+    }
+   ],
+   "say": "Send this to the teammate who never pecks."
+  },
+  {
+   "bg": "dusk",
+   "cast": [
+    {
+     "who": "hen",
+     "x": 0.5,
+     "count": 3,
+     "size": 1.2,
+     "color": "white",
+     "face": "scared",
+     "do": "shiver"
+    }
+   ],
+   "badge": {
+    "label": "Super chickens",
+    "value": "3 / 9",
+    "color": "red"
+   },
+   "say": "Because the best hen isn't the one with the most eggs."
+  }
+ ],
+ "sources": [
+  "Purdue Alumnus: Down with the Pecking Order (William Muir)",
+  "Margaret Heffernan, TED 2015: Forget the pecking order at work",
+  "Wikipedia: Super-chicken model"
+ ],
+ "rate": 1.0
+}

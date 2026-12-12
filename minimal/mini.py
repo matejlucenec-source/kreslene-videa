@@ -221,7 +221,7 @@ def pad(dur, seed=3):
     return (y + air).astype(np.float32)
 
 
-def mix_audio(vo_path, cues, dur, out):
+def mix_audio(vo_path, cues, dur, out, music=True):
     with wave.open(vo_path) as w:
         sr = w.getframerate(); ch = w.getnchannels(); data = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     if ch == 2: data = data.reshape(-1, 2).mean(1)
@@ -229,7 +229,8 @@ def mix_audio(vo_path, cues, dur, out):
         data = np.interp(np.arange(int(len(data) * SR / sr)) * sr / SR, np.arange(len(data)), data).astype(np.float32)
     n = int(dur * SR); mix = np.zeros(n, np.float32)
     mix[:min(n, len(data))] += data[:n]
-    p = pad(dur) * 0.55; mix += p[:n]
+    if music:
+        p = pad(dur) * 0.55; mix += p[:n]
     for t0, kind in cues:
         s = synth_sfx(kind); i = int(t0 * SR); j = min(n, i + len(s))
         if 0 <= i < n: mix[i:j] += s[:j - i]
@@ -256,3 +257,168 @@ def render(draw_frame, dur, out_mp4, audio_wav, stills=None, sheet=None):
         c.save(); draw_frame(c, i / FPS); c.restore(); surf.flush()
         p.stdin.write(bytes(surf.get_data()))
     p.stdin.close(); p.wait()
+
+
+# ================= v2 look (owner 2026-12-12: "ešte to nemá na Kernwerte": richer light, depth, soft characters) =================
+import random as _rnd
+_STARS = [(_rnd.Random(7).random(), 0) for _ in range(0)]
+_rs = _rnd.Random(11)
+STARS = [(_rs.uniform(0, W), _rs.uniform(0, H * 0.55), _rs.uniform(0.8, 2.6), _rs.uniform(0, 6.28)) for _ in range(140)]
+DUST = [(_rs.uniform(-1, 1), _rs.uniform(0, 1), _rs.uniform(1.5, 4), _rs.uniform(0, 6.28), _rs.uniform(0.2, 0.6)) for _ in range(70)]
+PAL = {
+    'night': dict(top=(0.04, 0.06, 0.13), mid=(0.10, 0.13, 0.24), low=(0.17, 0.19, 0.30), moon=(0.96, 0.96, 0.92), far=(0.13, 0.16, 0.27),
+                  near=(0.06, 0.08, 0.15), ground=(0.08, 0.10, 0.17), fog=(0.55, 0.62, 0.85)),
+    'dusk': dict(top=(0.20, 0.10, 0.18), mid=(0.55, 0.28, 0.30), low=(0.93, 0.62, 0.42), moon=(1.0, 0.93, 0.75), far=(0.45, 0.24, 0.28),
+                 near=(0.22, 0.11, 0.16), ground=(0.16, 0.08, 0.12), fog=(1.0, 0.75, 0.6)),
+    'blood': dict(top=(0.06, 0.02, 0.04), mid=(0.20, 0.05, 0.08), low=(0.36, 0.08, 0.12), moon=(1.0, 0.92, 0.9), far=(0.22, 0.06, 0.09),
+                  near=(0.10, 0.03, 0.05), ground=(0.12, 0.03, 0.06), fog=(1.0, 0.5, 0.55)),
+}
+
+
+def _pines(c, base, height, spacing, col, seed, t=0, sway=0.0):
+    r = _rnd.Random(seed); x = -spacing
+    c.set_source_rgb(*col)
+    while x < W + spacing:
+        h = height * r.uniform(0.6, 1.25); w = h * 0.32; xx = x + math.sin(t * 0.6 + x) * sway
+        c.move_to(xx, base - h)
+        for k in range(4):
+            yk = base - h + h * (k + 1) / 4; wk = w * (k + 1) / 4
+            c.line_to(xx + wk, yk); c.line_to(xx + wk * 0.45, yk)
+        for k in range(3, -1, -1):
+            yk = base - h + h * (k + 1) / 4; wk = w * (k + 1) / 4
+            c.line_to(xx - wk * 0.45, yk); c.line_to(xx - wk, yk)
+        c.close_path(); c.fill(); c.rectangle(xx - 5, base - 4, 10, 30); c.fill()
+        x += spacing * r.uniform(0.6, 1.3)
+
+
+def outdoor(c, t, pal='night', moon=(780, 520, 120), ground_y=1330, trees=True):
+    P = PAL[pal]
+    g = cairo.LinearGradient(0, 0, 0, ground_y)
+    g.add_color_stop_rgb(0, *P['top']); g.add_color_stop_rgb(0.6, *P['mid']); g.add_color_stop_rgb(1, *P['low']); c.set_source(g); c.paint()
+    for x, y, r, ph in STARS:
+        if y > ground_y - 300: continue
+        a = 0.35 + 0.35 * math.sin(t * 1.7 + ph)
+        c.set_source_rgba(1, 1, 1, a * (1 if pal == 'night' else 0.4)); c.arc(x, y, r * 0.7, 0, 2 * math.pi); c.fill()
+    if moon:
+        mx, my, mr = moon
+        for rr, a in ((mr * 3.2, 0.06), (mr * 2.0, 0.10), (mr * 1.35, 0.16)):
+            gg = cairo.RadialGradient(mx, my, mr * 0.8, mx, my, rr); gg.add_color_stop_rgba(0, *P['moon'], a); gg.add_color_stop_rgba(1, *P['moon'], 0)
+            c.set_source(gg); c.arc(mx, my, rr, 0, 2 * math.pi); c.fill()
+        mg = cairo.RadialGradient(mx - mr * 0.3, my - mr * 0.3, 5, mx, my, mr)
+        mg.add_color_stop_rgb(0, 1, 1, 1); mg.add_color_stop_rgb(1, *[v * 0.9 for v in P['moon']]); c.set_source(mg); c.arc(mx, my, mr, 0, 2 * math.pi); c.fill()
+        c.set_source_rgba(0.75, 0.75, 0.8, 0.18)
+        for dx, dy, rr in ((-30, -20, 22), (35, 25, 15), (10, 45, 10)): c.arc(mx + dx * mr / 120, my + dy * mr / 120, rr * mr / 120, 0, 2 * math.pi); c.fill()
+    if trees:
+        _pines(c, ground_y - 120, 330, 150, P['far'], 1, t)
+        fog = cairo.LinearGradient(0, ground_y - 260, 0, ground_y)
+        fog.add_color_stop_rgba(0, *P['fog'], 0); fog.add_color_stop_rgba(1, *P['fog'], 0.16); c.set_source(fog); c.rectangle(0, ground_y - 260, W, 260); c.fill()
+        _pines(c, ground_y - 20, 460, 230, P['near'], 2, t, 2)
+    c.set_source_rgb(*P['ground']); c.rectangle(0, ground_y, W, H - ground_y); c.fill()
+    gl = cairo.LinearGradient(0, ground_y, 0, ground_y + 40); gl.add_color_stop_rgba(0, *P['fog'], 0.18); gl.add_color_stop_rgba(1, *P['fog'], 0)
+    c.set_source(gl); c.rectangle(0, ground_y, W, 40); c.fill()
+
+
+def spotlight(c, t, x=W / 2, top=0, ground=1330, width=430, col=(1, 0.93, 0.78), a=0.16):
+    cone = cairo.LinearGradient(0, top, 0, ground)
+    cone.add_color_stop_rgba(0, *col, a * 1.4); cone.add_color_stop_rgba(1, *col, a * 0.5)
+    c.move_to(x - 30, top); c.line_to(x + 30, top); c.line_to(x + width, ground); c.line_to(x - width, ground); c.close_path()
+    c.set_source(cone); c.fill()
+    pool = cairo.RadialGradient(x, ground, 10, x, ground, width * 1.1); pool.add_color_stop_rgba(0, *col, a * 1.6); pool.add_color_stop_rgba(1, *col, 0)
+    c.save(); c.translate(0, ground); c.scale(1, 0.16); c.translate(0, -ground); c.arc(x, ground, width * 1.1, 0, 2 * math.pi); c.set_source(pool); c.fill(); c.restore()
+    for dx, dy, r, ph, sp in DUST:   # dust floating in the light
+        yy = top + ((dy + t * 0.02 * sp) % 1) * (ground - top); half = 30 + (width - 30) * (yy - top) / (ground - top)
+        xx = x + dx * half * 0.9 + math.sin(t * sp + ph) * 8
+        c.set_source_rgba(*col, 0.35 * (0.5 + 0.5 * math.sin(t * 2 * sp + ph))); c.arc(xx, yy, r * 0.6, 0, 2 * math.pi); c.fill()
+
+
+def lab(c, t, light=True):
+    g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, 0.07, 0.075, 0.09); g.add_color_stop_rgb(0.69, 0.11, 0.115, 0.135)
+    g.add_color_stop_rgb(0.69, 0.085, 0.08, 0.085); g.add_color_stop_rgb(1, 0.04, 0.04, 0.045); c.set_source(g); c.paint()
+    c.set_source_rgba(1, 1, 1, 0.025); c.set_line_width(2)
+    for i in range(0, W, 90): c.move_to(i, 0); c.line_to(i, GROUND); c.stroke()
+    if light:
+        spotlight(c, t, top=150)
+        c.set_source_rgba(1, 1, 1, 0.25); c.set_line_width(2); c.move_to(W / 2, 0); c.line_to(W / 2, 150); c.stroke()
+        c.move_to(W / 2 - 60, 160); c.curve_to(W / 2 - 55, 118, W / 2 + 55, 118, W / 2 + 60, 160); c.close_path(); c.set_source_rgb(0.82, 0.82, 0.8); c.fill()
+        c.arc(W / 2, 162, 14, 0, math.pi); c.set_source_rgb(1, 0.94, 0.75); c.fill()
+
+
+def person(c, x, y, s=1.0, body=(0.92, 0.93, 0.95), face='neutral', look=0.0, arms=(0.15, -0.15), sit=False, t=0, alpha=1.0,
+           glow=None, nod=0.0, blink=True, facing=1, mouth_open=0.0):
+    """Soft rounded person (own design): pastel capsule body with shading + rim light, big head with eyes and blush."""
+    c.save(); c.translate(x, y); c.scale(s * facing, s)
+    breath = math.sin(t * 2.0 + x * 0.013) * 3
+    # shadow
+    c.save(); c.scale(1, 0.18); c.arc(0, 0, 95, 0, 2 * math.pi); c.restore(); c.set_source_rgba(0, 0, 0, 0.35 * alpha); c.fill()
+    dark_ = tuple(v * 0.72 for v in body)
+    if glow:
+        gg = cairo.RadialGradient(0, -260, 30, 0, -260, 330); gg.add_color_stop_rgba(0, *glow, 0.45 * alpha); gg.add_color_stop_rgba(1, *glow, 0)
+        c.set_source(gg); c.arc(0, -260, 330, 0, 2 * math.pi); c.fill()
+    # legs
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(30); c.set_source_rgba(*dark_, alpha)
+    if sit:
+        c.move_to(-20, -120); c.line_to(55, -120); c.line_to(58, -8); c.stroke(); c.move_to(20, -118); c.line_to(80, -118); c.line_to(84, -8); c.stroke()
+        hip = -125
+    else:
+        c.move_to(-22, -150); c.line_to(-24, -12); c.stroke(); c.move_to(22, -150); c.line_to(24, -12); c.stroke()
+        hip = -150
+    top = hip - 250 + breath
+    # body
+    gb = cairo.LinearGradient(-70, 0, 70, 0); gb.add_color_stop_rgba(0, *body, alpha); gb.add_color_stop_rgba(1, *dark_, alpha)
+    rrect(c, -66, top, 132, hip - top + 30, 62); c.set_source(gb); c.fill()
+    # arms
+    c.set_line_width(26)
+    for i, a in enumerate(arms):
+        sx = -58 if i == 0 else 58
+        c.set_source_rgba(*(body if i == 0 else dark_), alpha)
+        c.move_to(sx, top + 70); c.line_to(sx + math.sin(a) * 150 * (1 if i else -1) * -1, top + 70 + math.cos(a) * 150); c.stroke()
+    # head
+    hy = top - 95 + nod
+    gh = cairo.RadialGradient(-30, hy - 40, 10, 0, hy, 105); gh.add_color_stop_rgba(0, *[min(1, v * 1.08) for v in body], alpha); gh.add_color_stop_rgba(1, *dark_, alpha)
+    c.arc(0, hy, 100, 0, 2 * math.pi); c.set_source(gh); c.fill()
+    # rim light
+    c.arc(0, hy, 98, -2.4, -0.9); c.set_source_rgba(1, 1, 1, 0.35 * alpha); c.set_line_width(5); c.stroke()
+    # face
+    ex = 34; ey = hy - 5; lx = look * 12
+    closed = blink and (t * 0.7 + x * 0.003) % 3.7 < 0.12
+    for sx in (-ex, ex):
+        if closed or face == 'sleep':
+            c.set_source_rgba(0.1, 0.1, 0.12, alpha); c.set_line_width(5); c.move_to(sx - 14, ey); c.line_to(sx + 14, ey); c.stroke(); continue
+        c.arc(sx + 8, ey, 17, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, alpha); c.fill()
+        c.arc(sx + 8 + lx, ey + 2, 9, 0, 2 * math.pi); c.set_source_rgba(0.08, 0.08, 0.1, alpha); c.fill()
+        c.arc(sx + 11 + lx, ey - 2, 3, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, alpha); c.fill()
+        if face in ('sad', 'worried'):
+            c.set_source_rgba(0.1, 0.1, 0.12, alpha); c.set_line_width(5)
+            c.move_to(sx - 10, ey - 30 - (0 if sx < 0 else 8)); c.line_to(sx + 24, ey - 30 - (8 if sx < 0 else 0)); c.stroke()
+    for sx in (-ex - 6, ex + 18):
+        c.arc(sx, ey + 30, 14, 0, 2 * math.pi); c.set_source_rgba(1, 0.45, 0.5, 0.35 * alpha); c.fill()
+    c.set_source_rgba(0.12, 0.1, 0.12, alpha); c.set_line_width(5); my = ey + 45
+    if face == 'happy':
+        c.arc(8, my - 8, 16, 0.2, math.pi - 0.2); c.stroke()
+    elif face in ('sad', 'worried'):
+        c.arc(8, my + 12, 14, math.pi + 0.4, -0.4); c.stroke()
+    elif mouth_open > 0:
+        c.save(); c.translate(8, my); c.scale(1, 0.4 + mouth_open); c.arc(0, 0, 11, 0, 2 * math.pi); c.restore(); c.fill()
+    else:
+        c.move_to(-4, my); c.line_to(20, my); c.stroke()
+    c.restore()
+    return y + (hy - 100) * s
+
+
+_GRAIN = None
+
+
+def finish(c, t, vig=0.5, grain=0.05):
+    """vignette + animated film grain (quarter size noise, scaled up) for a richer, filmic picture"""
+    global _GRAIN
+    vignette(c, vig)
+    if grain:
+        if _GRAIN is None:
+            _GRAIN = []
+            for k in range(4):
+                a = (np.random.default_rng(k).random((H // 4, W // 4)) * 255).astype(np.uint8)
+                img = np.zeros((H // 4, W // 4, 4), np.uint8); img[..., 0] = img[..., 1] = img[..., 2] = a; img[..., 3] = 255
+                s = cairo.ImageSurface.create_for_data(img, cairo.FORMAT_ARGB32, W // 4, H // 4); _GRAIN.append((s, img))
+        s, _ = _GRAIN[int(t * 12) % 4]
+        c.save(); c.scale(4, 4); c.set_source_surface(s, 0, 0); c.get_source().set_filter(cairo.FILTER_NEAREST)
+        c.set_operator(cairo.OPERATOR_OVERLAY); c.paint_with_alpha(grain); c.restore()
