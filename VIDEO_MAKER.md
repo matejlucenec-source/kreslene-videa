@@ -93,3 +93,24 @@ Workbench ~1.5 s/frame (flat clay), EEVEE unusable without a GPU (~106 s/frame).
 - What we need to make this: an image generator for consistent illustrated characters (not available in the cloud; options:
   a local image model on the owner's PC if it has a suitable GPU, or a paid service only with the owner's OK and price), then
   stills.py-style camera moves + overlay effects + a new typewriter caption style. Samples first, for the owner's approval.
+
+## Owner's style reference: "Deutschland Geheim" -100 °C story Reel (2026-12-13, screen recording sent in chat, first 53 s of 4:45)
+The owner: "Aj takéto videá vyzerajú byť super." Studied from frames (1/s) + Whisper transcript; never copy its episodes, text or pictures.
+- Format: a vertical what-if STORY Reel, about 4:45, in chapters ("KAPITEL 1 · DIE FALLE IM HOF"). Premise in 2nd person
+  ("If the temperature on Earth ever falls to -100 °C, don't run outside to save your car"), then 3 fast physics demos as the
+  teaser (steel shatters like glass, diesel turns to wax, trees explode with a bang like cannon shots), then the promise
+  ("the story of five days in a village house, of a man who survived while whole cities froze, and what he saw when he finally
+  opened the door"), then Chapter 1 told as a calm story of one ordinary man (January evening, -20 °C, the weather report on TV,
+  the news reader stops mid-sentence...). Survival resources shown as labelled cut-aways (log cabin, brick stove, garage).
+- Picture: flat 2D vector, no outlines or thin outlines, dark navy night palette, warm window glows, falling snow everywhere,
+  moon + stars, snowy pines, village of small houses, simple cosy interior (window with snow, wall clock, old TV with "-20 °C"),
+  simple faceless-ish people. Every shot moves a little (snow, slow push-in, frost growing on the car, smoke from chimneys).
+- Graphics: a big thermometer number at the top that counts down (-20 -> -100 °C) and turns red; small red warning tags
+  ("× NICHT RAUS!"), white rounded label tags ("GARAGE", "GEMAUERTER OFEN"), full-screen chapter cards (small kicker line,
+  huge condensed title, subtitle), physics demo cards on dark blue (a steel bar snapping, a diesel jar turning cloudy with frost
+  crystals: "DIESEL -> WACHS").
+- Captions: 1-3 words, condensed bold sans (Bebas/Oswald look), white with a dark shadow, the key word coloured (cyan for cold,
+  red for danger), low in the frame (above the app UI).
+- Sound: calm male narrator, wind/snow ambience, impact hits on the demos.
+- What we can do with our engine: a flat night look is reachable with cairo (sky, pines, houses, car, snow, interior props), but
+  it is a NEW look (not Nori): 2-3 still samples first, nothing rendered before the owner's yes (LOOK FIRST rule).
