@@ -40,6 +40,7 @@ def build(lang='en'):
     DR = lambda kind, pts, **k: dict(type='draw', kind=kind, pts=pts, **{'color': '#ffbe0b', **k})
     sc = []
     def add(a, b, items, bg=NAVY, **k):   # one scene from sentence a to the end of sentence b
+        if items and items[0].get('type') == 'mascot' and items[0].get('x') == 0.88 and items[0].get('s') == 0.14: items = items[1:] + items[:1]   # talking Nori on top
         cam = k.pop('cam', None) or {'z': [(S(a), 1.0), (F(b, 1.0), 1.07)]}
         sc.append(dict(**({'at': S(a)} if a else {}), bg=bg, pattern=k.pop('pattern', 'none'), sparkles=k.pop('sparkles', False), items=items, cam=cam, **k))
     def at(n, frac):   # a scene that starts mid-sentence
@@ -78,17 +79,18 @@ def build(lang='en'):
     add(12, 13, [ROOM('lab'), P('boxer', 0.18, s=0.2, pose='point', expr='angry'), G(x=0.22, y=0.6, s=0.12, color='#3a86ff', kf={'punch': [(F(13, 0.2), 0), (F(13, 0.8), 1)]}),
                  DR('arrow', [[0.3, 0.42], [0.62, 0.42]], at=F(13, 0.4), color='#ff006e'), HUD('0.49 M' if lang == 'en' else '0,49 M', '0.1 S' if lang == 'en' else '0,1 S', x=0.5, y=0.2, at=F(13, 0.6), sound='ding'),
                  PEN(x=0.75, y=0.62, s=0.45)], transition='zoom')
-    add(14, 14, [dict(type='road', y=0.78, speed=40), dict(type='car', x=0.35, y=0.7, s=0.22, kf={'drive': [(S(14), 0), (F(14, 1.0), 1)]}), G(x=0.7, y=0.45, s=0.2, kf={'punch': [(S(14), 0), (F(14, 0.3), 1)]}),
-                 PU('20 MPH', 0.5, 0.12, 0.07, box='#ffbe0b', at=F(14, 0.55), sound='ding')], bg='#a2d2ff', transition='whip')
-    add(15, 15, [dict(type='counter', x=0.5, y=0.42, to=4096, suffix=' N', sep=',' if lang == 'en' else ' ', size=0.16, dur=1.4, at=F(15, 0.3), box='#ffbe0b', color='#1b1712'),
-                 G(x=0.15, y=0.75, s=0.2, kf={'hit': [(F(15, 0.8), 0), (F(15, 0.9), 1)]}), M(x=0.88, s=0.16, pose='up', expr='wow')], bg=ARENA, pattern='rays', transition='zoom',
+    add(14, 14, [M(x=0.88, s=0.14, pose=[(F(14, 0.000), 'talk'), (F(14, 0.125), 'point'), (F(14, 0.250), 'shrug'), (F(14, 0.375), 'present'), (F(14, 0.500), 'talk'), (F(14, 0.625), 'up'), (F(14, 0.750), 'point'), (F(14, 0.875), 'hips')], look=-1, expr='happy'), dict(type='road', y=0.78, speed=40), dict(type='car', x=0.35, y=0.7, s=0.22, xs=[(S(14), 0.1), (F(14, 1.0, 0.6), 0.6)], kf={'drive': [(S(14), 0), (F(14, 1.0), 1)]}), G(x=0.7, y=0.45, s=0.2, kf={'punch': [(S(14), 0), (F(14, 0.3), 1)]}),
+                 PU('20 MPH', 0.5, 0.12, 0.07, box='#ffbe0b', at=F(14, 0.55), sound='ding')], bg='#a2d2ff', transition='whip',
+        cam={'z': [(S(14), 1.0), (F(14, 1.0, 0.6), 1.12)], 'x': [(S(14), -0.03), (F(14, 1.0, 0.6), 0.03)]})
+    add(15, 15, [dict(type='counter', x=0.5, y=0.42, to=4096, suffix=' N', sep=',' if lang == 'en' else ' ', size=0.16, dur=1.6, at=F(15, 0.02), box='#ffbe0b', color='#1b1712'),
+                 G(x=0.15, y=0.75, s=0.2, kf={'hit': [(F(15, 0.8), 0), (F(15, 0.9), 1)]}), M(x=0.88, s=0.16, pose='up', expr='wow')], bg=ARENA, pattern='rays', transition='zoom', cam={'z': [(S(15), 1.12), (F(15, 1.0), 1.0)], 'x': [(S(15), 0.03), (F(15, 1.0), -0.02)]},
         punch_at=[(F(15, 0.85), 0.1)])
     add(16, 16, [dict(type='crate', x=0.5, y=0.12, s=0.25, label='400 KG', kf={'drop': [(F(16, 0.2), 0), (F(16, 0.45), 1)]}, ys=[(F(16, 0.2), 0.1), (F(16, 0.45), 0.62)], sound='thud'),
                  dict(type='bathscale', x=0.5, y=0.8, s=0.35, kf={'load': [(F(16, 0.45), 0), (F(16, 0.6), 1)]}), dict(type='timer', x=0.82, y=0.35, s=0.16, kf={'run': [(F(16, 0.5), 0), (F(16, 0.6), 0.04)]}, label='14 ms')],
         bg='#ffe8cc', transition='wipe', shake_at=[F(16, 0.47)])
     add(17, 17, [dict(type='head', x=0.42, y=0.45, s=0.42, expr='wow'), G(x=0.1, y=0.45, s=0.22, kf={'punch': [(F(17, 0.3), 0), (F(17, 0.5), 0.6)], 'hit': [(F(17, 0.5), 0), (F(17, 0.6), 1), (F(17, 0.9), 0)]}),
                  HUD('6,320 N', 'TO THE HEAD', x=0.6, y=0.15, at=F(17, 0.6), sound='ding'), M(x=0.9, s=0.14, pose='up', expr='wow')], bg='#3a0ca3', transition='zoom')
-    add(18, 18, [ROOM('library'), P('sci', 0.3, s=0.2, pose='think', expr='think'), P('sci2', 0.62, s=0.2, pose='think', expr='think', flip=True), E('💡', 0.46, 0.25, 0.08, at=F(18, 0.7), sound='ding')], transition='whip')
+    add(18, 18, [ROOM('library'), P('sci', 0.3, s=0.2, pose='think', expr='think'), P('sci2', 0.62, s=0.2, pose='think', expr='think', flip=True), E('💡', 0.46, 0.25, 0.08, at=F(18, 0.7), sound='ding'), dict(type='crate', x=0.46, y=0.82, s=0.12, label='?')], transition='whip')
     add(19, 19, [MAL(x=0.2, y=0.75, s=0.5, angle=-90, arc=80, kf={'swing': [(F(19, 0.5), 0), (F(19, 0.85), 1)], 'hit': [(F(19, 0.85), 0), (F(19, 0.92), 1)]}),
                  PU('13 LB MALLET', 0.62, 0.12, 0.06, box='#ffbe0b', at=F(19, 0.35)), dict(type='scale', x=0.78, y=0.55, s=0.28, kf={'tip': [(F(19, 0.2), 0), (F(19, 0.4), -0.8)]})],
         bg=ARENA, transition=X, shake_at=[F(19, 0.87)])
@@ -97,9 +99,9 @@ def build(lang='en'):
         bg='#e9d8a6', transition='zoom')
     # Detroit 2005 dummy
     add(22, 22, [RING(), P('boxer', 0.4, s=0.22, pose='hips', expr='smug'), E('🤔', 0.7, 0.3, 0.07, at=F(22, 0.5), sound='boing'), M(x=0.86, s=0.15, pose='think', expr='think', look=-1)], bg=ARENA, transition='whip')
-    add(23, 23, [ROOM('lab'), *[P(w, 0.12 + i * 0.12, s=0.11 + i * 0.012, pose='hips', expr='grin', at=F(23, 0.3 + i * 0.07), sound='pop') for i, w in enumerate(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'])]],
+    add(23, 23, [ROOM('lab'), *[P(w, 0.12 + i * 0.12, s=0.11 + i * 0.012, pose='hips', expr='grin', at=F(23, 0.3 + i * 0.07), sound='pop') for i, w in enumerate(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'])], dict(type='bathscale', x=0.93, y=0.9, s=0.1, kf={'load': [(F(23, 0.6), 0), (F(23, 0.9), 0.7)]})],
         transition='wipe', cam={'x': [(S(23), -0.03), (F(23, 1.0), 0.03)], 'z': [(S(23), 1.05), (F(23, 1.0), 1.05)]})
-    add(24, 24, [ROOM('lab'), DUM(x=0.5, y=0.48, s=0.5), DR('circle', [[0.4, 0.5], [0.09, 0.1]], at=F(24, 0.6), color='#e63946')], transition='zoom')
+    add(24, 24, [M(x=0.88, s=0.14, pose=[(F(24, 0.000), 'talk'), (F(24, 0.125), 'point'), (F(24, 0.250), 'shrug'), (F(24, 0.375), 'present'), (F(24, 0.500), 'talk'), (F(24, 0.625), 'up'), (F(24, 0.750), 'point'), (F(24, 0.875), 'hips')], look=-1, expr='happy'), ROOM('lab'), DUM(x=0.5, y=0.48, s=0.5), DR('circle', [[0.4, 0.5], [0.09, 0.1]], at=F(24, 0.6), color='#e63946')], transition='zoom')
     add(25, 26, [ROOM('lab'), DUM(x=0.6, y=0.48, s=0.45, kf={'hit': [(F(25, 0.75), 0), (F(25, 0.82), 1), (F(26, 0.3), 0.6)]}), P('b4', 0.25, s=0.2, pose='point', expr='angry'),
                  G(x=0.33, y=0.5, s=0.12, color='#06d6a0', kf={'punch': [(F(25, 0.6), 0), (F(25, 0.78), 1), (F(25, 0.95), 0)]}), M(x=0.92, s=0.13, pose='shrug', expr='smug', at=S(26))],
         transition=X, shake_at=[F(25, 0.8)])
@@ -114,7 +116,7 @@ def build(lang='en'):
                  HUD('~3 KG', 'EFFECTIVE MASS', x=0.5, y=0.15, at=S(33), sound='ding')], bg='#264653', transition='wipe')
     add(34, 35, [ROOM('studio'), G(x=0.32, y=0.45, s=0.2, kf={'punch': [(F(34, 0.3), 0), (F(34, 0.45), 0.5)]}), P('b7', 0.2, s=0.18, pose='point', expr='grin', at=F(34, 0.6), sound='pop'),
                  dict(type='bathscale', x=0.65, y=0.82, s=0.25, kf={'load': [(S(35), 0), (F(35, 0.5), 0.3)]}), M(x=0.88, s=0.15, pose='present', expr='happy', look=-1)], transition='zoom')
-    add(36, 37, [ROOM('classroom'), M(x=0.5, s=0.22, pose=[(S(36), 'show'), (S(37), 'point')], expr=[(S(36), 'think'), (S(37), 'grin')]), E('✊', 0.28, 0.35, 0.08, at=F(36, 0.5), sound='pop')], transition='whip')
+    add(36, 37, [ROOM('classroom'), dict(type='skeleton', x=0.2, y=0.92, s=0.55), M(x=0.5, s=0.22, pose=[(S(36), 'show'), (S(37), 'point')], expr=[(S(36), 'think'), (S(37), 'grin')]), E('✊', 0.28, 0.35, 0.08, at=F(36, 0.5), sound='pop')], transition='whip')
     # Myth or fact
     add(38, 38, [M(x=0.5, s=0.16, pose='cheer', expr='grin'), PU('MYTH OR FACT?', 0.5, 0.12, 0.07, box='#ffbe0b', rot=-4, sound='ding'), G(x=0.2, y=0.6, s=0.16, kf={'punch': [(F(38, 0.6), 0), (F(38, 0.75), 0.5)]})],
         bg='#ff006e', pattern='rays', transition='wipe')
@@ -146,7 +148,7 @@ def build(lang='en'):
     add(52, 52, [RING(), P('boxer', 0.45, s=0.2, pose='point', expr='angry'), DR('circle', [[0.45, 0.95], [0.12, 0.05]], at=F(52, 0.6), color='#06d6a0'),
                  E('👀', 0.75, 0.3, 0.07, at=F(52, 0.6), sound='pop')], bg=ARENA, transition='zoom', cam={'y': [(S(52), 0.0), (F(52, 1.0), 0.1)], 'z': [(S(52), 1.0), (F(52, 1.0), 1.12)]})
     # Try it yourself
-    add(53, 54, [ROOM('bedroom'), M(x=0.5, s=0.22, pose=[(S(53), 'cheer'), (S(54), 'present')], expr='grin'), PU('TRY IT YOURSELF', 0.5, 0.1, 0.06, rot=-4, at=F(53, 0.3), sound='ding')], transition='wipe')
+    add(53, 54, [ROOM('bedroom'), M(x=0.5, s=0.22, pose=[(S(53), 'cheer'), (S(54), 'present')], expr='grin'), PU('TRY IT YOURSELF', 0.5, 0.1, 0.06, rot=-4, at=F(53, 0.3), sound='ding'), dict(type='timer', x=0.82, y=0.4, s=0.13, at=S(54), kf={'run': [(S(54), 0), (F(54, 1.0), 0.2)]})], transition='wipe')
     add(55, 57, [ROOM('bedroom'), M(x=0.45, s=0.24, pose=[(S(55), 'down'), (F(55, 0.4), 'point'), (S(57), 'shrug')], expr=[(S(55), 'think'), (S(57), 'sad')]),
                  G(x=0.55, y=0.62, s=0.1, kf={'punch': [(F(55, 0.4), 0), (F(55, 0.7), 0.3), (F(56, 1.0, 1.0), 0), (F(56, 1.0, 2.0), 0.3)]}), E('😑', 0.75, 0.3, 0.06, at=S(57), sound='boing')],
         transition=X, cam={'z': [(S(55), 1.0), (F(57, 1.0), 1.1)]})
@@ -164,11 +166,11 @@ def build(lang='en'):
     # knockout
     add(64, 65, [RING(), P('boxer', 0.4, s=0.22, pose='hips', expr='smug'), dict(type='crate', x=0.7, y=0.6, s=0.18, label='400 KG'), M(x=0.88, s=0.15, pose=[(S(64), 'talk'), (S(65), 'nono')], expr='think', look=-1)],
         bg=ARENA, transition='zoom')
-    add(66, 66, [SK(x=0.42, y=0.5, s=0.34), DR('circle', [[0.42, 0.5], [0.2, 0.26]], at=F(66, 0.5), color='#4cc9f0'), dict(type='waterbottle', x=0.78, y=0.55, s=0.2, fill=0.8, at=F(66, 0.7), label='')],
-        bg='#0b2545', transition='iris', iris_at=[0.42, 0.5])
+    add(66, 66, [M(x=0.88, s=0.14, pose=[(F(66, 0.000), 'talk'), (F(66, 0.125), 'point'), (F(66, 0.250), 'shrug'), (F(66, 0.375), 'present'), (F(66, 0.500), 'talk'), (F(66, 0.625), 'up'), (F(66, 0.750), 'point'), (F(66, 0.875), 'hips')], look=-1, expr='happy'), dict(SK(x=0.42, y=0.5, s=0.34), kf={'turn': [(F(66, 0.2), 0), (F(66, 0.45), 0.15), (F(66, 0.7), -0.1), (F(66, 0.95), 0)]}), DR('circle', [[0.42, 0.5], [0.2, 0.26]], at=F(66, 0.5), color='#4cc9f0'), dict(type='waterbottle', x=0.78, y=0.55, s=0.2, fill=0.8, at=F(66, 0.6), kf={'shake': [(F(66, 0.65), 0), (F(66, 0.8), 1), (F(66, 1.0), 0.3)]})],
+        bg='#0b2545', transition='iris', iris_at=[0.42, 0.5], cam={'z': [(S(66), 1.0), (F(66, 1.0), 1.15)], 'x': [(S(66), 0.0), (F(66, 1.0), -0.04)]})
     add(67, 67, [dict(type='head', x=0.55, y=0.45, s=0.38, expr='wow'),
                  G(x=0.12, y=0.45, s=0.2, kf={'punch': [(F(67, 0.3), 0), (F(67, 0.48), 0.9)]}), PU('PUSH', 0.82, 0.15, 0.05, box='#ffffff', at=F(67, 0.55), sound='thud')], bg='#3a0ca3', transition='whip')
-    add(68, 69, [SK(x=0.5, y=0.48, s=0.36, kf={'turn': [(F(68, 0.5), 0), (F(68, 0.7), 1)], 'lag': [(F(68, 0.5), 0), (F(68, 0.85), 1)]}),
+    add(68, 69, [M(x=0.88, s=0.14, pose=[(F(68, 0.000), 'talk'), (F(68, 0.125), 'point'), (F(68, 0.250), 'shrug'), (F(68, 0.375), 'present'), (F(68, 0.500), 'talk'), (F(68, 0.625), 'up'), (F(68, 0.750), 'point'), (F(68, 0.875), 'hips')], look=-1, expr='happy'), SK(x=0.5, y=0.48, s=0.36, kf={'turn': [(F(68, 0.5), 0), (F(68, 0.7), 1)], 'lag': [(F(68, 0.5), 0), (F(68, 0.85), 1)]}),
                  G(x=0.12, y=0.38, s=0.2, angle=-10, kf={'punch': [(F(68, 0.3), 0), (F(68, 0.55), 1)]}), PU('SPIN', 0.82, 0.15, 0.06, box='#ff4d6d', color='#ffffff', at=F(68, 0.7), sound='whoosh'),
                  DR('path', [[0.62, 0.78], [0.72, 0.7], [0.75, 0.55]], at=S(69), color='#ffbe0b')], bg='#0b2545', transition=X, shake_at=[F(68, 0.56)])
     add(70, 71, [ROOM('lab'), DUM(x=0.4, y=0.48, s=0.48, kf={'hit': [(F(70, 0.4), 0), (F(70, 0.5), 1), (F(70, 0.8), 0)], 'spin': [(F(70, 0.7), 0), (F(70, 0.85), 1), (F(71, 0.2), 0)]}),
@@ -183,15 +185,15 @@ def build(lang='en'):
     add(78, 78, [ROOM('library'), P('sci', 0.3, s=0.2, pose='shrug', expr='think'), P('sci2', 0.6, s=0.2, pose='shrug', expr='think', flip=True), PU('NOT PROVEN', 0.45, 0.12, 0.055, box='#ffbe0b', at=F(78, 0.4), sound='record_scratch')], transition=X)
     add(79, 80, [dict(type='balloon', x=0.45, y=0.45, s=0.5, fill=0.7, angle=0, kf={'squeeze': [(F(79, 0.3), 0), (F(79, 0.7), 1)]}), DR('circle', [[0.45, 0.45], [0.06, 0.06]], at=F(79, 0.7), color='#ff006e'),
                  dict(type='waterbottle', x=0.8, y=0.5, s=0.2, fill=0.6, kf={'shake': [(S(80), 0), (F(80, 0.4), 1)]}), M(x=0.9, s=0.13, pose='think', expr='think', look=-1, at=S(80))], bg='#5a189a', transition='zoom')
-    add(81, 81, [ROOM('bedroom'), P('red', 0.4, s=0.18, pose='down', expr='flat'), E('💤', 0.5, 0.35, 0.07, at=F(81, 0.4), sound='pop'), E('🎬', 0.82, 0.2, 0.07, instant=False)], transition='whip')
+    add(81, 81, [ROOM('bedroom'), P('red', 0.4, s=0.18, pose='down', expr='flat'), E('💤', 0.5, 0.35, 0.07, at=F(81, 0.4), sound='pop'), dict(type='phone', x=0.75, y=0.45, s=0.16, mode='play')], transition='whip')
     add(82, 82, [ROOM('office', wall='#d8f3dc'), P('doc', 0.3, s=0.2, pose='talk', expr='happy', talk=True), dict(type='stethoscope', x=0.42, y=0.75, s=0.15, angle=-20),
                  M(x=0.7, s=0.2, pose='nono', expr='smug'), PU('DOCTOR!', 0.7, 0.12, 0.05, box='#06d6a0', at=F(82, 0.6), sound='ding')], transition='wipe')
     # gloves + headguards
     add(83, 85, [G(x=0.3, y=0.45, s=0.3, kf={'punch': [(S(85), 0), (F(85, 0.3), 0.3)]}), M(x=0.75, s=0.2, pose=[(S(83), 'think'), (S(84), 'shrug'), (S(85), 'point')], expr=[(S(83), 'think'), (S(84), 'flat'), (S(85), 'happy')], look=-1)],
         bg='#264653', transition='zoom')
-    add(86, 86, [ROOM('lab'), DUM(x=0.55, y=0.48, s=0.45, kf={'hit': [(F(86, 0.5), 0), (F(86, 0.6), 0.7), (F(86, 0.9), 0)]}), G(x=0.25, y=0.5, s=0.18, kf={'punch': [(F(86, 0.35), 0), (F(86, 0.55), 1)]}),
+    add(86, 86, [M(x=0.88, s=0.14, pose=[(F(86, 0.000), 'talk'), (F(86, 0.125), 'point'), (F(86, 0.250), 'shrug'), (F(86, 0.375), 'present'), (F(86, 0.500), 'talk'), (F(86, 0.625), 'up'), (F(86, 0.750), 'point'), (F(86, 0.875), 'hips')], look=-1, expr='happy'), ROOM('lab'), DUM(x=0.55, y=0.48, s=0.45, kf={'hit': [(F(86, 0.5), 0), (F(86, 0.6), 0.7), (F(86, 0.9), 0)]}), G(x=0.25, y=0.5, s=0.18, kf={'punch': [(F(86, 0.35), 0), (F(86, 0.55), 1)]}),
                  PU('1986', 0.8, 0.12, 0.06, box='#e9d8a6', at=F(86, 0.1))], transition='whip')
-    add(87, 87, [ROOM('lab'), DUM(x=0.55, y=0.48, s=0.45, kf={'spin': [(F(87, 0.4), 0), (F(87, 0.55), 0.5)]}), dict(type='helmetguard', x=0.55, y=0.4, s=0.3) if False else E('⛑️', 0.55, 0.2, 0.06),
+    add(87, 87, [M(x=0.88, s=0.14, pose=[(F(87, 0.000), 'talk'), (F(87, 0.125), 'point'), (F(87, 0.250), 'shrug'), (F(87, 0.375), 'present'), (F(87, 0.500), 'talk'), (F(87, 0.625), 'up'), (F(87, 0.750), 'point'), (F(87, 0.875), 'hips')], look=-1, expr='happy'), ROOM('lab'), DUM(x=0.55, y=0.48, s=0.45, kf={'spin': [(F(87, 0.4), 0), (F(87, 0.55), 0.5)]}), dict(type='helmetguard', x=0.55, y=0.4, s=0.3) if False else E('⛑️', 0.55, 0.2, 0.06),
                  HUD('~HALF', 'SPIN' if lang == 'en' else 'OTOČENIE', x=0.42, y=0.3, at=F(87, 0.6), sound='ding'), PU('2015', 0.85, 0.12, 0.06, box='#e9d8a6', at=F(87, 0.1))], transition=X)
     add(88, 88, [RING(), P('blue', 0.32, s=0.2, pose='point', expr='angry'), P('red', 0.68, s=0.2, pose='point', expr='mad', flip=True), E('🚫', 0.5, 0.25, 0.08, at=F(88, 0.6), sound='record_scratch')],
         bg=ARENA, transition='whip')
@@ -204,11 +206,11 @@ def build(lang='en'):
                  PU('CLUB', 0.53, 0.18, 0.05, at=F(92, 0.3))], bg='#0077b6', transition=X, cam={'z': [(S(92), 1.0), (F(92, 1.0), 1.25)], 'x': [(S(92), 0.0), (F(92, 1.0), 0.04)]})
     add(93, 94, [dict(type='underwater', floor=0.85), MAN(x=0.35, y=0.55, s=0.7, kf={'strike': [(F(93, 0.3), 0), (F(93, 0.38), 1)], 'cav': [(F(93, 0.38), 0), (F(93, 0.9), 0.55), (F(94, 0.4), 1)], 'crack': [(F(94, 0.4), 0), (F(94, 0.6), 1)]}),
                  ], bg='#0077b6', transition=X, shake_at=[F(93, 0.4), F(94, 0.42)], punch_at=[(F(93, 0.4), 0.08), (F(94, 0.42), 0.08)])
-    add(95, 95, [dict(type='timer', x=0.5, y=0.48, s=0.35, kf={'run': [(S(95), 0), (F(95, 0.8), 0.02)]}), HUD('0.4 MS', '1 + 2', x=0.5, y=0.12, at=F(95, 0.4), sound='ding'),
+    add(95, 95, [M(x=0.88, s=0.14, pose=[(F(95, 0.000), 'talk'), (F(95, 0.125), 'point'), (F(95, 0.250), 'shrug'), (F(95, 0.375), 'present'), (F(95, 0.500), 'talk'), (F(95, 0.625), 'up'), (F(95, 0.750), 'point'), (F(95, 0.875), 'hips')], look=-1, expr='happy'), dict(type='timer', x=0.5, y=0.48, s=0.35, kf={'run': [(S(95), 0), (F(95, 0.8), 0.02)]}), HUD('0.4 MS', '1 + 2', x=0.5, y=0.12, at=F(95, 0.4), sound='ding'),
                  E('💥', 0.2, 0.45, 0.07, at=F(95, 0.2), sound='thud'), E('💥', 0.8, 0.45, 0.07, at=F(95, 0.35), sound='thud')], bg='#023e8a', transition='zoom')
     add(96, 96, [ROOM('lab'), P('sci', 0.25, s=0.2, pose='present', expr='happy', talk=True), dict(type='underwater', floor=None) if False else dict(type='fishschool', x=0.6, y=0.3, s=0.05, n=4),
                  MAN(x=0.62, y=0.6, s=0.35, kf={'strike': [(F(96, 0.5), 0), (F(96, 0.6), 1)]}), HUD('1,501 N', 'CLUB', x=0.6, y=0.15, at=F(96, 0.7), sound='ding')], transition='whip')
-    add(97, 98, [dict(type='scale', x=0.3, y=0.55, s=0.35, kf={'tip': [(S(97), 0), (F(97, 0.4), 0.6)]}), MAN(x=0.3, y=0.25, s=0.18, shell=False),
+    add(97, 98, [M(x=0.88, s=0.14, pose=[(F(97, 0.000), 'talk'), (F(97, 0.125), 'point'), (F(97, 0.250), 'shrug'), (F(97, 0.375), 'present'), (F(97, 0.500), 'talk'), (F(97, 0.625), 'up'), (F(97, 0.750), 'point'), (F(97, 0.875), 'hips')], look=-1, expr='happy'), dict(type='scale', x=0.3, y=0.55, s=0.35, kf={'tip': [(S(97), 0), (F(97, 0.4), 0.6)]}), MAN(x=0.3, y=0.25, s=0.18, shell=False),
                  HUD('× THOUSANDS', 'BODY WEIGHT', x=0.4, y=0.15, at=F(97, 0.6), out=S(98), sound='ding'),
                  P('boxer', 0.72, s=0.18, pose='hips', expr='smug', at=S(98)), HUD('×4', 'BODY WEIGHT', x=0.6, y=0.15, at=F(98, 0.6), sound='tap')], bg='#2a9d8f', transition='wipe')
     add(99, 100, [RING(), MAN(x=0.5, y=0.58, s=0.32, shell=False, kf={'strike': [(F(99, 0.7), 0), (F(99, 0.8), 1)]}), dict(type='crown', x=0.5, y=0.38, s=0.1) if False else E('👑', 0.5, 0.35, 0.07, at=F(99, 0.75), sound='choir'),
@@ -220,7 +222,7 @@ def build(lang='en'):
     add(103, 103, [RING(), P('boxer', 0.45, s=0.2, pose='point', expr='angry'), DR('arrow', [[0.42, 0.98], [0.42, 0.78]], at=F(103, 0.1), color='#06d6a0'),
                    DR('arrow', [[0.43, 0.78], [0.47, 0.6]], at=F(103, 0.45), color='#ffbe0b'), DR('arrow', [[0.47, 0.6], [0.55, 0.47]], at=F(103, 0.75), color='#ff006e'),
                    G(x=0.58, y=0.46, s=0.12, color='#3a86ff', kf={'punch': [(F(103, 0.8), 0), (F(103, 0.92), 1)]})], bg=ARENA, transition=X)
-    add(104, 104, [SK(x=0.45, y=0.5, s=0.34, kf={'turn': [(F(104, 0.2), 0), (F(104, 0.4), 1)], 'lag': [(F(104, 0.2), 0), (F(104, 0.6), 1)]}), E('❓', 0.75, 0.3, 0.08, at=F(104, 0.7), wobble=10, wobble_hz=3, sound='boing')],
+    add(104, 104, [M(x=0.88, s=0.14, pose=[(F(104, 0.000), 'talk'), (F(104, 0.125), 'point'), (F(104, 0.250), 'shrug'), (F(104, 0.375), 'present'), (F(104, 0.500), 'talk'), (F(104, 0.625), 'up'), (F(104, 0.750), 'point'), (F(104, 0.875), 'hips')], look=-1, expr='happy'), SK(x=0.45, y=0.5, s=0.34, kf={'turn': [(F(104, 0.2), 0), (F(104, 0.4), 1)], 'lag': [(F(104, 0.2), 0), (F(104, 0.6), 1)]}), E('❓', 0.75, 0.3, 0.08, at=F(104, 0.7), wobble=10, wobble_hz=3, sound='boing')],
         bg='#0b2545', transition='zoom')
     add(105, 106, [ROOM('studio'), dict(type='confetti', at=F(106, 0.8)), M(x=0.5, s=0.22, pose=[(S(105), 'point'), (S(106), 'wave')], expr='grin'), E('💬', 0.78, 0.25, 0.08, at=F(106, 0.3), anim='bounce', sound='pop'),
                    dict(type='ball', x=0.2, y=0.3, s=0.06) if False else E('⚽', 0.2, 0.35, 0.06, at=F(106, 0.4), sound='boing')],
