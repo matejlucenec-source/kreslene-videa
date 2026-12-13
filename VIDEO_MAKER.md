@@ -114,3 +114,16 @@ The owner: "Aj takéto videá vyzerajú byť super." Studied from frames (1/s) +
 - Sound: calm male narrator, wind/snow ambience, impact hits on the demos.
 - What we can do with our engine: a flat night look is reachable with cairo (sky, pines, houses, car, snow, interior props), but
   it is a NEW look (not Nori): 2-3 still samples first, nothing rendered before the owner's yes (LOOK FIRST rule).
+
+## Owner's style reference: satellite-map comparison Short ("Weltblick"-style, 2026-12-13, screen recording, 31 s)
+The owner: "Aj toto sa mi mega páči!!! Takýto štýl. Môžeme spraviť nový kanál" (any geography: maps, comparisons, curiosities).
+Studied from frames + transcript; never copy its episodes, branding or graphics.
+- 7 counter-intuitive facts in ~28 s, one sentence each, loop back to the first line ("Europe's highest mountain is not Mont Blanc",
+  Madagascar > DE+AT+CH, Pakistan > Russia+Germany people, Chile longer than Lisbon-Moscow, NZ > UK, Texas > Australia people,
+  Kazakhstan > Western Europe).
+- Picture: real satellite Earth (globe in orthographic view, smooth fly-overs), white glowing country outlines, the shape filled with
+  its flag and MOVED onto the other place at true size; mountain silhouettes with heights; yellow headline tag at the top
+  (#1 EUROPE with the myth struck through), a "3/7" counter with mini flags, white flag+name pills, a dark bottom card with numbers
+  and a green check at the winner.
+- Plan: a NEW channel made by ChatGPT/Codex on the owner's PC; the full A-Z prompt is prompty/geo_kanal_chatgpt.md
+  (sources: NASA Blue Marble, Natural Earth, flag-icons MIT; equal-area re-projection when moving shapes; facts from 2 sources).

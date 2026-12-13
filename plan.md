@@ -81,3 +81,8 @@ After that the same rhythm repeats every week: Saturday StoryBox; Sun-Fri Claude
 (days since 13 Dec even = Nori, odd = QL); ChatGPT alternates bizarre (Sun, Tue, Thu) / business SK (Mon, Wed, Fri, Sat).
 Sunday evening: weekly check of what worked (views per video) and the next week's candidate list.
 ChatGPT's series start only after the owner approves its new look (CLAUDE.md "LOOK FIRST, THEN VIDEO").
+
+## New geography channel (owner, 2026-12-13)
+The owner wants a new channel with satellite-map geography videos (any maps / comparisons / curiosities; reference: a Weltblick-style
+comparison Short, see VIDEO_MAKER.md). Name: the owner decides. Made by ChatGPT/Codex from the prompt prompty/geo_kanal_chatgpt.md;
+Claude does not make it unless the owner asks.
