@@ -321,6 +321,10 @@ Naučíme sa a Get New Infos budú naše najpremakanejšie videá, a tie vyrába
   - Owner's Gemini batch of 30 pairs: daily/gemini_pairs_batch1.md; daily/import_gemini_pairs.py converts, daily/hand/*.py
     re-choreographs (Gemini's shot plans are decorative: always rewrite them so the picture shows the words, check `story.py
     --still late`). Unreviewed conversions wait in daily/drafts; every run moves 2 reviewed pairs into daily/queue.
+  - CLEAR STORY (owner, 2026-12-13, about the marshmallow Nowmation: "To video ja mu absolutne nerozumiem"): the first sentence must make
+    sense on its own (no number or group that is explained only later, e.g. NOT "Fourteen children waited... only one made it" before the
+    two groups are introduced); tell the experiment in order (who, what was done, what happened), then say the point in one plain
+    sentence; no vague lines ("later never came"). Read every pair as a first-time viewer before it goes into daily/queue.
   - TOPICS the owner flags as hugely popular get made first (2026-12-12: "ako naučiť vranu nosiť peniaze" -> crow gifts pair 12-14).
 - Engine changes made here must be copied to realistic-cartoon-video-studio/daily/engine (render.py, props.py, props2.py, motion.py,
   voice.py, qa_check.py, cover.py, thumb.py, telegram_send.py, trends.py, brand.py, audio/).
