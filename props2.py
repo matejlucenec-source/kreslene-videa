@@ -30,12 +30,17 @@ Item types (scenes.json; x, y = centre unless noted, s = size as a fraction of t
             (the brain's rotation; let it trail turn, the gap glows red = strain)
   draw      self-drawing annotation (arrow / circle / underline / path) that draws on over `dur` s, line boils a little
             kind, pts [[x, y], ...] in frame fractions (arrow: from -> to; circle: centre + [rx, ry]), color, width (fraction of W), dur
+  (added for 'How hard can a human punch?', 2026-12-13)
+  mallet    padded wooden mallet, handle end at (x, y), length s   angle, arc, facing, pad (colour); kf swing 0..1, hit 0..1 (impact star)
+  pendulum  padded target hanging from two ropes (ballistic pendulum), (x, y) = target at rest, s = rope length   color, amp; kf swing 0..1, meter 0..1
+  dummy     crash-test dummy head + neck side view, height s   facing; kf hit 0..1 (snaps back, breakable face cracks, sensors blink), spin 0..1
+  mantis    peacock mantis shrimp side view, length s   facing, shell (bool); kf strike 0..1 (club snaps out), cav 0..1 (bubbles + collapse flash), crack 0..1
 """
 import math
 import cairo
 import numpy as np
 
-ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw', 'wetphone', 'ricebowl', 'hairdryer', 'timer', 'splash', 'glove', 'ring', 'topskull'}
+ITEMS = {'humpback', 'spermwhale', 'diver', 'fishschool', 'underwater', 'boat', 'hud', 'fridge', 'airliner', 'cabin', 'plugdoor', 'elephant', 'altimeter', 'pressbox', 'draw', 'wetphone', 'ricebowl', 'hairdryer', 'timer', 'splash', 'glove', 'ring', 'topskull', 'mallet', 'pendulum', 'dummy', 'mantis'}
 FULLFRAME = {'cabin', 'underwater'}
 
 
@@ -625,5 +630,117 @@ def draw(cr, it, t, x, y, s, W, H, kfv, t_in):
         if strain > 0.05:
             gg = cairo.RadialGradient(0, 0, 0, 0, 0, r * 0.7); gg.add_color_stop_rgba(0, 1, 0.2, 0.2, 0); gg.add_color_stop_rgba(1, 1, 0.1, 0.1, 0.7 * strain); cr.set_source(gg); cr.new_path(); ellipse(0, 0, r * 0.55, r * 0.72); cr.fill()
         cr.restore()
+
+    elif k == 'mallet':   # padded wooden mallet, handle end at (x, y), length s; angle (deg, 0 = head to the right); kf swing 0..1 (swings down by `arc` deg, speed blur), hit 0..1 (thud star)
+        sw = R.clamp(kfv('swing', 0.0)); hit = R.clamp(kfv('hit', 0.0)); face = it.get('facing', 1)
+        cr.translate(x, y); cr.scale(face, 1)
+        a0 = math.radians(it.get('angle', -60)); arc = math.radians(it.get('arc', 80)); ease = sw * sw * (3 - 2 * sw)
+        cr.rotate(a0 + arc * ease + math.sin(tt * 2.5) * 0.02)
+        if 0.05 < sw < 0.97:   # motion arcs
+            for j in range(3):
+                rr = L * (0.7 + j * 0.12); cr.new_path(); cr.arc_negative(0, 0, rr, -0.05, -0.05 - arc * 0.35); cr.set_source_rgba(1, 1, 1, 0.7 - j * 0.2); cr.set_line_width(lw * 2); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        R.round_rect(cr, -L * 0.02, -L * 0.035, L * 0.66, L * 0.07, L * 0.03); g = cairo.LinearGradient(0, -L * 0.035, 0, L * 0.035)
+        g.add_color_stop_rgba(0, 0.85, 0.6, 0.35, 1); g.add_color_stop_rgba(1, 0.6, 0.38, 0.2, 1); cr.set_source(g); cr.fill_preserve(); ink(lw * 1.4)   # handle
+        for j in range(3): cr.new_path(); cr.move_to(L * (0.05 + j * 0.05), -L * 0.03); cr.line_to(L * (0.07 + j * 0.05), L * 0.03); cr.set_source_rgba(*R.INK, 0.35); cr.set_line_width(lw * 0.8); cr.stroke()   # grip tape
+        R.round_rect(cr, L * 0.6, -L * 0.17, L * 0.3, L * 0.34, L * 0.05); g = cairo.LinearGradient(0, -L * 0.17, 0, L * 0.17)
+        g.add_color_stop_rgba(0, 0.78, 0.52, 0.3, 1); g.add_color_stop_rgba(1, 0.55, 0.33, 0.17, 1); cr.set_source(g); cr.fill_preserve(); ink(lw * 1.8)   # wooden head
+        for j in range(3): cr.new_path(); cr.move_to(L * 0.62, -L * 0.1 + j * L * 0.09); cr.curve_to(L * 0.7, -L * 0.12 + j * L * 0.09, L * 0.8, -L * 0.08 + j * L * 0.09, L * 0.88, -L * 0.1 + j * L * 0.09); cr.set_source_rgba(*R.INK, 0.25); cr.set_line_width(lw * 0.7); cr.stroke()
+        R.round_rect(cr, L * 0.88, -L * 0.2, L * 0.12, L * 0.4, L * 0.06); col(it.get('pad', '#e63946')); cr.fill_preserve(); ink(lw * 1.6)   # padding
+        cr.new_path(); ellipse(L * 0.93, -L * 0.1, L * 0.02, L * 0.06); cr.set_source_rgba(1, 1, 1, 0.45); cr.fill()
+        if hit > 0.01:
+            r0 = L * 0.3 * (0.6 + 0.4 * hit); cr.save(); cr.translate(L * 1.05, 0); cr.rotate(tt * 2); cr.new_path()
+            for j in range(16): a = j * math.pi / 8; rr = r0 if j % 2 == 0 else r0 * 0.45; (cr.move_to if j == 0 else cr.line_to)(math.cos(a) * rr, math.sin(a) * rr)
+            cr.close_path(); col('#ffbe0b', hit); cr.fill_preserve(); ink(lw * 1.2, hit); cr.restore()
+
+    elif k == 'pendulum':   # padded target hanging from two ropes (ballistic pendulum), (x, y) = target centre at rest, s = rope length; kf swing 0..1 (kicked away then swings back), meter 0..1 (force needle on the target)
+        sw = kfv('swing', 0.0); mt = R.clamp(kfv('meter', 0.0)); face = it.get('facing', 1)
+        top = y - L * 0.75; amp = math.radians(it.get('amp', 32))
+        a = face * amp * sw * math.cos(min(1.0, abs(sw)) * 0.0) + math.sin(tt * 1.3) * 0.015
+        cr.translate(x, top)
+        cr.rectangle(-L * 0.45, -L * 0.04, L * 0.9, L * 0.06); col('#6c757d'); cr.fill_preserve(); ink(lw * 1.4)   # beam
+        cr.rotate(a)
+        for sx in (-1, 1):
+            cr.new_path(); cr.move_to(sx * L * 0.12, 0); cr.line_to(sx * L * 0.12, L * 0.62); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.6); cr.stroke()
+        R.round_rect(cr, -L * 0.2, L * 0.6, L * 0.4, L * 0.32, L * 0.06); g = cairo.LinearGradient(0, L * 0.6, 0, L * 0.92)
+        g.add_color_stop_rgba(0, *R.mix(it.get('color', '#3a86ff'), 1.2)); g.add_color_stop_rgba(1, *R.mix(it.get('color', '#3a86ff'), 0.75)); cr.set_source(g); cr.fill_preserve(); ink(lw * 1.8)
+        cr.new_path(); cr.arc(0, L * 0.76, L * 0.09, 0, 2 * math.pi); col('#ffffff'); cr.fill_preserve(); ink(lw)   # target rings
+        cr.new_path(); cr.arc(0, L * 0.76, L * 0.045, 0, 2 * math.pi); col('#e63946'); cr.fill_preserve(); ink(lw * 0.8)
+        if mt > 0.01:   # little gauge on top of the target
+            cx, cy = 0, L * 0.6; cr.new_path(); cr.arc(cx, cy, L * 0.08, math.pi, 2 * math.pi); col('#fff3b0'); cr.fill_preserve(); ink(lw)
+            na = math.pi + math.pi * mt; cr.new_path(); cr.move_to(cx, cy); cr.line_to(cx + math.cos(na) * L * 0.07, cy + math.sin(na) * L * 0.07); cr.set_source_rgba(0.9, 0.1, 0.2, 1); cr.set_line_width(lw * 1.4); cr.stroke()
+
+    elif k == 'dummy':   # crash-test dummy head + neck, side view facing left (facing 1), height s; kf hit 0..1 (head snaps back + tilts, sensor lights blink, cracks on the face), spin 0..1 (head twists: face squashes)
+        hit = R.clamp(kfv('hit', 0.0)); spn = R.clamp(kfv('spin', 0.0)); face = it.get('facing', 1)
+        cr.translate(x, y); cr.scale(face, 1)
+        cr.rectangle(-L * 0.1, L * 0.18, L * 0.2, L * 0.32); col('#495057'); cr.fill_preserve(); ink(lw * 1.4)   # neck post
+        for j in range(4): cr.new_path(); cr.move_to(-L * 0.1, L * (0.24 + j * 0.07)); cr.line_to(L * 0.1, L * (0.24 + j * 0.07)); cr.set_source_rgba(*R.INK, 0.6); cr.set_line_width(lw); cr.stroke()
+        cr.rectangle(-L * 0.3, L * 0.48, L * 0.6, L * 0.1); col('#343a40'); cr.fill_preserve(); ink(lw * 1.4)   # shoulder block
+        cr.translate(0, L * 0.18); cr.rotate(math.radians(18) * hit + math.sin(tt * 2) * 0.01); cr.translate(L * 0.06 * hit, -L * 0.18)
+        cr.save(); cr.scale(1 - 0.35 * spn, 1)
+        cr.new_path(); ellipse(0, -L * 0.05, L * 0.24, L * 0.28); col('#ffd166'); cr.fill_preserve(); ink(lw * 1.8)   # head
+        cr.new_path(); cr.move_to(-L * 0.22, L * 0.02); cr.curve_to(-L * 0.3, L * 0.05, -L * 0.26, L * 0.18, -L * 0.1, L * 0.2); cr.line_to(L * 0.05, L * 0.18); col('#ffd166'); cr.fill_preserve(); ink(lw * 1.6)   # jaw
+        for (cx, cy) in ((L * 0.1, -L * 0.17), (L * 0.11, L * 0.04)):   # crash-test target markers
+            cr.new_path(); cr.arc(cx, cy, L * 0.045, 0, 2 * math.pi); col('#ffffff'); cr.fill_preserve(); ink(lw)
+            for q in range(4): cr.new_path(); cr.move_to(cx, cy); cr.arc(cx, cy, L * 0.045, q * math.pi / 2, q * math.pi / 2 + math.pi / 4 + math.pi / 4); cr.close_path(); cr.set_source_rgba(*R.INK, 1) if q % 2 == 0 else col('#ffffff'); cr.fill()
+            cr.new_path(); cr.arc(cx, cy, L * 0.045, 0, 2 * math.pi); ink(lw)
+        cr.new_path(); ellipse(-L * 0.16, -L * 0.08, L * 0.03, L * 0.035); col('#1b1712'); cr.fill()   # eye
+        cr.new_path(); cr.move_to(-L * 0.24, -L * 0.02); cr.line_to(-L * 0.3, L * 0.0); cr.line_to(-L * 0.23, L * 0.04); col('#ffd166'); cr.fill_preserve(); ink(lw * 1.2)   # nose
+        if hit > 0.05:   # cracks on the breakable face
+            cr.new_path(); cr.move_to(-L * 0.24, L * 0.06); cr.line_to(-L * 0.17, L * 0.09); cr.line_to(-L * 0.2, L * 0.13); cr.line_to(-L * 0.13, L * 0.15)
+            cr.move_to(-L * 0.17, L * 0.09); cr.line_to(-L * 0.1, L * 0.06); cr.set_source_rgba(*R.INK, hit); cr.set_line_width(lw * 1.1); cr.stroke()
+        cr.restore()
+        for j in range(3):   # sensor lights in the head
+            on = hit > 0.05 and int(tt * 10 + j) % 2 == 0
+            cr.new_path(); cr.arc(L * (0.12 + j * 0.03), -L * 0.24 + j * L * 0.03, L * 0.018, 0, 2 * math.pi); col('#06d6a0' if not on else '#ff006e'); cr.fill_preserve(); ink(lw * 0.6)
+
+    elif k == 'mantis':   # peacock mantis shrimp side view facing right (facing 1), length s; kf strike 0..1 (club snaps out), cav 0..1 (bubble cloud at the club that pops with a flash), shell (bool: snail shell in front)
+        stk = R.clamp(kfv('strike', 0.0)); cav = R.clamp(kfv('cav', 0.0)); face = it.get('facing', 1)
+        cr.translate(x, y + math.sin(tt * 2) * L * 0.01); cr.scale(face, 1)
+        if it.get('shell', True):
+            sx0 = L * 0.62; crack = R.clamp(kfv('crack', 0.0))
+            cr.new_path(); cr.move_to(sx0 - L * 0.08, L * 0.12); cr.curve_to(sx0 - L * 0.1, -L * 0.08, sx0 + L * 0.18, -L * 0.1, sx0 + L * 0.16, L * 0.12); cr.close_path(); col('#e9c46a'); cr.fill_preserve(); ink(lw * 1.5)
+            for j in range(3): cr.new_path(); cr.arc(sx0 + L * 0.04, L * 0.04, L * (0.03 + j * 0.035), math.pi, 2 * math.pi); cr.set_source_rgba(0.55, 0.35, 0.15, 0.8); cr.set_line_width(lw); cr.stroke()
+            if crack > 0.02:
+                cr.new_path(); cr.move_to(sx0 - L * 0.07, -L * 0.0); cr.line_to(sx0 - L * 0.02, L * 0.03); cr.line_to(sx0 - L * 0.04, L * 0.07); cr.line_to(sx0 + L * 0.02, L * 0.1); cr.set_source_rgba(*R.INK, crack); cr.set_line_width(lw * 1.2); cr.stroke()
+        # tail fan
+        for j, c in enumerate(('#2a9d8f', '#e9c46a', '#e63946')):
+            cr.new_path(); cr.move_to(-L * 0.42, 0); cr.line_to(-L * 0.56, -L * 0.08 + j * L * 0.08); cr.line_to(-L * 0.5, -L * 0.04 + j * L * 0.08); cr.close_path(); col(c); cr.fill_preserve(); ink(lw)
+        # body segments
+        segs = [('#2a9d8f', 0.11), ('#38b000', 0.12), ('#2a9d8f', 0.125), ('#38b000', 0.13), ('#2a9d8f', 0.13), ('#43aa8b', 0.125)]
+        for j, (c, h) in enumerate(segs):
+            sx_ = -L * 0.4 + j * L * 0.085
+            cr.new_path(); ellipse(sx_, math.sin(tt * 3 + j) * L * 0.004, L * 0.068, L * h * 0.72); col(c); cr.fill_preserve(); ink(lw * 1.2)
+            cr.new_path(); ellipse(sx_, -L * h * 0.42, L * 0.035, L * 0.012); col('#ff006e'); cr.fill()
+        # legs
+        for j in range(5):
+            lx = -L * 0.3 + j * L * 0.07; cr.new_path(); cr.move_to(lx, L * 0.1); cr.line_to(lx + L * 0.02, L * 0.17 + math.sin(tt * 6 + j) * L * 0.01); cr.set_source_rgba(0.9, 0.3, 0.3, 1); cr.set_line_width(lw * 1.4); cr.stroke()
+        # head + stalked eyes
+        cr.new_path(); ellipse(L * 0.13, -L * 0.02, L * 0.09, L * 0.1); col('#e63946'); cr.fill_preserve(); ink(lw * 1.4)
+        for j, dx in enumerate((0.15, 0.2)):
+            ex, ey = L * dx, -L * 0.2 + math.sin(tt * 2 + j) * L * 0.01
+            cr.new_path(); cr.move_to(L * 0.14, -L * 0.08); cr.line_to(ex, ey); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 1.6); cr.stroke()
+            cr.new_path(); ellipse(ex, ey, L * 0.032, L * 0.025); col('#ffbe0b'); cr.fill_preserve(); ink(lw)
+            cr.new_path(); cr.move_to(ex - L * 0.025, ey); cr.line_to(ex + L * 0.025, ey); cr.set_source_rgba(*R.INK, 1); cr.set_line_width(lw * 0.8); cr.stroke()
+        # antennae
+        for j in range(2):
+            cr.new_path(); cr.move_to(L * 0.2, -L * 0.05); cr.curve_to(L * 0.32, -L * 0.2 - j * L * 0.05, L * 0.42, -L * 0.25, L * 0.5 + math.sin(tt * 3 + j) * L * 0.02, -L * 0.3 + j * L * 0.04); cr.set_source_rgba(*R.INK, 0.8); cr.set_line_width(lw * 0.8); cr.stroke()
+        # raptorial club: folded under the head, snaps forward on strike
+        e = stk * stk * (3 - 2 * stk)
+        cr.save(); cr.translate(L * 0.16, L * 0.06); cr.rotate(math.radians(130 - 130 * e))
+        R.round_rect(cr, 0, -L * 0.025, L * 0.16, L * 0.05, L * 0.02); col('#ff006e'); cr.fill_preserve(); ink(lw * 1.3)
+        cr.translate(L * 0.16, 0); cr.rotate(math.radians(-150 + 150 * e))
+        R.round_rect(cr, 0, -L * 0.03, L * 0.14, L * 0.06, L * 0.025); col('#ff70a6'); cr.fill_preserve(); ink(lw * 1.3)
+        cr.new_path(); ellipse(L * 0.15, 0, L * 0.04, L * 0.045); col('#f8f9fa'); cr.fill_preserve(); ink(lw * 1.4)   # the hammer heel
+        cr.restore()
+        if 0.05 < stk < 0.95:
+            for j in range(3): cr.new_path(); cr.move_to(L * 0.25, L * (0.0 + j * 0.04)); cr.line_to(L * (0.38 + 0.05 * j), L * (0.0 + j * 0.04)); cr.set_source_rgba(1, 1, 1, 0.8); cr.set_line_width(lw * 1.4); cr.stroke()
+        if cav > 0.01:   # cavitation bubble cloud between club and shell; collapses with a flash at the end
+            bx, by = L * 0.5, L * 0.04; rs = np.random.RandomState(7); grow = R.clamp(cav * 1.6); pop = R.clamp((cav - 0.6) / 0.4)
+            for j in range(14):
+                ang = rs.rand() * 2 * math.pi; dd = rs.rand() * L * 0.08; rr = L * (0.01 + rs.rand() * 0.025) * grow * (1 - pop)
+                if rr > 0.5: cr.new_path(); cr.arc(bx + math.cos(ang) * dd, by + math.sin(ang) * dd, rr, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.85); cr.fill_preserve(); ink(lw * 0.6, 0.8)
+            if pop > 0.01:
+                g = cairo.RadialGradient(bx, by, 0, bx, by, L * 0.2 * pop); g.add_color_stop_rgba(0, 1, 1, 0.85, 1 - pop * 0.6); g.add_color_stop_rgba(1, 1, 1, 0.6, 0)
+                cr.set_source(g); cr.new_path(); cr.arc(bx, by, L * 0.2 * pop, 0, 2 * math.pi); cr.fill()
 
     cr.restore()

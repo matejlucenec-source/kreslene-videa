@@ -1,0 +1,157 @@
+[
+"Keby ťa udrel boxer ťažkej váhy, bolo by to ako rana mäkko obaleným šesťkilovým kladivom rozohnaným na tridsaťdva kilometrov za hodinu.",
+"To si nevymýšľam. Vedci to zmerali.",
+"Zostaň do konca, lebo sa dozvieš, odkiaľ sa tá sila naozaj berie, a ktoré malé zviera, ak berieme do úvahy jeho veľkosť, udrie silnejšie než hociktorý boxer.",
+"Ahoj, som Nori a tento týždeň som úplne posadnutý údermi.",
+"Nie bitím ľudí. Otázkami o úderoch.",
+{
+"text": "Anthony Joshua totiž práve porazil Tysona Furyho v Cardiffe, po dvanástich kolách na body.",
+"say": "Entony Džošua totiž práve porazil Tajsona Fjúriho v Kárdife, po dvanástich kolách na body."
+},
+"Dvaja obri sa bili dvanásť kôl, tridsaťšesť minút boja.",
+"A mne v hlave stále vŕtala jedna otázka: aká silná je taká rana naozaj?",
+"Tak poďme jeden zmerať.",
+{
+"text": "V štúdii, ktorá vyšla v roku 1985, požiadali vedci v Anglicku Franka Bruna, jedného z najlepších boxerov ťažkej váhy, aby niečo udrel pre vedu.",
+"say": "V štúdii, ktorá vyšla v roku 1985, požiadali vedci v Anglicku Frenka Brúna, jedného z najlepších boxerov ťažkej váhy, aby niečo udrel pre vedu."
+},
+"Nie človeka. Mäkký terč, ktorý visel zhora ako obrovské kyvadlo.",
+{
+"text": "Keď doň Bruno udrel, terč sa rozhojdal a podľa toho hojdania vedci vypočítali silu úderu.",
+"say": "Keď doň Brúno udrel, terč sa rozhojdal a podľa toho hojdania vedci vypočítali silu úderu."
+},
+"A toto zistili.",
+"Za jednu desatinu sekundy preletela jeho päsť asi pol metra.",
+"Terč trafila rýchlosťou takmer deväť metrov za sekundu. To je asi tridsaťdva kilometrov za hodinu.",
+{
+"text": "A najväčšia sila úderu bola štyritisícdeväťdesiatšesť newtonov.",
+"say": "A najväčšia sila úderu bola štyritisíc deväťdesiatšesť newtonov."
+},
+"To je, akoby na teba za štrnásť tisícin sekundy dopadlo asi štyristo kíl.",
+{
+"text": "Vedci napísali, že do skutočnej ľudskej hlavy by taký úder mohol udrieť ešte silnejšie, až asi šesťtisíctristo newtonov.",
+"say": "Vedci napísali, že do skutočnej ľudskej hlavy by taký úder mohol udrieť ešte silnejšie, až asi šesťtisíc tristo newtonov."
+},
+"Tak hľadali prirovnanie, ktoré pochopí každý.",
+"A vymysleli toto: drevené kladivo obalené niečím mäkkým, ťažké šesť kíl, ktorým niekto švihne rýchlosťou tridsaťdva kilometrov za hodinu.",
+"To je to kladivo zo začiatku videa. Naozaj to stojí v lekárskom časopise.",
+"A úprimne, je to najstrašidelnejšia veta, akú som kedy vo vedeckom článku čítal.",
+{
+"text": "Lenže jeden boxer je len jeden boxer. Možno bol Bruno jediný taký.",
+"say": "Lenže jeden boxer je len jeden boxer. Možno bol Brúno jediný taký."
+},
+{
+"text": "Tak o dvadsať rokov neskôr to vedci v Detroite vyskúšali so siedmimi olympijskými boxermi z piatich váhových kategórií.",
+"say": "Tak o dvadsať rokov neskôr to vedci v Detrojte vyskúšali so siedmimi olympijskými boxermi z piatich váhových kategórií."
+},
+"Tentoraz bol terčom figurína, aké sa používajú pri nárazových testoch áut, a mala tvár, ktorá sa zlomí ako skutočná.",
+"Áno. Postavili figurínu s tvárou, ktorá sa dá rozbiť, a potom nechali olympijských boxerov, aby do nej udierali.",
+"Veda je zvláštna práca.",
+"Hlava figuríny bola plná senzorov a každý úder natáčali rýchle kamery.",
+{
+"text": "Priemerný priamy úder mal silu asi tritisícštyristo newtonov.",
+"say": "Priemerný priamy úder mal silu asi tritisíc štyristo newtonov."
+},
+{
+"text": "Päste leteli rýchlosťou asi deväť metrov za sekundu, skoro presne ako u Bruna.",
+"say": "Päste leteli rýchlosťou asi deväť metrov za sekundu, skoro presne ako u Brúna."
+},
+"A teraz príde to zaujímavé.",
+"Ťažší boxeri udierali silnejšie. Ale hlavne nie preto, že by mali rýchlejšie päste.",
+"Udierali silnejšie, pretože za päsťou sa hýbalo viac ich tela.",
+"Vedci tomu hovoria efektívna hmotnosť úderu.",
+"Predstav si to takto: úder nie je len päsť. Je to päsť, na ktorej visí celý človek.",
+"V tejto štúdii päste udierali, akoby každá vážila v priemere asi tri kilá.",
+"Takže celé tajomstvo je v tom, koľko svojho tela dostaneš do úderu.",
+"A tým sa dostávame k otázke pre teba.",
+"Mýtus alebo fakt? Sila úderu pochádza hlavne z ruky.",
+{
+"text": "Dám ti tri sekundy.",
+"pause": 3.6
+},
+"Mýtus!",
+"Ruka je skôr ako koniec biča.",
+"Sila sa začína pri zemi.",
+"Chodidlá sa zaprú do zeme, nohy sa odrazia, boky sa otočia, ramená idú za nimi a až potom vystrelí ruka.",
+"Tréneri tomu hovoria kinetický reťazec: sila prechádza z jednej časti tela do ďalšej.",
+"A vedci to vyskúšali.",
+"V štúdii zo Škótska z roku 2025 udieralo desať amatérskych boxerov do senzora sily a stáli pritom na doskách, ktoré merali, ako silno tlačia do zeme.",
+"Potom im vedci unavili iba nohy. Asi deväť a pol minúty cvičili len nohy.",
+"Nie ruky. Len nohy.",
+"A potom boli údery slabšie. Každý jeden druh úderu.",
+"Direkty, háky, aperkaty. Všetky.",
+"Iná štúdia s dvadsiatimi štyrmi boxermi na to išla z druhej strany: boxeri, ktorí sa viac zapierali o prednú časť chodidla, mali spravidla prudšie údery.",
+"Takže keď budeš pozerať, ako udiera boxer ťažkej váhy, nepozeraj sa na jeho ruku. Pozeraj sa na nohy.",
+"Chceš to cítiť na vlastnom tele? Vyskúšajme to. Bezpečne.",
+"Postav sa a urob si okolo seba miesto.",
+"Pomaly udri do vzduchu len rukou. Nohy a boky nechaj úplne bez pohybu.",
+{
+"text": "No tak, skús to.",
+"pause": 3.0
+},
+"Je to slabé a také ochabnuté, však?",
+"A teraz znova, ale tentoraz sa odraz zadnou nohou a otoč boky, keď ide ruka dopredu.",
+{
+"text": "Vyskúšaj to.",
+"pause": 3.0
+},
+"Cítiš to? Do úderu sa zapojilo celé tvoje telo.",
+"Len prosím, udieraj do vzduchu. Nie do brata a už vôbec nie do steny.",
+"Rýchlo jedna vec pred tou strašidelnou časťou: ak ťa baví zisťovať, čo tvoje telo naozaj dokáže, daj odber.",
+"Nové videá pribúdajú každý týždeň a bola by škoda, keby ti ušli.",
+"Dobre. Úder teda môže mať silu stoviek kíl. Ale teraz príde zvláštna vec.",
+"Ľudí nezvalí na zem len samotná sila.",
+"Tvoj mozog nie je prilepený k lebke. Pláva v tekutine, ako mäkké želé v pohári.",
+"Keď ťa päsť trafí do hlavy priamo spredu, hlavu to hodí dozadu.",
+"Ale úder, ktorý trafí mimo stredu, napríklad hák do sánky, tvojou hlavou prudko otočí.",
+"Úder do boku brady sa zmení na rýchle otočenie celej hlavy.",
+{
+"text": "V štúdii z Detroitu senzory merali obe veci: ako prudko hlavu figuríny hodilo dozadu a ako rýchlo sa otočila.",
+"say": "V štúdii z Detrojtu senzory merali obe veci: ako prudko hlavu figuríny hodilo dozadu a ako rýchlo sa otočila."
+},
+"A práve to otáčanie robí vedcom, ktorí skúmajú mozog, najväčšie starosti.",
+"Keď sa lebka zrazu otočí, mäkký mozog na zlomok sekundy zaostane.",
+"Dlhé tenké nervové vlákna v ňom sa natiahnu.",
+"A niekedy ti to jednoducho vypne.",
+"A teraz to, čo ma prekvapilo najviac.",
+"Vedci stále presne nevedia prečo.",
+"V roku 2020 napísali dvaja vedci zo Švédska článok s názvom: Ako ťa môže úder knokautovať?",
+"Ich odpoveď: žiadne vysvetlenie zatiaľ nie je úplne dokázané.",
+"Jedno vážne vysvetlenie znie takto: pri natiahnutí sa v obale nervových vlákien otvoria drobné póry.",
+"Takže pri knokaute možno tvoje nervové bunky na chvíľu presakujú ako deravá hadica. Možno.",
+"Vo filmoch ľudí knokautujú, hodinu si pospia a zobudia sa v pohode.",
+"V skutočnosti to tak nie je. Knokaut je zranenie mozgu a s tým treba k lekárovi, nie do postele.",
+"Takže pomôžu rukavice?",
+"Čiastočne.",
+"Rukavice úder zmäkčia, ale len trochu.",
+"Štúdia z roku 1986 zistila, že boxerské rukavice znížili zrýchlenie hlavy len do istej miery.",
+"Boxerské prilby dopadli v laboratórnom teste z roku 2015 lepšie: takmer o polovicu spomalili, ako prudko sa hlava roztočí.",
+{
+"text": "Lenže v profesionálnych zápasoch, ako bol Joshua proti Furymu, sa prilby vôbec nenosia.",
+"say": "Lenže v profesionálnych zápasoch, ako bol Džošua proti Fjúrimu, sa prilby vôbec nenosia."
+},
+"Dobre. Čas na to zviera, ktoré som sľúbil.",
+"A tu je prekvapenie: jedno zo zvierat, ktoré na svoju veľkosť udrú najsilnejšie, je kreveta.",
+"Žije v mori, je malá a pestrá ako páv, má všetky farby dúhy.",
+"Pod telom má zložené dve malé paličky a napne ich ako pružinu.",
+"Keď ich pustí, palička trafí ulitu slimáka tak rýchlo, že sa voda okolo nej roztrhne na drobné bublinky.",
+"Potom bublinky prasknú a udrú do ulity druhýkrát.",
+"Dva údery a medzi nimi necelá polovica tisíciny sekundy.",
+{
+"text": "Vedci v Kalifornii namerali úder paličky až do tisícpäťsto newtonov.",
+"say": "Vedci v Kalifornii namerali úder paličky až do tisíc päťsto newtonov."
+},
+"To je menej ako u boxera ťažkej váhy. Ale kreveta udrie silou, ktorá je niekoľko tisíckrát väčšia než jej vlastná váha.",
+"Stokilový boxer, ktorý udrie silou štyritisíc newtonov? To je len asi štvornásobok jeho vlastnej váhy.",
+{
+"text": "Takže ak berieme do úvahy váhu, šampiónom v údere nie je Joshua ani Fury. Je to kreveta.",
+"say": "Takže ak berieme do úvahy váhu, šampiónom v údere nie je Džošua ani Fjúri. Je to kreveta."
+},
+"A nie, ani ja s ňou do ringu nejdem.",
+"Takže, ako silno dokáže človek udrieť?",
+"Špičkový boxer ťažkej váhy udrie silou okolo štyritisíc newtonov. Ako mäkko obalené šesťkilové kladivo rozohnané na tridsaťdva kilometrov za hodinu.",
+"Tá sila sa začína v chodidlách, prejde cez boky a skončí v hánkach.",
+"A keď úder roztočí hlavu, mozog sa môže vypnúť, a prečo presne, to vedci ešte len zisťujú.",
+"Teraz chcem počuť teba.",
+"Akú najsilnejšiu ranu si kedy schytal? Loptou do tváre, o zárubňu, od mladšieho brata? Napíš mi to do komentárov."
+]
